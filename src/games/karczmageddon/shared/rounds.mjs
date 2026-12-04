@@ -4,11 +4,11 @@ export const RULES = { countdownMs: 3000, breakMs: 3000, roundMs: 90_000, matchM
 export const activeMatch = room => ['countdown', 'playing', 'round-result'].includes(room.phase);
 export function resetCombatant(p) {
   Object.assign(p, SPAWNS[p.team], { vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true,
-    input: neutralInput(), inputAt: 0, nextAttackAt: 0, attackSeq: 0, attackAt: 0, lastHitAt: 0, slowUntil: 0, poisonUntil: 0, poisonSources: new Map() });
+    input: neutralInput(), inputAt: 0, nextAttackAt: 0, attackSeq: 0, attackAt: 0, lastHitAt: 0, slowUntil: 0, poisonUntil: 0, poisonSources: new Map(), poisonRates: new Map(), mistExposure: 0, shield:0, shieldUntil:0, stunUntil:0, skillReadyAt:0, charge:null, leap:null, lecture:null, axeAway:false, trailUntil:0, echoSwings:0, echoUntil:0, ultimateUntil:0, actionName:'', actionSeq:0, actionAt:0, actionLockUntil:0, attackName:'', nextTrailAt:0, nextAxeRevealAt:0 });
 }
 function clearHazards(room) {
-  room.projectiles = []; room.zones = []; room.reveals = [];
-  for (const p of room.players) { p.input = neutralInput(); p.inputAt = 0; p.vx = p.vz = 0; p.poisonSources = new Map(); p.poisonUntil = p.slowUntil = 0; }
+  room.projectiles = []; room.zones = []; room.reveals = []; room.effects = []; room.axeThrows = [];
+  for (const p of room.players) { p.input = neutralInput(); p.inputAt = 0; p.vx = p.vz = 0; p.poisonSources = new Map(); p.poisonUntil = p.slowUntil = p.stunUntil = p.shield = p.shieldUntil = p.trailUntil = p.echoSwings = p.ultimateUntil = 0; p.charge = p.leap = p.lecture = null; p.axeAway = false; }
 }
 function prepareRound(room, now, rules) {
   clearHazards(room); room.players.forEach(resetCombatant);
@@ -16,7 +16,7 @@ function prepareRound(room, now, rules) {
 }
 export function beginMatch(room, now, rules = RULES) {
   room.scores = [0, 0]; room.round = 1; room.matchEndsAt = now + rules.matchMs;
-  room.winner = null; room.rematchVotes = []; room.players.forEach(p => { p.ready = false; });
+  room.winner = null; room.rematchVotes = []; room.players.forEach(p => { p.ready = false; p.ultCharge = 0; });
   prepareRound(room, now, rules);
 }
 export function finishMatch(room, winner, reason) {

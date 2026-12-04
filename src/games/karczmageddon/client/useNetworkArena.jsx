@@ -34,7 +34,7 @@ export function useNetworkArena(controls) {
       idRef.current = response.playerId;
       pending.current = []; sequence.current = 0; buffers.current.clear();
       session.current = { code: response.room.code, token: response.token }; saveSession(session.current);
-      controls.reset();
+      controls.resetSession();
       entities.current.clear();
       for (const p of response.room.players) if (p.visible !== false) entities.current.set(p.id, { current: { ...p } });
       updateRoster(response.room); setStatus('connected'); setError('');

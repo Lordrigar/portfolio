@@ -12,7 +12,7 @@ export function attachArenaServer(httpServer, options = {}) {
   const rooms = new Map();
   const clock = options.now ?? Date.now;
   const fail = message => ({ ok: false, error: message });
-  const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0, attackAt: p.attackAt ?? 0, slowUntil: p.slowUntil ?? 0, poisonUntil: p.poisonUntil ?? 0, lastHitAt: p.lastHitAt ?? 0 });
+  const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0, attackAt: p.attackAt ?? 0, slowUntil: p.slowUntil ?? 0, poisonUntil: p.poisonUntil ?? 0, lastHitAt: p.lastHitAt ?? 0, attackName:p.attackName ?? '', actionName:p.actionName ?? '', actionAt:p.actionAt ?? 0, actionSeq:p.actionSeq ?? 0, shield:p.shield ?? 0, shieldUntil:p.shieldUntil ?? 0, ultCharge:p.ultCharge ?? 0, skillReadyAt:p.skillReadyAt ?? 0, stunUntil:p.stunUntil ?? 0, mistExposure:p.mistExposure ?? 0, axeAway:Boolean(p.axeAway), echoSwings:p.echoSwings ?? 0, ultimateUntil:p.ultimateUntil ?? 0, charge:p.charge ? {startsAt:p.charge.startsAt,endsAt:p.charge.endsAt} : null, leap:p.leap ? {...p.leap} : null, lecture:Boolean(p.lecture), now:clock() });
   const visiblePlayer = (room, viewer, p, now) => canSee(room, viewer, p, now)
     ? { ...publicPlayer(p), visible: true, concealed: concealed(room, p, now) }
     : { id: p.id, nickname: p.nickname, character: p.character, team: p.team, ready: p.ready, connected: p.connected, visible: false };
@@ -43,7 +43,7 @@ export function attachArenaServer(httpServer, options = {}) {
       if (previous) { previous.data.playerId = null; previous.disconnect(true); }
     }
     player.socketId = socket.id; player.connected = true; player.disconnectedAt = 0;
-    player.input = neutralInput(); player.inputAt = 0; player.lastSeq = player.ack = 0;
+    player.input = neutralInput(); player.inputAt = 0; player.lastSeq = player.ack = player.lastSkillSeq = player.lastUltSeq = 0;
     socket.data.roomCode = room.code; socket.data.playerId = player.id;
     socket.join(room.code); broadcast(room);
     return { ok: true, playerId: player.id, token: player.token, room: state(room, player) };
@@ -71,7 +71,7 @@ export function attachArenaServer(httpServer, options = {}) {
       const room = { code, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
       const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
-      resetPlayer(player, 0); room.players.push(player);
+      resetPlayer(player, 0); player.ultCharge = practice ? 100 : 0; room.players.push(player);
       return adopt(socket, room, player);
     }
     command('room:create', payload => createRoom(payload));
@@ -99,9 +99,10 @@ export function attachArenaServer(httpServer, options = {}) {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || (room.phase !== 'lobby' && !room.practice)) return fail('Character selection is only available in the lobby or practice.');
       if (!validCharacter(payload.character) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
-      if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; }
+      if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[]; player.ultCharge=100; }
       player.character = payload.character; player.ready = false; resetPlayer(player, player.team); broadcast(room); return { ok: true };
     });
+    command('practice:refill', () => { const room=roomFor(socket),p=playerFor(socket); if(!room?.practice||!p)return fail('Only available in solo practice.');p.ultCharge=100;p.skillReadyAt=0;broadcast(room);return {ok:true}; });
     command('room:ready', () => {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || room.phase !== 'lobby') return fail('You are not in a lobby.');
@@ -121,7 +122,7 @@ export function attachArenaServer(httpServer, options = {}) {
     command('room:return', () => {
       const room = roomFor(socket);
       if (!room || !playerFor(socket) || room.phase !== 'results') return fail('Return after the match has finished.');
-      room.phase = 'lobby'; room.rematchVotes = []; room.projectiles = []; room.zones = []; room.reveals = [];
+      room.phase = 'lobby'; room.rematchVotes = []; room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[];
       room.players.forEach(p => { p.ready = false; resetCombatant(p); }); broadcast(room); return { ok: true };
     });
     command('room:leave', () => { leave(socket); return { ok: true }; });
@@ -168,7 +169,7 @@ export function attachArenaServer(httpServer, options = {}) {
       if (!viewer.connected) continue;
       // Projectiles/zones/reveal rings are public world effects, not hidden actor tracking.
       io.sockets.sockets.get(viewer.socketId)?.volatile.emit('world:snapshot', {
-        ...state(room, viewer), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [], reveals: room.reveals ?? [],
+        ...state(room, viewer), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [], reveals: room.reveals ?? [], effects:room.effects ?? [], axeThrows:(room.axeThrows ?? []).map(({hitIds,...axe})=>axe),
       });
     }
   }

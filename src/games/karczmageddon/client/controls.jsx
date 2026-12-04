@@ -22,9 +22,14 @@ export function useArenaControls(enabled = true, team = 0) {
         };
         const world = screenToWorld(vector.x, vector.z, ownTeam.current);
         const move = normalized(world.x, world.z);
-        return { ...input, moveX: move.x, moveZ: move.z };
+        return { ...input, moveX: move.x, moveZ: move.z, attack: input.attack && !this.aiming };
       },
-      reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; },
+      reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; this.aiming = null; },
+      resetSession() { this.reset(); input.skillSeq = input.ultSeq = 0; },
+      begin(kind) { this.aiming = kind; },
+      finish(kind) { if (this.aiming !== kind) return; input[kind === 'skill' ? 'skillSeq' : 'ultSeq']++; this.aiming = null; },
+      target(x,z) { input.targetX=x; input.targetZ=z; },
+      targetScreen(x,z,p,range) { const world=screenToWorld(x,z,ownTeam.current); this.mouseAimActive=false; this.target(p.x+world.x*range,p.z+world.z*range); this.aim(world.x,world.z); },
       move(x, z) { joystick.x = x; joystick.z = z; },
       aim(x, z) { const length = Math.hypot(x, z); if (length > 0.001) { input.aimX = x / length; input.aimZ = z / length; } },
       aimScreen(x, z) { this.mouseAimActive = false; const world = screenToWorld(x, z, ownTeam.current); this.aim(world.x, world.z); },
@@ -35,9 +40,11 @@ export function useArenaControls(enabled = true, team = 0) {
     const controlled = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
     const down = event => {
       if (!active.current || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+      if (event.code === 'Escape') { store.current.aiming = null; return; }
+      if (event.code === 'KeyE' || event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) store.current.begin(event.code === 'KeyE' ? 'skill' : 'ult'); return; }
       if (controlled.has(event.code)) { event.preventDefault(); store.current.keys.add(event.code); }
     };
-    const up = event => { store.current.keys.delete(event.code); };
+    const up = event => { store.current.keys.delete(event.code); if (event.code==='KeyE'||event.code==='KeyQ') store.current.finish(event.code==='KeyE'?'skill':'ult'); };
     const reset = () => store.current.reset();
     window.addEventListener('keydown', down); window.addEventListener('keyup', up);
     window.addEventListener('blur', reset); document.addEventListener('visibilitychange', reset);
@@ -56,7 +63,7 @@ export function MouseAim({ controls, playerRef }) {
     updateAim.current = () => {
       if (!controls.mouseAimActive) return;
       ray.setFromCamera(pointer, camera);
-      if (ray.ray.intersectPlane(plane, point)) controls.aim(point.x - playerRef.current.x, point.z - playerRef.current.z);
+      if (ray.ray.intersectPlane(plane, point)) { controls.aim(point.x - playerRef.current.x, point.z - playerRef.current.z); controls.target(point.x,point.z); }
     };
     const leave = () => { controls.mouseAimActive = false; };
     const move = event => {
@@ -101,5 +108,31 @@ export function TouchControls({ controls, visible }) {
   return <div className={`ka-touch-controls ${visible ? 'ka-force-touch' : ''}`}>
     <Stick label="Move" onChange={(x, z) => controls.move(x, z)} />
     <Stick label="Aim & fire" onChange={(x, z) => { if (Math.hypot(x, z) > 0.1) controls.aimScreen(x, z); controls.attack(Math.hypot(x, z) > 0.18); }} />
+  </div>;
+}
+
+function AbilityButton({ kind, controls, playerRef, range, title, status, disabled }) {
+  const pointer=useRef(null), origin=useRef(null), canceled=useRef(false);
+  return <button className={`ka-ability ka-${kind}`} aria-label={title} disabled={disabled} onPointerDown={event=>{
+    event.preventDefault();pointer.current=event.pointerId;origin.current={x:event.clientX,y:event.clientY};canceled.current=false;
+    event.currentTarget.setPointerCapture(event.pointerId);controls.begin(kind);controls.targetScreen(0,0,playerRef.current,range);
+  }} onPointerMove={event=>{
+    if(pointer.current!==event.pointerId)return;
+    const dx=event.clientX-origin.current.x,dz=event.clientY-origin.current.y,length=Math.hypot(dx,dz);
+    canceled.current=length>180;
+    const scale=Math.max(60,length);controls.targetScreen(dx/scale,dz/scale,playerRef.current,range);
+  }} onPointerUp={event=>{
+    if(pointer.current!==event.pointerId)return;pointer.current=null;
+    if(canceled.current)controls.aiming=null;else controls.finish(kind);
+  }} onPointerCancel={()=>{pointer.current=null;controls.aiming=null;}} onLostPointerCapture={()=>{if(pointer.current!==null){pointer.current=null;controls.aiming=null;}}}>
+    <b>{kind==='skill'?'E':'Q'}</b><span>{title}</span><small>{status}</small>
+  </button>;
+}
+export function AbilityControls({ controls, playerRef, me, kit, now, enabled }) {
+  const locked=!enabled||!me?.alive||me.stunUntil>now;
+  const cooldown=Math.max(0,Math.ceil(((me.skillReadyAt??0)-now)/1000));
+  return <div className="ka-abilities" aria-label="Abilities">
+    <AbilityButton kind="skill" controls={controls} playerRef={playerRef} range={kit.range} title={kit.skill} status={me.charge?'Release E to stop + stomp':me.axeAway?'Axe returning':cooldown?`${cooldown}s`:'Ready · hold to aim'} disabled={locked||Boolean(cooldown&&!me.charge)||me.axeAway} />
+    <AbilityButton kind="ult" controls={controls} playerRef={playerRef} range={kit.range} title={kit.ultimate} status={me.ultimateUntil>now?`${me.character==='janosik'?`${me.echoSwings} swings`:'Active'} · ${Math.ceil((me.ultimateUntil-now)/1000)}s`:(me.ultCharge??0)>=100?'Ready · hold to aim':`${Math.floor(me.ultCharge??0)}%`} disabled={locked||(me.ultCharge??0)<100||me.ultimateUntil>now} />
   </div>;
 }

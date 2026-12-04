@@ -2,8 +2,8 @@
 
 Status: first five playable milestones and the larger arena / concealment extension
 are complete. Remaining proposals are tracked below. See IMPLEMENTATION.md for
-the current playtest. Full skill kits and remote
-deployment remain future work.
+the current playtest. All four E/Q kits now have an initial implementation; public
+rooms, 2v2 and remote deployment remain future work.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
@@ -237,8 +237,8 @@ fit-entire-map camera direction. Numeric settings remain tunable playtest defaul
   an explicit concealed indicator. Bushes are traversable and do not block shots.
 - Valid basic attacks and successful skill/ultimate activations create a small
   reveal circle centered on the actor at activation. Initial playtest tuning:
-  radius 2.5 world units, duration 1.5 seconds. Only basic attacks currently ship;
-  future skills/ultimates must invoke this after a successful server-validated cast.
+  radius 2.5 world units, duration 1.5 seconds. Basic attacks and successful skill/ultimate casts invoke this. Active poison
+  trail and an axe in flight refresh exposure; leap landing reveals its impact area.
   Repeated actions refresh/create exposure; movement or aiming alone does not.
 - Every concealed character inside the active reveal area is visible to the
   opposing team, including a teammate who did not attack. Only the local area is
@@ -577,3 +577,4 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 
 | 2026-12-04 | Bush concealment with action-triggered area reveal that can expose nearby hidden teammates; larger scrolling arena with local player low in frame | Implemented in playtest; numeric tuning defaults remain adjustable |
 | 2026-12-04 | Clients send intent; server simulates every gameplay outcome, including solo practice and bush visibility; client prediction is presentation only | Confirmed requirement; implemented |
+| 2026-12-04 | Fix attack playback and implement the accepted E/Q kits with server-owned cooldowns, ultimate charge, targeting, status effects and animations | Implemented playtest defaults; see IMPLEMENTATION.md |

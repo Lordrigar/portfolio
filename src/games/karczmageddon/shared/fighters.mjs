@@ -4,9 +4,17 @@ export const FIGHTERS = {
   janosik: { name: 'Janosik', role: 'DPS', speed: 5, maxHp: 105, attack: { kind: 'melee', cooldown: 520, range: 2.3, arc: 90, damage: 19 } },
   'gypsy-king': { name: 'Gypsy King', role: 'Crowd control', speed: 4.6, maxHp: 110, attack: { kind: 'coin', cooldown: 650, range: 9, speed: 14, damage: 18 } },
 };
+// Initial playtest balance. Every value is enforced by the server.
+export const KITS = {
+  fox: { skill: 'Na Zdrowie!', ultimate: 'Liquid Courage', cooldown: 9000, range: 8, heal: 30, healRadius: 1.8, shield: 45, allyShield: 25, allyRange: 3.5, duration: 6000 },
+  krecik: { skill: 'Bulking Through', ultimate: 'Heavy Landing', cooldown: 10000, range: 7, chargeSpeed: 13, chargeMs: 650, reduction: 0.5, stomp: 12, stompRadius: 2, slam: 40, slamRadius: 3, flightMs: 650 },
+  janosik: { skill: 'Returning Ciupaga', ultimate: 'Mountain Echo', cooldown: 8000, range: 8, throwDamage: 22, returnDamage: 18, fistDamage: 10, echoDamage: 16, duration: 10000 },
+  'gypsy-king': { skill: 'Royal Presence', ultimate: 'History Lecture', cooldown: 11000, range: 6, duration: 4500, trailMs: 2200, trailDps: 7, buildupMs: 700, stunMs: 2000, windupMs: 500, cone: 75 },
+};
+export const ULTIMATE = { max: 100, passivePerSecond: 3, perHealthDamage: 0.8 };
 export const TICK_RATE = 30;
 export const DT = 1 / TICK_RATE;
-export function neutralInput() { return { moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: false }; }
+export function neutralInput() { return { moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: false, skillSeq: 0, ultSeq: 0 }; }
 export function normalized(x, z) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return { x: 0, z: 0 };
   const length = Math.hypot(x, z);

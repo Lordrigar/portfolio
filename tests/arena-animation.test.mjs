@@ -28,5 +28,19 @@ for (const id of ['fox', 'krecik', 'janosik', 'gypsy-king']) test(`${id} animati
   player.attackSeq = 1; controller.update(player, 1 / 60);
   assert.equal(attack.isRunning(), true);
   assert.ok(attack.time < 0.04);
+  // Check real bone poses, including the second attack after returning to idle.
+  for(let repetition=0;repetition<3;repetition++){
+    player.attackSeq=0;player.actionSeq=0;player.vx=0;controller.update(player,1/60);
+    for(let i=0;i<60;i++)controller.update(player,1/60);
+    const arm=model.getObjectByName('UpperArm_R'), idle=arm.quaternion.clone();
+    player.attackSeq=1;let angle=0;
+    for(let i=0;i<18;i++){controller.update(player,1/60);angle=Math.max(angle,idle.angleTo(arm.quaternion));}
+    assert.ok(angle>0.15,`${id} attack ${repetition} must visibly change the arm pose: ${angle}`);
+  }
+  for(const name of {fox:['SkillToast','UltimateDrink'],krecik:['ChargeStart','ChargeLoop','ChargeStopStomp','UltimateTakeoff','UltimateAir','UltimateLand'],janosik:['SkillThrow','AttackFist','UltimateActivate','AttackEcho'], 'gypsy-king':['SkillMistStart','UltimateWindup','UltimateLecture']}[id]){
+    player.actionSeq=(player.actionSeq??0)+1;player.actionName=name;
+    controller.update(player,1/60);assert.equal(controller.clipName,name);
+    for(let i=0;i<50;i++)controller.update(player,1/60);
+  }
   controller.stop();
 });

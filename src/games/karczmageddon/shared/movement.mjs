@@ -21,7 +21,7 @@ export function resolvePosition(x, z, radius = ARENA.playerRadius) {
 }
 export function movePlayer(player, input, dt, now = 0) {
   player.vx = 0; player.vz = 0;
-  if (!player.alive) return;
+  if (!player.alive || player.stunUntil > now || player.charge || player.leap || player.lecture) return;
   const aim = normalized(input.aimX, input.aimZ);
   const aimLength = Math.hypot(aim.x, aim.z);
   if (aimLength > 0.001) { player.aimX = aim.x / aimLength; player.aimZ = aim.z / aimLength; }

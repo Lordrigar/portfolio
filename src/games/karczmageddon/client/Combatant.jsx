@@ -11,22 +11,24 @@ import { TEAM_COLORS } from './Arena.jsx';
 export default function Combatant({ characterId, entityRef, team = 0, local = false }) {
   const character = characters.find(item => item.id === characterId);
   const propId = defaultProp(characterId, 'Idle');
-  const [source, propSource] = useLoader(GLTFLoader, [character.url, assets.find(item => item.id === propId).url]);
+  const [source, propSource, extraSource] = useLoader(GLTFLoader, [character.url, assets.find(item => item.id === propId).url, assets.find(item => item.id === (characterId==='fox'?'restorative':propId)).url]);
   const actor = useRef();
   const prepared = useMemo(() => {
-    const model = clone(source.scene), weapon = propSource.scene.clone(true);
+    const model = clone(source.scene), weapon = propSource.scene.clone(true), extra = characterId==='fox'?extraSource.scene.clone(true):null;
     model.traverse(object => { if (object.isMesh) { object.castShadow = true; object.frustumCulled = false; } });
     fitWeaponToGrip(weapon, characterId); model.getObjectByName('Socket_Hand_R')?.add(weapon);
+    if(extra){fitWeaponToGrip(extra,characterId);model.getObjectByName('Socket_Hand_R')?.add(extra);extra.visible=false;}
     const clips = prepareWeaponAnimations(source, characterId);
-    return { model, controller: createAnimationController(model, clips, characterId) };
-  }, [source, propSource, characterId]);
+    return { model, weapon, extra, controller: createAnimationController(model, clips, characterId) };
+  }, [source, propSource, extraSource, characterId]);
   useEffect(() => () => prepared.controller.stop(), [prepared]);
   const target = useMemo(() => new Vector3(), []);
-  const health = useRef(), concealedMarker = useRef();
+  const health = useRef(), concealedMarker = useRef(), shield = useRef(), stun = useRef();
   useFrame((_, delta) => {
     const p = entityRef?.current;
     if (!p || !actor.current) return;
-    target.set(p.x, 0.06, p.z);
+    const leapHeight=p.leap?Math.sin(Math.min(1,Math.max(0,((p.now??0)-p.leap.startsAt)/(p.leap.endsAt-p.leap.startsAt)))*Math.PI)*3.2:0;
+    target.set(p.x, 0.06+leapHeight, p.z);
     actor.current.position.lerp(target, 1 - Math.exp(-delta * 25));
     const angle = Math.atan2(p.aimX, p.aimZ);
     const difference = Math.atan2(Math.sin(angle - actor.current.rotation.y), Math.cos(angle - actor.current.rotation.y));
@@ -34,9 +36,17 @@ export default function Combatant({ characterId, entityRef, team = 0, local = fa
     if (concealedMarker.current) concealedMarker.current.visible = Boolean(p.concealed);
     if (health.current) health.current.scale.x = Math.max(0.001, p.hp / p.maxHp);
     prepared.controller.update(p, delta);
+    const restoring=prepared.controller.clipName==='SkillToast';
+    prepared.weapon.visible=!p.axeAway&&!restoring;
+    if(prepared.extra)prepared.extra.visible=restoring;
+    if(shield.current)shield.current.visible=p.shield>0;
+    if(stun.current){stun.current.visible=p.stunUntil>(p.now??0);stun.current.rotation.y+=delta*4;}
+    prepared.model.scale.setScalar(p.character==='fox'&&p.ultimateUntil>(p.now??0)?1.12:1);
   });
   const initial = entityRef.current;
   return <group ref={actor} position={[initial.x, 0.06, initial.z]}>
+    <mesh ref={shield} visible={false} position={[0,1,0]}><sphereGeometry args={[1.18,12,8]}/><meshBasicMaterial color="#82d9f4" transparent opacity={.18} depthWrite={false}/></mesh>
+    <group ref={stun} visible={false} position={[0,2.4,0]}>{[0,1,2].map(n=><mesh key={n} position={[Math.cos(n*2.094)*.4,0,Math.sin(n*2.094)*.4]}><octahedronGeometry args={[.12]}/><meshBasicMaterial color="#ffe48b"/></mesh>)}</group>
     <mesh ref={concealedMarker} visible={false} position={[0, 2.4, 0]}><octahedronGeometry args={[0.16]} /><meshBasicMaterial color="#b4f589" /></mesh>
     <group scale={0.9}><primitive object={prepared.model} dispose={null} /></group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}><ringGeometry args={[0.5, 0.62, 24]} /><meshBasicMaterial color={TEAM_COLORS[team]} /></mesh>

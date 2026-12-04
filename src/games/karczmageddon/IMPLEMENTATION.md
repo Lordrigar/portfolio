@@ -1,8 +1,8 @@
 # First playable milestones
 
 Authorized scope: implement, review, commit and push milestones 1–5 in order.
-This delivers a basic-attack 1v1 playtest. Full skill/ultimate kits, public room
-browsing and 2v2 remain later milestones. No remote deployment is requested.
+Those milestones delivered the initial basic-attack 1v1 playtest. Full skill kits
+were added subsequently (see below); public room browsing and 2v2 remain later work. No remote deployment is requested.
 The later authorized map/concealment addition is recorded below.
 
 1. Complete — arena: shared primitive map, mirrored spawns, three routes and elevated camera.
@@ -45,7 +45,8 @@ Allies stay visible with a green concealed marker. Reveal rings indicate exposur
 Visibility is filtered per recipient in world snapshots, room updates and resume
 acknowledgements. Hidden actors' coordinates, HP, aim and combat state are omitted;
 the client removes their mesh and interpolation history. Round cleanup clears
-reveal areas. Future successful skills/ultimates must use the same reveal hook.
+reveal areas. Skills/ultimates use the same reveal hook; sustained mist and an axe in flight
+refresh exposure, and leap landing exposes its impact area.
 
 Every gameplay outcome is simulated by the server, including solo practice. The
 client sends input/action commands and handles camera/rendering, prediction and
@@ -93,9 +94,9 @@ Rooms are in memory and disappear when the backend restarts. Session restoration
 is per tab, using sessionStorage. Capacity is 10 reserved player slots globally;
 this is a limit, not a measured droplet load benchmark.
 
-Current playtest is private 1v1 with basic attacks only. All four models and
+Current playtest is private 1v1 with basic attacks, E skills and Q ultimates. All four models and
 weapons are available; solo practice lets you check movement, attacks and effects
-without an opponent, using the same server simulation. Full E/Q kits, public room discovery, 2v2, audio and remote
+without an opponent, using the same server simulation. Public room discovery, 2v2, audio and remote
 server deployment remain later work. Touch input and responsive styles are
 implemented; browser visual checks covered narrow and wide layouts. Physical-phone
 performance and simultaneous multi-touch still need device playtesting.
@@ -106,3 +107,46 @@ Any reverse proxy must forward WebSocket upgrades for
 `/games/karczmageddon/socket.io/`. Health: `/health` and
 `/games/karczmageddon/health`. Matchmaking is single-process; do not run multiple
 independent backend instances behind a load balancer for this prototype.
+
+## Attack playback and full E/Q playtest kits
+
+All four accepted skill/ultimate kits are implemented for the current playtest.
+Animations now give idle attacks their matching lower-body motion too, keep
+running legs for moving attacks, explicitly stop competing layers and reset action
+weights. Bone-pose regression checks verify repeated attacks actually move the
+arms; skill, charge, leap, stun, death and reset clips are exercised as well.
+
+- Fox E: targeted restorative bottle, 30 healing in 1.8 units, poison cleanse,
+  9-second cooldown. Can target self. Q: 45 personal / 25 nearby ally shield for
+  6 seconds, visible transformation stance; shield absorbs damage before HP.
+- Krecik E: short rush with 50% damage reduction and sideways knockback, 10-second
+  cooldown. E again stops immediately; manual stop, range end and wall collision
+  stomp once for 12 damage in 2 units. Stun cancels without a stomp. Q: targeted
+  leap up to 7 units, airborne immunity, 40 damage in a 3-unit landing area.
+- Janosik E: up to 8-unit axe throw, 22 outward / 18 return damage (once per leg)
+  plus 8 impact damage within 1 unit; 8-second cooldown. Held weapon disappears
+  while away, basic becomes a 10-damage fist; catch restores the axe. Invalid
+  wall-blocked throws are rejected. Q empowers the next three held-axe swings
+  with 16-damage piercing shockwaves, expiring after 10 seconds.
+- King E: 4.5-second poison trail, 11-second cooldown; 7 poison damage/sec per
+  source and a brief slow after 700 ms exposure. Q: 500 ms telegraphed 75-degree
+  cone, 6-unit range, hard 2-second stun; cover blocks it and damage does not wake.
+
+Ultimate charge: 3/sec while alive/connected in active combat plus 0.8 per effective
+HP damage to enemies. Caps at 100; no shield/overkill/friendly damage credit and
+no earning during one's own ultimate effect. Unused charge survives round resets,
+resets per match. Cooldowns, shields, poison, stun, throws and effects clear on
+round cleanup. These balance values are initial playtest defaults in shared data.
+
+Desktop: hold E/Q, aim with mouse, release to cast; Escape cancels. Keyboard ignores
+text fields; character selection returns focus to the game. Mobile: drag from the
+E/Q button to target, release to cast; drag over 180px away to cancel. Ability aim
+suppresses basic firing. Target markers, cooldown/charge buttons and shield/stun
+feedback are visible. Solo practice starts with a full ultimate and offers a
+server-validated Refill abilities button, denied in multiplayer. Practice still
+has no opponents; support-to-ally and damage interactions are covered by simulation
+tests until 2v2 arrives. Test actual multi-touch and balancing on real phones.
+
+Validation: all 57 repository tests pass, production build succeeds, and browser
+checks exercised all four E/Q kits, charge stop, weapon return, resource feedback
+and attack poses. No new browser runtime errors during the final checks.

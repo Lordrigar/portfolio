@@ -184,3 +184,21 @@ test('solo practice uses the same server simulation, cannot admit opponents and 
   f.advance(700000); assert.equal(room.phase,'playing');
   await command(a,'room:leave'); assert.equal(f.arena.rooms.size,0);
 });
+
+test('real ability commands enforce charge, deduplicate casts, replicate stun and deny practice cheats in matches', async t => {
+  const f=await fixture(t),a=await f.client(),b=await f.client();
+  const created=await command(a,'room:create',{character:'gypsy-king'});
+  await command(b,'room:join',{code:created.room.code,character:'krecik'});
+  await command(a,'room:ready');await command(b,'room:ready');f.advance(3001);
+  const room=f.arena.rooms.get(created.room.code),p=room.players[0],enemy=room.players[1];
+  Object.assign(p,{x:-4,z:-6.5,aimX:1,aimZ:0});Object.assign(enemy,{x:-1,z:-6.5});
+  async function input(seq,ultSeq){const received=once(f.arena.io.sockets.sockets.get(a.id),'player:input');a.emit('player:input',{seq,ultSeq,skillSeq:0,moveX:0,moveZ:0,aimX:1,aimZ:0,attack:false,ultCharge:100,stunUntil:999999});await received;f.advance(33);}
+  await input(1,1);assert.equal(p.lecture,null);assert.ok(p.ultCharge<1);
+  assert.equal((await command(a,'practice:refill')).ok,false);
+  p.ultCharge=100;await input(2,2);assert.ok(p.lecture);assert.equal(p.ultCharge,0);
+  f.advance(501);assert.ok(enemy.stunUntil>f.now());
+  await command(b,'room:select',{character:'invalid'});
+  const next=once(b,'world:snapshot',{signal:AbortSignal.timeout(2000)});f.arena.sendSnapshots();const [snapshot]=await next;
+  assert.equal(snapshot.players[1].stunUntil,enemy.stunUntil);assert.equal(snapshot.players[0].actionName,'UltimateLecture');
+  const actionSeq=p.actionSeq;f.advance(3000);p.ultCharge=100;await input(3,2);assert.equal(p.actionSeq,actionSeq);assert.equal(p.ultCharge,100);
+});
