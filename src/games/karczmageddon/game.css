@@ -12,3 +12,13 @@
 .ka-banner strong { font-size: 19px; color: #f4d18c; }
 .ka-banner span { font-size: 14px; color: #d3ded7; }
 @media (max-width: 600px) { .ka-header { left: 10px; right: 10px; } .ka-header a { padding: 9px; } .ka-banner { max-width: calc(100% - 24px); white-space: normal; width: 320px; } }
+.ka-practice { position: absolute; z-index: 4; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 7px; padding: 12px 20px; border-radius: 12px; background: #273538ed; text-align: center; }
+.ka-practice select { font: inherit; margin-left: 8px; padding: 6px; border-radius: 6px; background: #e8dfc8; color: #273538; max-width: 150px; }
+.ka-practice span { color: #d3ded7; font-size: 14px; white-space: nowrap; }
+.ka-touch-controls { position: absolute; z-index: 5; left: max(20px, env(safe-area-inset-left)); right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); display: none; justify-content: space-between; pointer-events: none; }
+.ka-touch-controls.ka-force-touch { display: flex; }
+.ka-game .ka-stick { position: relative; display: grid; place-items: center; padding: 0; width: 116px; height: 116px; min-height: 116px; border-radius: 50%; border: 2px solid #e8e7d7a8; background: #27353866; touch-action: none; user-select: none; pointer-events: auto; }
+.ka-stick-knob { display: block; width: 46px; height: 46px; border-radius: 50%; background: #d9e8d9a8; pointer-events: none; }
+.ka-stick-label { position: absolute; bottom: -23px; color: white; text-shadow: 0 1px 3px #162a30; font-size: 14px; pointer-events: none; }
+@media (pointer: coarse) { .ka-touch-controls { display: flex; } .ka-practice { bottom: 160px; } .ka-practice span { display: none; } }
+@media (max-width: 600px) { .ka-practice { bottom: 170px; } .ka-game .ka-stick { width: 105px; height: 105px; min-height: 105px; } }
