@@ -4,6 +4,9 @@ Status: first five playable milestones and the larger arena / concealment extens
 are complete. Remaining proposals are tracked below. See IMPLEMENTATION.md for
 the current playtest. All four E/Q kits now have an initial implementation; public
 rooms, 2v2 and remote deployment remain future work.
+Next work is ordered in [TODO.md](TODO.md). The latest mouse-release attack and
+host-start lobby requirements and centralized performance telemetry are planned
+changes, not implemented behavior.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
@@ -47,7 +50,7 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Devices | Confirmed: desktop browser and mobile touch from launch |
 | Players | Accepted playtest baseline: both 1v1 and 2v2, exactly 2 or 4 players per match |
 | Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
-| Lobby | Proposed: mode, team, exclusive character selection, ready up; creator starts |
+| Lobby | Confirmed next work: team/character selection, ready up and explicit host start once everyone is ready; full UI/flow pending |
 | Mode | Confirmed: round-based elimination; no respawn until next round |
 | Victory | Accepted playtest baseline: first to 3 round wins, 90-second round limit |
 | Round tie | Accepted playtest baseline: simultaneous elimination or time limit is a drawn round; no point awarded |
@@ -67,8 +70,10 @@ spectator slots. Clear persistent poison and other hazards at round end.
 
 ### Desktop and mobile controls
 
-- Desktop: WASD movement, mouse aim, left click basic attack, **E skill**, **Q
-  ultimate**, Escape menu. Shift is reserved while each character has one skill.
+- Desktop: WASD movement, mouse aim, **E skill**, **Q ultimate**. Confirmed next
+  change: hold the mouse button to preview the attack, release to fire once; holding
+  does not repeat fire. This supersedes the current hold-to-fire implementation.
+  Escape cancels targeting. Shift remains reserved.
 - Mobile: left movement joystick, right attack/aim joystick, separate skill and
   ultimate controls. Movement and aiming remain independent, including while moving.
 - Confirmed attack-stick behavior: inner stick movement rotates/aims without
@@ -366,7 +371,9 @@ solo practice. A room creator is an ordinary client, never the authoritative hos
 - Proposed lifecycle: lobby → countdown → active round → round result →
   next countdown or match results → lobby/rematch. Resolve all same-tick deaths
   before checking round winners so simultaneous elimination is consistent.
-- Match starts only with valid teams and all required players ready. A fifth player
+- Confirmed next lobby flow: the host explicitly requests Start after all required
+  players are ready and teams are valid; the server validates the host and start
+  conditions. The current prototype still auto-starts and must be updated. A fifth player
   cannot enter a 2v2 match; joins during play are denied except reconnection.
 - Proposed reconnect window: 15 seconds using a server-issued resume token.
   Disconnected avatars stop receiving input and remain vulnerable. After expiry,
@@ -579,3 +586,5 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 | 2026-12-04 | Clients send intent; server simulates every gameplay outcome, including solo practice and bush visibility; client prediction is presentation only | Confirmed requirement; implemented |
 | 2026-12-04 | Fix attack playback and implement the accepted E/Q kits with server-owned cooldowns, ultimate charge, targeting, status effects and animations | Implemented playtest defaults; see IMPLEMENTATION.md |
 | 2026-12-04 | Touch aiming fires only at the rim; Fox bottles land at mouse target within range; character guide page; blended melee recovery and ultimate area particles | Implemented playtest refinement |
+| 2026-12-04 | Queue mouse-release attacks, larger melee animation swings with existing range, full lobby/team/ready/host-start UI, remaining ability effects, larger numbered health bars and slightly closer camera | Planned in TODO.md, in the user-requested order |
+| 2026-12-04 | Add centralized client/server performance collection: FPS/frame time, RTT, snapshot/input gaps, prediction corrections, server load and correlated lifecycle events; initially JSONL logs with later session reports | Planned in TODO.md §6; not collecting yet |

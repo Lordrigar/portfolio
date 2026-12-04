@@ -1,0 +1,112 @@
+# Karczmageddon — next work
+
+Requested order. These items are planned; the current playtest is unchanged.
+
+## 1. Mouse attack: aim while held, fire on release
+
+- [ ] Holding the mouse button shows a character-appropriate attack preview:
+  melee cone/swing area, Fox bottle landing area, or a ranged direction indicator.
+- [ ] Holding does not fire or repeat attacks. Releasing requests exactly one
+  attack; the server validates cooldown, character state, direction and target.
+- [ ] Cancel aiming on Escape, focus loss or round transition without firing.
+- [ ] Preserve Fox's cursor-distance targeting and maximum-range clamp.
+- [ ] Keep touch's accepted inner-aim / rim-fire behavior.
+- [ ] Update the character guide and control hints to match the new mouse behavior.
+
+## 2. Bigger melee swings
+
+- [ ] Increase the visible swing amplitude for Krecik and Janosik: more body,
+  shoulder and weapon follow-through, with the current smooth recovery retained.
+- [ ] Preserve the current gameplay range and hitboxes; the requested change is
+  animation amplitude. The existing melee reach feels good.
+- [ ] Keep weapons forward of the torso/face and both hands correctly attached.
+- [ ] Review stationary attacks, moving attacks, repeated swings and recovery.
+
+## 3. UI and full room/lobby flow
+
+The existing private 1v1 prototype provides a starting point for this work.
+
+- [ ] Design and polish room creation, room discovery/joining and private invites.
+- [ ] Add team selection for the agreed 1v1/2v2 formats, exclusive character picks,
+  clear player slots, host identity and ready/not-ready states.
+- [ ] Add a host Start button. All required players must be ready and teams valid;
+  the server checks host permission and eligibility before starting the countdown.
+- [ ] Replace the prototype's automatic start when both players become ready with
+  the explicit host-start flow.
+- [ ] Handle team/character changes, leaving, reconnecting and host departure;
+  reset readiness where needed and prevent duplicate starts or conflicting picks.
+- [ ] Keep the server authoritative; the lobby host controls the start request,
+  while simulation and all match outcomes remain on the server.
+
+## 4. Effects for the other abilities
+
+- [ ] Extend readable particles and area indicators to Fox's heal/transformation,
+  Krecik's charge/stomp/leap and Janosik's throw/return, alongside the existing
+  Janosik/King ultimate effects.
+- [ ] Distinguish targeting, activation, impact and lingering effect states.
+- [ ] Match effect areas/timing to server-owned gameplay and preserve bush privacy.
+- [ ] Check clarity and particle cost on desktop and real phones.
+
+## 5. Health bars and character framing
+
+- [ ] Make above-character health bars larger and easier to see against the map,
+  bushes and effects, with stronger contrast and a clear background/outline.
+- [ ] Show readable numeric health, plus clear temporary-shield feedback.
+- [ ] Keep allies/enemies distinguishable and hide enemy bars/numbers while concealed.
+- [ ] Slightly increase the camera zoom so characters read larger on screen;
+  tune the amount while preserving the low player anchor and scrolling camera.
+- [ ] Check phone/desktop HUD overlap, targeting visibility and combat readability.
+
+## 6. Client/server performance telemetry and playtest reports
+
+Goal: collect enough evidence to produce a connection/performance summary like
+its reference screenshot after a session. Start with one central log location;
+a dashboard can follow later. This collection is planned, not running yet.
+
+- [ ] Client rendering: measure actual rendered FPS and frame times (average,
+  p50/p95/max), long frames and sample counts. Record visible/background state,
+  viewport, pixel ratio and graphics settings so lobby/background throttling and
+  high-refresh displays can be distinguished from gameplay performance.
+- [ ] Network: measure client↔server round-trip latency using timed acknowledgements,
+  plus latency variation, snapshot arrival intervals/gaps, reconnects and disconnects.
+  Record actual transport: the current game uses WebSocket client↔server connections.
+- [ ] Simulation quality: count prediction corrections and their distances,
+  interpolation underruns, input sequence gaps, input age, stale-input timeouts and
+  rejected/rate-limited commands. Distinguish normal small reconciliation from
+  noticeable corrections using a documented threshold.
+- [ ] Server: collect simulation tick duration/interval and overruns, event-loop lag,
+  CPU and memory use, active rooms/players, snapshot/input rates and application
+  payload sizes. Keep client-reported and server-measured metrics distinguishable.
+- [ ] Correlate records by build/version, server instance, anonymous session/player
+  ID, internal room/match ID, round, phase and sampling window. Include join,
+  leave, reconnect and match/round lifecycle events so spikes can be related to
+  startup or departure rather than automatically labeled as lag.
+- [ ] Use UTC timestamps for storage and monotonic clocks for durations. Reports
+  can display Europe/Prague local time. Do not infer one-way latency from RTT.
+- [ ] Do not label snapshot/input sequence gaps as network packet loss. WebSocket
+  runs over TCP; volatile snapshot drops, congestion, background throttling and
+  disconnection need their own counters/context. P2P/STUN/TURN fields from the
+  reference are inapplicable to the current architecture.
+- [ ] Aggregate client samples periodically and upload them through the existing
+  authenticated room/session connection. Proposed starting cadence: one summary
+  every 5 seconds, plus lifecycle events; avoid per-frame network or disk writes.
+  Retain counts and bounded distributions/histograms for later percentile analysis.
+- [ ] Write client summaries and server records to versioned JSONL in a configurable
+  directory, initially `logs/karczmageddon/`. Provide one collection point covering
+  both sources, with structured event types and stable units/field definitions.
+- [ ] Keep logging asynchronous with a bounded queue, log rotation/retention and
+  counters for dropped records/write errors. Logging failure must not stop matches.
+  Preserve logs across server restarts/deployments and keep generated logs out of Git.
+- [ ] Validate/rate-limit telemetry payloads and derive identity/context on the
+  server. Treat client metrics as diagnostic reports, never authoritative gameplay
+  input. Exclude resume tokens, private invite codes and unnecessary personal data;
+  keep raw logs out of public static routes.
+- [ ] Handle visibility changes, reconnects and shutdown with best-effort flushing;
+  mark missing windows/partial sessions rather than claiming complete collection.
+- [ ] Add a local report/export command that groups a chosen session or time window
+  into a readable table: per-client FPS/frame times, RTT, snapshot gaps, prediction
+  corrections, input health and server load, followed by a timeline of notable events.
+  Report measured values and evidence; keep evaluations separate from raw data.
+- [ ] Review with two browsers and a real phone: normal play, background tab,
+  injected delay, disconnect/reconnect, round reset and log rotation. Confirm the
+  report identifies those events and collection overhead stays small.

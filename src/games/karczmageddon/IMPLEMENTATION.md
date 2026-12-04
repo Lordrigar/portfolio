@@ -1,5 +1,10 @@
 # First playable milestones
 
+Next planned work: [TODO.md](TODO.md). Its release-to-fire mouse controls and
+explicit host-start lobby flow supersede the current behavior when implemented.
+Central client/server performance telemetry is also queued in TODO.md §6; no
+performance log collection has been implemented yet.
+
 Authorized scope: implement, review, commit and push milestones 1–5 in order.
 Those milestones delivered the initial basic-attack 1v1 playtest. Full skill kits
 were added subsequently (see below); public room browsing and 2v2 remain later work. No remote deployment is requested.
