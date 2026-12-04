@@ -3,11 +3,14 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import SynthwaveLanding, { SynthwaveScene } from './SynthwaveLanding.jsx';
 
 const FoxAdventure = lazy(() => import('./games/fox-adventure/FoxAdventure.jsx'));
+const ModelPreview = lazy(() => import('./games/karczmageddon/ModelPreview.jsx'));
 
 function PageTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
-    document.title = pathname.startsWith('/games/fox-adventure')
+    document.title = pathname.startsWith('/games/karczmageddon/model-preview')
+      ? 'Model Preview | Karczmageddon'
+      : pathname.startsWith('/games/fox-adventure')
       ? "Fox’s Adventure | Portfolio"
       : pathname.startsWith('/games') ? 'Games | Portfolio' : 'Portfolio | Welcome to my humble collection';
   }, [pathname]);
@@ -62,6 +65,7 @@ export default function App() {
       <Route path="/" element={<SynthwaveLanding />} />
       <Route path="/games/" element={<Games />} />
       <Route path="/games/fox-adventure/" element={<FoxAdventure />} />
+      <Route path="/games/karczmageddon/model-preview/" element={<ModelPreview />} />
       <Route path="*" element={<main><h1>Page not found</h1><Link to="/">Back to portfolio</Link></main>} />
     </Routes>
   </Suspense></BrowserRouter>;

@@ -3,6 +3,11 @@
 Status: production briefs for the accepted kits; costume details, names of clips
 and animation durations below are proposed art/technical choices.
 
+Current delivery: all four characters and five props are imported. See
+[MODEL_ASSET_REVIEW.md](./MODEL_ASSET_REVIEW.md) for inventory and preview instructions.
+All required clips are present; review notes identify remaining visual/integration
+work. These prompts remain the source briefs for future revisions.
+
 The map uses **R3F primitives**. Generate characters and reusable handheld props,
 not an arena, environment pack, poison cloud mesh or baked battle scene.
 

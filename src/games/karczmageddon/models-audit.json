@@ -1,0 +1,1736 @@
+{
+  "source": "User-supplied Fox v2 and remaining-character archives, 2026-12-04; bundled scripts not executed.",
+  "models": [
+    {
+      "id": "fox",
+      "file": "public/games/karczmageddon/models/characters/fox/character.glb",
+      "bytes": 1455000,
+      "triangles": 6696,
+      "vertices": 20088,
+      "meshes": [
+        {
+          "name": "FoxMesh",
+          "triangles": 6696,
+          "vertices": 20088,
+          "skinned": true,
+          "influences": {
+            "1": 13024,
+            "2": 7064
+          }
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 1,
+      "joints": 20,
+      "sockets": [
+        "Socket_Hand_L",
+        "Socket_Hand_R"
+      ],
+      "bounds": {
+        "min": [
+          -0.7770917265015251,
+          3.576278662098531e-9,
+          -1.1252771496772767
+        ],
+        "max": [
+          0.7770917265015251,
+          1.912918872833252,
+          0.41499999165534973
+        ],
+        "size": [
+          1.5541834530030503,
+          1.9129188692569734,
+          1.5402771413326264
+        ]
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 2,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.6541409778728475,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.6542151328064884,
+              1.9171244644772254,
+              0.44933597807321735
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunForward",
+          "duration": 0.699999988079071,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7184503399524093,
+              -0.010470776153647332,
+              -1.1453077266654774
+            ],
+            "max": [
+              0.7184503399886903,
+              1.9064889837138863,
+              0.4924539258321661
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackBottle",
+          "duration": 0.5,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7762773236528169,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.6505384956201664,
+              1.914442054334921,
+              0.7553482234209018
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunBackward",
+          "duration": 0.800000011920929,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7202314799455829,
+              -0.012183183515481671,
+              -1.1454813982387568
+            ],
+            "max": [
+              0.7202314799739777,
+              1.9090701224846753,
+              0.39130872287973484
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeLeft",
+          "duration": 0.699999988079071,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7294533408094187,
+              -0.02480774277952609,
+              -1.1228464795655366
+            ],
+            "max": [
+              0.7078737303153075,
+              1.9247262169802648,
+              0.44815115952555545
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeRight",
+          "duration": 0.699999988079071,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7078737303067728,
+              -0.0248661537189189,
+              -1.1228464798035025
+            ],
+            "max": [
+              0.7294533407780068,
+              1.9247262169802648,
+              0.44815115952555545
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "HitReact",
+          "duration": 0.25,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.6500000044047066,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.666923742011972,
+              1.9244015147719864,
+              0.41499999165534973
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Stunned",
+          "duration": 1,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.6078940439246385,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.6078940439246385,
+              1.9272385978519864,
+              0.49574671856910735
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Knockout",
+          "duration": 0.800000011920929,
+          "tracks": 20,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.6500000044047066,
+              -0.2823598839808562,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.6500000044047066,
+              1.9129189014434815,
+              1.1929188311456649
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "SkillToast",
+          "duration": 0.6499999761581421,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.717893804286043,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.6507128579902023,
+              1.9131945204110965,
+              0.6867910937398636
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateDrink",
+          "duration": 1,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7804609529114542,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.7524326092123511,
+              1.912918872833252,
+              0.42338229419213347
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "EmpoweredIdle",
+          "duration": 1.5,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7507867772322552,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.7507867772277688,
+              1.8887019145077033,
+              0.3234312497697923
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateEnd",
+          "duration": 0.5,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7462168003739913,
+              3.576278662098531e-9,
+              -1.1252771496772767
+            ],
+            "max": [
+              0.7462168003739913,
+              1.912918872833252,
+              0.41499999165534973
+            ]
+          },
+          "horizontalRootMotion": false
+        }
+      ],
+      "requiredClips": [
+        "Idle",
+        "RunForward",
+        "RunBackward",
+        "StrafeLeft",
+        "StrafeRight",
+        "HitReact",
+        "Stunned",
+        "Knockout",
+        "AttackBottle",
+        "SkillToast",
+        "UltimateDrink",
+        "EmpoweredIdle",
+        "UltimateEnd"
+      ],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "messages": [
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/10"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/17"
+          }
+        ]
+      }
+    },
+    {
+      "id": "krecik",
+      "file": "public/games/karczmageddon/models/characters/krecik/character.glb",
+      "bytes": 1220960,
+      "triangles": 5580,
+      "vertices": 16740,
+      "meshes": [
+        {
+          "name": "KrecikMesh",
+          "triangles": 5580,
+          "vertices": 16740,
+          "skinned": true,
+          "influences": {
+            "1": 8029,
+            "2": 8711
+          }
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 1,
+      "joints": 17,
+      "sockets": [
+        "Socket_Hand_L",
+        "Socket_Hand_R"
+      ],
+      "bounds": {
+        "min": [
+          -0.9125000429153443,
+          -5.9604643443123e-10,
+          -0.25999999046325684
+        ],
+        "max": [
+          0.9125000429153443,
+          1.600000023841858,
+          0.30000001192092896
+        ],
+        "size": [
+          1.8250000858306885,
+          1.6000000244379042,
+          0.5600000023841858
+        ]
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 2,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.565753017200115,
+              2.324581149792948e-8,
+              -0.2549556763168707
+            ],
+            "max": [
+              0.5596308411074362,
+              1.5994822506907715,
+              0.48451782700850043
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunForward",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5601384429614868,
+              -0.0043761468475119365,
+              -0.33348541645861346
+            ],
+            "max": [
+              0.5528223873025296,
+              1.616106101798551,
+              0.4845178189920021
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunBackward",
+          "duration": 0.800000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.557345010794544,
+              -0.015496714650657717,
+              -0.42929534102605743
+            ],
+            "max": [
+              0.5523902084059226,
+              1.6165167471960054,
+              0.48451780331450583
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeLeft",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5210127914361077,
+              -0.007250683264678037,
+              -0.23921484306115035
+            ],
+            "max": [
+              0.5880281814456672,
+              1.610620034289143,
+              0.4845178083638321
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeRight",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5904813809898397,
+              -0.007250682374140845,
+              -0.23921484306115035
+            ],
+            "max": [
+              0.5149391564789012,
+              1.6106200355148843,
+              0.48451779727746236
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "HitReact",
+          "duration": 0.25,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5657699817337016,
+              2.324581149792948e-8,
+              -0.454724404204095
+            ],
+            "max": [
+              0.5525491933266717,
+              1.6000000476837157,
+              0.4850102410346969
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Stunned",
+          "duration": 1,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5871279588444626,
+              2.324581149792948e-8,
+              -0.23200741195214714
+            ],
+            "max": [
+              0.5816745409177352,
+              1.5716950672313217,
+              0.4845255383534042
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Knockout",
+          "duration": 0.800000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.9125000429153443,
+              -0.04503869197375882,
+              -0.9999999896133154
+            ],
+            "max": [
+              0.9125000429153443,
+              1.6000000476837157,
+              0.6113879893774871
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackHammer",
+          "duration": 0.75,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.559032321105197,
+              2.324581149792948e-8,
+              -0.34326821901836585
+            ],
+            "max": [
+              0.5525491933266717,
+              1.6000000476837157,
+              0.6234624032880253
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "ChargeStart",
+          "duration": 0.25,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5609293216389775,
+              -0.0700000292062759,
+              -0.25999999046325684
+            ],
+            "max": [
+              0.5523690775075204,
+              1.6000000476837157,
+              0.5982835674552227
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "ChargeLoop",
+          "duration": 0.44999998807907104,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5609293241948876,
+              -0.077166724030574,
+              -0.33028788995042463
+            ],
+            "max": [
+              0.5518543487211576,
+              1.5652157945347231,
+              0.5982835495550147
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "ChargeStopStomp",
+          "duration": 0.4000000059604645,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5609293216389775,
+              -0.0700000292062759,
+              -0.25999999046325684
+            ],
+            "max": [
+              0.5523749816888489,
+              1.6000000476837157,
+              0.5982835674552227
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateTakeoff",
+          "duration": 0.30000001192092896,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.565550803023969,
+              -0.08883124869203815,
+              -0.25495567640653677
+            ],
+            "max": [
+              0.5574472067003232,
+              1.5994822506907715,
+              0.48766165063045225
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateAir",
+          "duration": 0.4000000059604645,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5629212911990826,
+              0.010149487119722106,
+              -0.2549556763168707
+            ],
+            "max": [
+              0.5579053561474663,
+              1.5994822506907715,
+              0.47293904475487336
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateLand",
+          "duration": 0.550000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5632170226717892,
+              -0.08985054245946222,
+              -0.2549556763168707
+            ],
+            "max": [
+              0.5595272272065728,
+              1.5994822506907715,
+              0.48750505658495663
+            ]
+          },
+          "horizontalRootMotion": false
+        }
+      ],
+      "requiredClips": [
+        "Idle",
+        "RunForward",
+        "RunBackward",
+        "StrafeLeft",
+        "StrafeRight",
+        "HitReact",
+        "Stunned",
+        "Knockout",
+        "AttackHammer",
+        "ChargeStart",
+        "ChargeLoop",
+        "ChargeStopStomp",
+        "UltimateTakeoff",
+        "UltimateAir",
+        "UltimateLand"
+      ],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "messages": [
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/9"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/16"
+          }
+        ]
+      }
+    },
+    {
+      "id": "janosik",
+      "file": "public/games/karczmageddon/models/characters/janosik/character.glb",
+      "bytes": 1535024,
+      "triangles": 6896,
+      "vertices": 20688,
+      "meshes": [
+        {
+          "name": "JanosikMesh",
+          "triangles": 6896,
+          "vertices": 20688,
+          "skinned": true,
+          "influences": {
+            "1": 10302,
+            "2": 10386
+          }
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 1,
+      "joints": 17,
+      "sockets": [
+        "Socket_Hand_L",
+        "Socket_Hand_R"
+      ],
+      "bounds": {
+        "min": [
+          -0.7030999948629709,
+          -5.9604643443123e-10,
+          -0.27000001072883606
+        ],
+        "max": [
+          0.7030999948629709,
+          1.936883087158203,
+          0.2750000059604645
+        ],
+        "size": [
+          1.4061999897259418,
+          1.9368830877542496,
+          0.5450000166893005
+        ]
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 2,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.39970711308310014,
+              2.8014183084401623e-8,
+              -0.24192231580675175
+            ],
+            "max": [
+              0.35594006221296015,
+              1.9388204725477016,
+              0.41545008950116336
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunForward",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.402989492122542,
+              -0.0036455458622830818,
+              -0.46300907158522253
+            ],
+            "max": [
+              0.3494825098196593,
+              1.961729732311545,
+              0.4166818205438381
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunBackward",
+          "duration": 0.800000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.38301406163698526,
+              -0.008769547423573748,
+              -0.5620796544526881
+            ],
+            "max": [
+              0.3487702067037581,
+              1.9566403897717362,
+              0.5882382739486075
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeLeft",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.382541687466764,
+              -0.0026491617559021713,
+              -0.2560131240997848
+            ],
+            "max": [
+              0.5352153875732772,
+              1.9208091130561329,
+              0.41758825847984726
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeRight",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5352153841660399,
+              -0.002649161185511603,
+              -0.25601312620061123
+            ],
+            "max": [
+              0.3136774861834513,
+              1.9818796054801886,
+              0.41567453342174326
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "HitReact",
+          "duration": 0.25,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.393801461341201,
+              2.8014183084401623e-8,
+              -0.5628049883867394
+            ],
+            "max": [
+              0.34935480040960765,
+              1.9368831157684325,
+              0.41510966816464717
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Stunned",
+          "duration": 1,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.4190666355220085,
+              2.8014183084401623e-8,
+              -0.1899999976158142
+            ],
+            "max": [
+              0.4465290507486822,
+              1.9192432316385908,
+              0.48034962214058197
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Knockout",
+          "duration": 0.800000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7030999948629709,
+              -0.07012072780508374,
+              -1.21688304619064
+            ],
+            "max": [
+              0.7030999948629709,
+              1.9368831157684325,
+              0.726912252261027
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackAxeA",
+          "duration": 0.44999998807907104,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.4156116344649827,
+              2.8014183084401623e-8,
+              -0.27000001072883606
+            ],
+            "max": [
+              0.34935480040960765,
+              1.9424940720606563,
+              0.5238710373017333
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackAxeB",
+          "duration": 0.44999998807907104,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.41561163580296967,
+              2.8014183084401623e-8,
+              -0.27000001072883606
+            ],
+            "max": [
+              0.34935480040960765,
+              1.9424416384263288,
+              0.5238710399894345
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "SkillThrow",
+          "duration": 0.550000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.4151829535740096,
+              2.801418297337932e-8,
+              -0.27000001072883606
+            ],
+            "max": [
+              0.34935480040960765,
+              1.942489143581106,
+              0.5234429946830909
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackFist",
+          "duration": 0.3499999940395355,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7565971998643658,
+              2.8014183084401623e-8,
+              -0.27000001072883606
+            ],
+            "max": [
+              0.7030999948629709,
+              1.9415097862707102,
+              0.6550056289101257
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "CatchAxe",
+          "duration": 0.25,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.39625041097149794,
+              2.8014183084401623e-8,
+              -0.24192231580675175
+            ],
+            "max": [
+              0.35339420230521934,
+              1.9388204725477016,
+              0.5660600187992915
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateActivate",
+          "duration": 0.550000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.4090048585253721,
+              -0.08183310473965247,
+              -0.24192231580675175
+            ],
+            "max": [
+              0.3521838637070097,
+              1.936931189370017,
+              0.41524631601983975
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackEcho",
+          "duration": 0.550000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.4151829535740096,
+              2.801418297337932e-8,
+              -0.27000001072883606
+            ],
+            "max": [
+              0.34935480040960765,
+              1.942489143581106,
+              0.5234429946830909
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UnarmedIdle",
+          "duration": 2,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5911634047182305,
+              2.8014183084401623e-8,
+              -0.24192231580675175
+            ],
+            "max": [
+              0.5911634047182305,
+              1.9388204725477016,
+              0.3846319857911613
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UnarmedRunForward",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5867828061923572,
+              -0.0036455458622830818,
+              -0.46300907158522253
+            ],
+            "max": [
+              0.586782806975153,
+              1.961729732311545,
+              0.38071586490762854
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UnarmedRunBackward",
+          "duration": 0.800000011920929,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5870462983039216,
+              -0.008769547423573748,
+              -0.5620796544526881
+            ],
+            "max": [
+              0.5870462987845484,
+              1.9566403897717362,
+              0.5882382739486075
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UnarmedStrafeLeft",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.6079134989524608,
+              -0.0026491617559021713,
+              -0.2560131240997848
+            ],
+            "max": [
+              0.5553749914890276,
+              1.9208091130561329,
+              0.3787108690543065
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UnarmedStrafeRight",
+          "duration": 0.699999988079071,
+          "tracks": 17,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5553749903757172,
+              -0.002649161185511603,
+              -0.25601312620061123
+            ],
+            "max": [
+              0.6079134995019232,
+              1.9818796054801886,
+              0.3787108690543065
+            ]
+          },
+          "horizontalRootMotion": false
+        }
+      ],
+      "requiredClips": [
+        "Idle",
+        "RunForward",
+        "RunBackward",
+        "StrafeLeft",
+        "StrafeRight",
+        "HitReact",
+        "Stunned",
+        "Knockout",
+        "AttackAxeA",
+        "AttackAxeB",
+        "SkillThrow",
+        "AttackFist",
+        "CatchAxe",
+        "UltimateActivate",
+        "AttackEcho"
+      ],
+      "missingClips": [],
+      "extraClips": [
+        "UnarmedIdle",
+        "UnarmedRunForward",
+        "UnarmedRunBackward",
+        "UnarmedStrafeLeft",
+        "UnarmedStrafeRight"
+      ],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "messages": [
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/9"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/16"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gypsy-king",
+      "file": "public/games/karczmageddon/models/characters/gypsy-king/character.glb",
+      "bytes": 1476816,
+      "triangles": 6948,
+      "vertices": 20844,
+      "meshes": [
+        {
+          "name": "KingMesh",
+          "triangles": 6948,
+          "vertices": 20844,
+          "skinned": true,
+          "influences": {
+            "1": 10550,
+            "2": 10294
+          }
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 1,
+      "joints": 19,
+      "sockets": [
+        "Socket_Hand_L",
+        "Socket_Hand_R"
+      ],
+      "bounds": {
+        "min": [
+          -0.7330999859898659,
+          -5.9604643443123e-10,
+          -0.3516006064414978
+        ],
+        "max": [
+          0.7330999859898659,
+          1.8914884281158446,
+          0.29294729232788086
+        ],
+        "size": [
+          1.4661999719797318,
+          1.8914884287118912,
+          0.6445478987693787
+        ]
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 2,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.550258501549417,
+              2.8014183084401623e-8,
+              -0.41016679340129736
+            ],
+            "max": [
+              0.550258501549417,
+              1.899035805182155,
+              0.3218080506308416
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunForward",
+          "duration": 0.699999988079071,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5436603635774553,
+              -0.0036455458622830818,
+              -0.46300907158522253
+            ],
+            "max": [
+              0.5436603635774553,
+              1.9392370662491012,
+              0.4058992263415444
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "RunBackward",
+          "duration": 0.800000011920929,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5436603635774553,
+              -0.008769547423573748,
+              -0.5620796544526881
+            ],
+            "max": [
+              0.5436603635774553,
+              1.9396488175659459,
+              0.5882382739486075
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeLeft",
+          "duration": 0.699999988079071,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5768673859344904,
+              -0.0030343682525361404,
+              -0.42926445644366434
+            ],
+            "max": [
+              0.5525913701595164,
+              1.947617754010579,
+              0.4058992340835283
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "StrafeRight",
+          "duration": 0.699999988079071,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5525913667611174,
+              -0.0030343674799414994,
+              -0.42926445644366434
+            ],
+            "max": [
+              0.5768673859344904,
+              1.9474579368864608,
+              0.40589923408468503
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "HitReact",
+          "duration": 0.25,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5436603635774553,
+              2.8014183084401623e-8,
+              -0.6743682548174117
+            ],
+            "max": [
+              0.5751692981700107,
+              1.9359499819435746,
+              0.4331723463005756
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Stunned",
+          "duration": 1,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5743864272957481,
+              2.8014183084401623e-8,
+              -0.43995108800173366
+            ],
+            "max": [
+              0.5743864272957481,
+              1.9384079294701921,
+              0.568995956662304
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "Knockout",
+          "duration": 0.800000011920929,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.5436603635774553,
+              -0.12352434764711001,
+              -1.1983198870769518
+            ],
+            "max": [
+              0.5436603635774553,
+              1.8914884567260741,
+              0.726912252261027
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "AttackCoin",
+          "duration": 0.4000000059604645,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7839290259710842,
+              2.8014183084401623e-8,
+              -0.4787323682846263
+            ],
+            "max": [
+              0.5700069415776792,
+              1.918054227828233,
+              0.6577050469669089
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "SkillMistStart",
+          "duration": 0.44999998807907104,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7855425779112345,
+              2.8014183084401623e-8,
+              -0.6405770052686999
+            ],
+            "max": [
+              0.917993903040522,
+              1.918054227828233,
+              0.6601667081858162
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateWindup",
+          "duration": 0.5,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.7509104753722422,
+              2.8014183084401623e-8,
+              -0.47729702433533905
+            ],
+            "max": [
+              0.5703753106239878,
+              1.931064739230408,
+              0.43982210003219
+            ]
+          },
+          "horizontalRootMotion": false
+        },
+        {
+          "name": "UltimateLecture",
+          "duration": 0.6499999761581421,
+          "tracks": 19,
+          "finiteSamples": true,
+          "sampledBounds": {
+            "min": [
+              -0.8119886621727972,
+              2.8014183084401623e-8,
+              -0.4787323682846263
+            ],
+            "max": [
+              0.5703753106518181,
+              1.9401843467253308,
+              0.6580660274285255
+            ]
+          },
+          "horizontalRootMotion": false
+        }
+      ],
+      "requiredClips": [
+        "Idle",
+        "RunForward",
+        "RunBackward",
+        "StrafeLeft",
+        "StrafeRight",
+        "HitReact",
+        "Stunned",
+        "Knockout",
+        "AttackCoin",
+        "SkillMistStart",
+        "UltimateWindup",
+        "UltimateLecture"
+      ],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "messages": [
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/11"
+          },
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/18"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bottle",
+      "file": "public/games/karczmageddon/models/weapons/fox/fox-bottle.glb",
+      "bytes": 47232,
+      "triangles": 384,
+      "vertices": 1152,
+      "meshes": [
+        {
+          "name": "Bottle",
+          "triangles": 384,
+          "vertices": 1152,
+          "skinned": false,
+          "influences": {}
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 0,
+      "joints": 0,
+      "sockets": [],
+      "bounds": {
+        "min": [
+          -0.08100000023841858,
+          -0.11999999731779099,
+          -0.08100000023841858
+        ],
+        "max": [
+          0.08100000023841858,
+          0.25,
+          0.08100000023841858
+        ],
+        "size": [
+          0.16200000047683716,
+          0.369999997317791,
+          0.16200000047683716
+        ]
+      },
+      "clips": [],
+      "requiredClips": [],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "messages": []
+      }
+    },
+    {
+      "id": "restorative",
+      "file": "public/games/karczmageddon/models/weapons/fox/fox-restorative-bottle.glb",
+      "bytes": 42460,
+      "triangles": 344,
+      "vertices": 1032,
+      "meshes": [
+        {
+          "name": "RestorativeBottle",
+          "triangles": 344,
+          "vertices": 1032,
+          "skinned": false,
+          "influences": {}
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 0,
+      "joints": 0,
+      "sockets": [],
+      "bounds": {
+        "min": [
+          -0.08100000023841858,
+          -0.11999999731779099,
+          -0.08100000023841858
+        ],
+        "max": [
+          0.08100000023841858,
+          0.3100000023841858,
+          0.08100000023841858
+        ],
+        "size": [
+          0.16200000047683716,
+          0.4299999997019768,
+          0.16200000047683716
+        ]
+      },
+      "clips": [],
+      "requiredClips": [],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "messages": []
+      }
+    },
+    {
+      "id": "hammer",
+      "file": "public/games/karczmageddon/models/weapons/krecik/krecik-barbell-hammer.glb",
+      "bytes": 81888,
+      "triangles": 672,
+      "vertices": 2016,
+      "meshes": [
+        {
+          "name": "krecik-barbell-hammer",
+          "triangles": 672,
+          "vertices": 2016,
+          "skinned": false,
+          "influences": {}
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 0,
+      "joints": 0,
+      "sockets": [],
+      "bounds": {
+        "min": [
+          -0.6000000238418579,
+          -0.17000000178813934,
+          -0.23000000417232513
+        ],
+        "max": [
+          0.6000000238418579,
+          0.9300000071525574,
+          0.23000000417232513
+        ],
+        "size": [
+          1.2000000476837158,
+          1.1000000089406967,
+          0.46000000834465027
+        ]
+      },
+      "clips": [],
+      "requiredClips": [],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "messages": [
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ciupaga",
+      "file": "public/games/karczmageddon/models/weapons/janosik/janosik-ciupaga.glb",
+      "bytes": 21904,
+      "triangles": 172,
+      "vertices": 516,
+      "meshes": [
+        {
+          "name": "janosik-ciupaga",
+          "triangles": 172,
+          "vertices": 516,
+          "skinned": false,
+          "influences": {}
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 0,
+      "joints": 0,
+      "sockets": [],
+      "bounds": {
+        "min": [
+          -0.06499999761581421,
+          -0.27000001072883606,
+          -0.04500000178813934
+        ],
+        "max": [
+          0.2800000011920929,
+          0.8600000143051147,
+          0.04500000178813934
+        ],
+        "size": [
+          0.3449999988079071,
+          1.1300000250339508,
+          0.09000000357627869
+        ]
+      },
+      "clips": [],
+      "requiredClips": [],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "messages": [
+          {
+            "code": "NODE_EMPTY",
+            "message": "Empty node encountered.",
+            "severity": 2,
+            "pointer": "/nodes/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "coin",
+      "file": "public/games/karczmageddon/models/weapons/gypsy-king/king-coin.glb",
+      "bytes": 58772,
+      "triangles": 480,
+      "vertices": 1440,
+      "meshes": [
+        {
+          "name": "king-coin",
+          "triangles": 480,
+          "vertices": 1440,
+          "skinned": false,
+          "influences": {}
+        }
+      ],
+      "materials": 1,
+      "textures": 0,
+      "skins": 0,
+      "joints": 0,
+      "sockets": [],
+      "bounds": {
+        "min": [
+          -0.12999999523162842,
+          -0.12999999523162842,
+          -0.05950000137090683
+        ],
+        "max": [
+          0.12999999523162842,
+          0.12999999523162842,
+          0.05950000137090683
+        ],
+        "size": [
+          0.25999999046325684,
+          0.25999999046325684,
+          0.11900000274181366
+        ]
+      },
+      "clips": [],
+      "requiredClips": [],
+      "missingClips": [],
+      "extraClips": [],
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "messages": []
+      }
+    }
+  ]
+}

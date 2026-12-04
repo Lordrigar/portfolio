@@ -1,7 +1,8 @@
 # Karczmageddon — working specification
 
 Status: scoping draft updated with user decisions; remaining proposals are marked.
-Current scope is planning only.
+Current scope is planning plus the user-requested roster asset audit and local model
+preview. Full game implementation and deployment remain future work.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
@@ -24,8 +25,9 @@ Created: 2026-12-04. Update this document as decisions are made.
   remains proposed below.
 - Fox's transformation grants a temporary shield only, not additional actual health.
 - Compare self-hosted Socket.IO, geckos.io and Playroom; self-hosting is the direction.
-- Current work is planning and this spec only. Do not generate models, install
-  dependencies, change routes, implement gameplay or deploy during scoping.
+- Initial scoping is documented below. The user subsequently authorized inspecting
+  supplied character models and building a local browser preview. Preview dependencies,
+  asset imports and its dedicated route are within scope; gameplay/deployment are not.
 
 Everything labeled **proposed** is a starting point, not an accepted decision.
 
@@ -356,6 +358,19 @@ requirement for the MVP.
 
 ## 8. AI model and art workflow
 
+All four characters and five separate props are now imported. See
+[MODEL_ASSET_REVIEW.md](./MODEL_ASSET_REVIEW.md) for the complete roster inventory,
+validation and preview instructions. All 55 required clips plus five optional
+Janosik variants are present. Krecik's stomp animation still needs visual refinement.
+
+The Fox v2 archive replaces the initial assets and has been reviewed. See
+[FOX_ASSET_REVIEW.md](/Users/nerdy/Developer/portfolio/src/games/karczmageddon/FOX_ASSET_REVIEW.md)
+for the measured inventory, validation findings and remaining integration checks.
+The local preview is at `/games/karczmageddon/model-preview/`; `npm run audit:models`
+refreshes its audit data after model replacement. This validates the initial
+pipeline; v2 contains all 13 planned clips and both bottles with no format errors
+or warnings. Visual approval, runtime effects and mobile performance remain open.
+
 Use [ASSET_PROMPTS.md](/Users/nerdy/Developer/portfolio/src/games/karczmageddon/ASSET_PROMPTS.md)
 for character model prompts, separate weapon/prop prompts, per-action animation
 briefs, and proposed rig/export conventions. These are asset briefs; exact costume
@@ -447,13 +462,16 @@ Highest priority before implementation:
    deadline, and Polish/English UI preference.
 
 Do not treat unanswered proposals as accepted requirements. They are defaults for
-further scoping; current authorization remains documentation/planning only.
+further scoping; gameplay implementation is not authorized by the asset-preview request.
 
 ## 12. Decision log
 
 | Date | Decision | Status |
 | --- | --- | --- |
 | 2026-12-04 | Name, four named characters, top-down multiplayer, portfolio/server destination | Confirmed brief |
+| 2026-12-04 | Import Krecik, Janosik and King bodies/props, extend shared roster preview, validate all nine GLBs and commit/push assets plus preview | Authorized by user |
+| 2026-12-04 | Replace Fox with supplied v2 assets: all 13 planned clips, restorative bottle and blended skinning; all three GLBs validate without errors/warnings | V2 assets imported and audited |
+| 2026-12-04 | Inspect supplied Fox/bottle GLBs and build local R3F model preview; report 3 available clips and 10 missing planned clips | User-requested asset validation |
 | 2026-12-04 | Map built with R3F primitives; character/weapon/animation prompt pack added in ASSET_PROMPTS.md | Confirmed map approach; asset production briefs drafted |
 | 2026-12-04 | Krecik tank, Janosik DPS, Fox support, Gypsy King crowd control | Confirmed by user |
 | 2026-12-04 | Desktop + mobile launch; public rooms + private invites; no duplicate characters; elimination rounds | Confirmed by user |
