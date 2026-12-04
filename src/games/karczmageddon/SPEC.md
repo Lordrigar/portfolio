@@ -1,8 +1,9 @@
 # Karczmageddon — working specification
 
 Status: scoping draft updated with user decisions; remaining proposals are marked.
-Current scope is planning plus the user-requested roster asset audit and local model
-preview. Full game implementation and deployment remain future work.
+Current scope: implement and review the five first-playable milestones, committing
+and pushing each. See IMPLEMENTATION.md. Full skill kits and remote deployment
+remain future work.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
