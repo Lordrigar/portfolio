@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import audit from './models-audit.json';
 import { assets, characters, defaultProp } from './asset-catalog.mjs';
+import { fitWeaponToGrip, prepareWeaponAnimations } from './weapon-poses.mjs';
 import './model-preview.css';
 
 const ASSET_URLS = assets.map(asset => asset.url);
@@ -88,7 +89,9 @@ function Asset({ asset, clip, playing, speed, repeat, seek, wireframe, skeleton,
   const actionRef = useRef(null);
   const tick = useRef(0);
   const helper = useMemo(() => new SkeletonHelper(model), [model]);
-  const clipData = source.animations;
+  const clipData = useMemo(() => isCharacter
+    ? prepareWeaponAnimations(source, selected.owner) : source.animations,
+  [source, selected.owner, isCharacter]);
 
   useEffect(() => {
     onReady();
@@ -125,9 +128,12 @@ function Asset({ asset, clip, playing, speed, repeat, seek, wireframe, skeleton,
 
   useEffect(() => {
     const socket = isCharacter && heldWeapon && weapon && model.getObjectByName('Socket_Hand_R');
-    if (socket) socket.add(weapon);
+    if (socket) {
+      fitWeaponToGrip(weapon, selected.owner);
+      socket.add(weapon);
+    }
     return () => { weapon?.removeFromParent(); };
-  }, [model, weapon, isCharacter, heldWeapon]);
+  }, [model, weapon, isCharacter, heldWeapon, selected.owner]);
 
   useEffect(() => {
     for (const root of [model, weapon].filter(Boolean)) root.traverse(object => {
@@ -236,7 +242,7 @@ export default function ModelPreview() {
           <dl className="kp-stats"><div><dt>Triangles</dt><dd>{model.triangles.toLocaleString()}</dd></div><div><dt>File size</dt><dd>{(model.bytes / 1024 / 1024).toFixed(2)} MiB</dd></div><div><dt>Joints</dt><dd>{model.joints}</dd></div><div><dt>Materials</dt><dd>{model.materials}</dd></div></dl>
         </section>
         <section><h2>Animation clips</h2><div className="kp-clips"><button disabled={!isCharacter} aria-pressed={clip === 'RestPose'} onClick={() => changeClip('RestPose')}>Rest pose</button>{characterAudit.clips.map(item => <button key={item.name} disabled={!isCharacter} aria-pressed={clip === item.name} onClick={() => changeClip(item.name)}>{item.name}<small>{item.duration.toFixed(2)}s</small></button>)}</div></section>
-        <section><h2>Inspection tools</h2><div className="kp-checks">{toggle('Wireframe', wireframe, setWireframe)}{toggle('Show skeleton', skeleton, setSkeleton)}{toggle('Hold matching weapon', heldWeapon, setHeldWeapon)}{toggle('Repeat clip', repeat, setRepeat)}{toggle('Show ground grid', grid, setGrid)}{toggle('Auto orbit', rotate, setRotate)}</div><p className="kp-note">Weapons attach to the right-hand socket. Unarmed Janosik clips hide the axe. Projectile release, two-hand grip correction and gameplay effects are not simulated. Grid squares are 0.5 units.</p></section>
+        <section><h2>Inspection tools</h2><div className="kp-checks">{toggle('Wireframe', wireframe, setWireframe)}{toggle('Show skeleton', skeleton, setSkeleton)}{toggle('Hold matching weapon', heldWeapon, setHeldWeapon)}{toggle('Repeat clip', repeat, setRepeat)}{toggle('Show ground grid', grid, setGrid)}{toggle('Auto orbit', rotate, setRotate)}</div><p className="kp-note">Krecik and Janosik use adjusted forward grips and two-arm poses. Unarmed Janosik clips hide the axe; Rest pose shows the original unarmed bind pose. Projectile release and gameplay effects are not simulated. Grid squares are 0.5 units.</p></section>
         <section className="kp-findings"><h2>Review notes</h2><ul><li>Blended weights are present; inspect joints, weapon grips and foot contact in motion.</li><li>Check each silhouette from Arena and Top views.</li><li>These are asset clips, not working skills. Leap arcs, projectiles and effects still need runtime integration.</li></ul><details><summary>Clip completeness</summary><p>{characterAudit.missingClips.length ? `Missing: ${characterAudit.missingClips.join(' · ')}` : `All ${characterAudit.requiredClips.length} required ${character.label} clips are present.`}</p></details><details><summary>File validation</summary>{audit.models.filter(item => [owner, ...character.props].includes(item.id)).map(item => <p key={item.id}>{assets.find(entry => entry.id === item.id).label}: {item.validation.errors} errors, {item.validation.warnings} warnings.</p>)}<p>Empty hand socket and secondary-grip markers are intentional.</p></details></section>
       </aside>
     </div>

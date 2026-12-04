@@ -43,7 +43,8 @@ Open [the local roster preview](http://127.0.0.1:5173/games/karczmageddon/model-
 Select a character, then its body or matching props. Camera framing adapts to asset
 bounds. Clip selection, scrub/pause/speed, skeleton and wireframe work per asset.
 The inspector attaches props to `Socket_Hand_R`; Fox switches bottles for SkillToast,
-and Janosik's unarmed clips/AttackFist hide the axe. Held weapons remain attached
+and Janosik's unarmed clips/AttackFist hide the axe. Rest pose shows the unarmed bind
+pose. Held weapons remain attached
 through throwing clips so this is not a projectile or release/catch simulation.
 
 The shared catalog in `asset-catalog.mjs` lists paths, required clips and default
@@ -51,12 +52,31 @@ props. `npm run audit:models` refreshes `models-audit.json`, used by the preview
 `npm run audit:fox` remains a compatibility alias and now audits the full roster.
 Reload the preview after replacing GLBs to clear previously loaded model caches.
 
+## Weapon pose corrections
+
+The preview uses `weapon-poses.mjs` to prepare corrected Krecik/Janosik clips from
+the original exports. The carry grip is farther forward, the weapon is tilted away
+from the face, and attack arcs stay in front of the torso. Both arms are solved to
+the primary and secondary grip points. The existing haft has enough space to move
+the primary grasp lower; no character or weapon geometry changes are required.
+
+Corrections are sampled into reusable local bone tracks once when preparing a
+character, rather than solving IK every rendered frame. Original GLBs remain the
+source assets; future gameplay must use both `prepareWeaponAnimations` and
+`fitWeaponToGrip`. Unarmed and knockout clips retain their original animations.
+
+Regression tests sample actual weapon vertices and both hand grips across the
+corrected clips, checking frontal head clearance, grip drift below 0.004 units and
+preservation of the original animation data. These are targeted checks for the
+current assets, not a general collision solver for every possible animation blend.
+
 ## Remaining art/integration work
 
 - Krecik's `ChargeStopStomp` is present, but its supplied motion is an early
   crouch/bracing pose. Refine it into the readable foot stomp in the brief.
-- Inspect both hands on the hammer/axe and clipping at every action. The supplied
-  poses use approximate arm placement; the inspector does not add two-hand IK.
+- Inspect clipping and transitions when blending these clips in gameplay. The
+  inspector now corrects both arm grips for the hammer/axe; authored originals
+  still contain the initial approximate arm placement.
 - Janosik's five Unarmed clips are extra support for axe-away gameplay, not additional
   attacks or changes to the agreed kit.
 - Inspect knees/shoulders/tail/cape, foot contact, knockout ground contact and loop
