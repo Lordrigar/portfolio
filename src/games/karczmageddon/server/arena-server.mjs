@@ -1,0 +1,133 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { Server } from 'socket.io';
+import { DT, FIGHTERS, neutralInput } from '../shared/fighters.mjs';
+import { SPAWNS } from '../shared/map.mjs';
+import { movePlayer } from '../shared/movement.mjs';
+import { SOCKET_PATH, MAX_PLAYERS, RECONNECT_MS, validCharacter, cleanNickname, parseInput } from '../shared/protocol.mjs';
+
+export function attachArenaServer(httpServer, options = {}) {
+  const io = new Server(httpServer, { path: SOCKET_PATH, transports: ['websocket'], maxHttpBufferSize: 16_384, serveClient: false });
+  const rooms = new Map();
+  const clock = options.now ?? Date.now;
+  const fail = message => ({ ok: false, error: message });
+  const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0 });
+  const state = room => ({ code: room.code, phase: room.phase, players: room.players.map(publicPlayer) });
+  const broadcast = room => io.to(room.code).emit('room:state', state(room));
+  const metrics = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((sum, room) => sum + room.players.length, 0), capacity: MAX_PLAYERS });
+  const resetPlayer = (p, team) => Object.assign(p, SPAWNS[team], { team, vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true, input: neutralInput(), inputAt: 0 });
+  const roomFor = socket => rooms.get(socket.data.roomCode);
+  const playerFor = socket => roomFor(socket)?.players.find(p => p.id === socket.data.playerId && p.socketId === socket.id);
+  function leave(socket, disconnected = false) {
+    const room = roomFor(socket), player = playerFor(socket);
+    if (!room || !player) return;
+    socket.leave(room.code); socket.data.roomCode = null; socket.data.playerId = null;
+    player.input = neutralInput(); player.vx = player.vz = 0;
+    if (disconnected) { player.connected = false; player.disconnectedAt = clock(); }
+    else {
+      room.players = room.players.filter(p => p !== player);
+      room.phase = 'lobby'; room.players.forEach(p => { p.ready = false; });
+    }
+    if (!room.players.length) rooms.delete(room.code); else broadcast(room);
+  }
+  function adopt(socket, room, player) {
+    if (player.socketId && player.socketId !== socket.id) {
+      const previous = io.sockets.sockets.get(player.socketId);
+      if (previous) { previous.data.playerId = null; previous.disconnect(true); }
+    }
+    player.socketId = socket.id; player.connected = true; player.disconnectedAt = 0;
+    player.input = neutralInput(); player.inputAt = 0; player.lastSeq = player.ack = 0;
+    socket.data.roomCode = room.code; socket.data.playerId = player.id;
+    socket.join(room.code); broadcast(room);
+    return { ok: true, playerId: player.id, token: player.token, room: state(room) };
+  }
+  io.on('connection', socket => {
+    let inputCount = 0, commandCount = 0, windowAt = clock();
+    function allowed(kind) {
+      const now = clock();
+      if (now - windowAt >= 1000) { windowAt = now; inputCount = commandCount = 0; }
+      return kind === 'input' ? ++inputCount <= 90 : ++commandCount <= 12;
+    }
+    function command(name, handler) {
+      socket.on(name, (payload, ack) => {
+        if (typeof ack !== 'function') return;
+        if (!allowed('command')) return ack(fail('Too many requests. Try again shortly.'));
+        try { ack(handler(payload ?? {})); } catch (error) { console.error(`Arena ${name}:`, error); ack(fail('Unable to complete that action.')); }
+      });
+    }
+    command('room:create', payload => {
+      if (playerFor(socket)) return fail('Leave the current room first.');
+      if (!validCharacter(payload.character)) return fail('Choose a valid character.');
+      if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
+      let code;
+      do { code = randomBytes(4).toString('hex').slice(0, 6).toUpperCase(); } while (rooms.has(code));
+      const room = { code, phase: 'lobby', players: [], createdAt: clock() };
+      rooms.set(code, room);
+      const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
+      resetPlayer(player, 0); room.players.push(player);
+      return adopt(socket, room, player);
+    });
+    command('room:join', payload => {
+      if (playerFor(socket)) return fail('Leave the current room first.');
+      const room = typeof payload.code === 'string' && rooms.get(payload.code.trim().toUpperCase());
+      if (!room) return fail('Room not found. Check the code.');
+      if (room.players.length >= 2 || room.phase !== 'lobby') return fail('This room is full or already playing.');
+      if (!validCharacter(payload.character)) return fail('Choose a valid character.');
+      if (room.players.some(p => p.character === payload.character)) return fail('That character is taken. Choose another.');
+      if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
+      const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
+      resetPlayer(player, room.players.some(p => p.team === 0) ? 1 : 0); room.players.push(player);
+      return adopt(socket, room, player);
+    });
+    command('room:resume', payload => {
+      const room = typeof payload.code === 'string' && rooms.get(payload.code);
+      const player = room?.players.find(p => typeof payload.token === 'string' && p.token === payload.token);
+      if (!player || (!player.connected && clock() - player.disconnectedAt > RECONNECT_MS)) return fail('The previous session has expired.');
+      if (playerFor(socket) && playerFor(socket) !== player) return fail('Leave the current room first.');
+      return adopt(socket, room, player);
+    });
+    command('room:select', payload => {
+      const room = roomFor(socket), player = playerFor(socket);
+      if (!room || !player || room.phase !== 'lobby') return fail('Character selection is only available in the lobby.');
+      if (!validCharacter(payload.character) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
+      player.character = payload.character; player.ready = false; resetPlayer(player, player.team); broadcast(room); return { ok: true };
+    });
+    command('room:ready', () => {
+      const room = roomFor(socket), player = playerFor(socket);
+      if (!room || !player || room.phase !== 'lobby') return fail('You are not in a lobby.');
+      player.ready = !player.ready;
+      if (room.players.length === 2 && room.players.every(p => p.ready && p.connected)) { room.phase = 'playing'; room.players.forEach(p => resetPlayer(p, p.team)); }
+      broadcast(room); return { ok: true };
+    });
+    command('room:leave', () => { leave(socket); return { ok: true }; });
+    socket.on('player:input', payload => {
+      if (!allowed('input')) return;
+      const player = playerFor(socket), input = parseInput(payload);
+      if (!player || !input || input.seq <= player.lastSeq || input.seq > player.lastSeq + 10_000) return;
+      player.lastSeq = input.seq; player.input = input; player.inputAt = clock();
+    });
+    socket.on('disconnect', () => leave(socket, true));
+  });
+  function step(now = clock()) {
+    for (const room of rooms.values()) {
+      for (const p of room.players) {
+        if (!p.connected && now - p.disconnectedAt > RECONNECT_MS) {
+          room.players = room.players.filter(item => item !== p); room.phase = 'lobby'; room.players.forEach(item => { item.ready = false; }); broadcast(room);
+        }
+      }
+      if (!room.players.length) { rooms.delete(room.code); continue; }
+      for (const p of room.players) {
+        const input = p.connected && now - p.inputAt < 250 ? p.input : neutralInput();
+        if (room.phase === 'playing') movePlayer(p, input, DT, now);
+        else { p.vx = 0; p.vz = 0; }
+        p.ack = p.lastSeq;
+      }
+    }
+  }
+  function sendSnapshots() {
+    const now = clock();
+    for (const room of rooms.values()) io.to(room.code).volatile.emit('world:snapshot', { ...state(room), now, projectiles: [], zones: [] });
+  }
+  const tickTimer = options.manual ? null : setInterval(() => step(), DT * 1000);
+  const snapshotTimer = options.manual ? null : setInterval(sendSnapshots, 50);
+  return { io, rooms, step, sendSnapshots, metrics, close: async () => { clearInterval(tickTimer); clearInterval(snapshotTimer); await new Promise(resolve => io.close(resolve)); } };
+}

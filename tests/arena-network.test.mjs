@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import test from 'node:test';
+import { io } from 'socket.io-client';
+import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.mjs';
+import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
+import { DT } from '../src/games/karczmageddon/shared/fighters.mjs';
+async function fixture(t) {
+  let now = 1000;
+  const http = createServer(), arena = attachArenaServer(http, { manual: true, now: () => now });
+  http.listen(0, '127.0.0.1'); await once(http, 'listening');
+  const clients = [];
+  t.after(async () => { clients.forEach(client => client.disconnect()); await arena.close(); });
+  async function client() {
+    const socket = io(`http://127.0.0.1:${http.address().port}`, { path: SOCKET_PATH, transports: ['websocket'], reconnection: false, forceNew: true });
+    clients.push(socket); await once(socket, 'connect'); return socket;
+  }
+  return { arena, client, advance: ms => { now += ms; arena.step(now); }, now: () => now };
+}
+const command = (client, name, payload = {}) => client.timeout(2000).emitWithAck(name, payload);
+
+test('real clients enforce unique picks, capacity per room, and isolated room snapshots', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client(), c = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox', nickname: 'One' });
+  assert.equal(created.ok, true);
+  assert.equal((await command(b, 'room:join', { code: created.room.code, character: 'fox' })).ok, false);
+  const joined = await command(b, 'room:join', { code: created.room.code, character: 'krecik' });
+  assert.equal(joined.ok, true);
+  assert.equal((await command(c, 'room:join', { code: created.room.code, character: 'janosik' })).ok, false);
+  const other = await command(c, 'room:create', { character: 'gypsy-king' });
+  const snapshot = once(c, 'world:snapshot'); f.arena.sendSnapshots();
+  const [data] = await snapshot;
+  assert.equal(data.code, other.room.code); assert.equal(data.players.length, 1);
+  assert.equal(JSON.stringify(data).includes(created.token), false);
+  assert.equal((await command(a, 'room:select', { character: 'krecik' })).ok, false);
+});
+
+test('input flood cannot advance simulation time or submit position/health', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
+  await command(a, 'room:ready'); await command(b, 'room:ready');
+  const serverSocket = f.arena.io.sockets.sockets.get(a.id);
+  const received = new Promise(resolve => { let count = 0; serverSocket.on('player:input', () => { if (++count === 50) resolve(); }); });
+  for (let seq = 1; seq <= 50; seq++) a.emit('player:input', { seq, moveX: 100, moveZ: 0, aimX: 1, aimZ: 0, attack: false, x: 999, hp: 999 });
+  await received;
+  const player = f.arena.rooms.get(created.room.code).players.find(p => p.id === created.playerId);
+  f.arena.step(f.now());
+  assert.ok(Math.abs(player.x - (-10 + 4.8 * DT)) < 1e-8);
+  assert.equal(player.hp, 100); assert.equal(player.ack, 50);
+  f.advance(1000); assert.equal(player.vx, 0);
+});
+
+test('resume uses a private token and disconnect reservations expire', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: created.room.code, character: 'krecik' });
+  const stopped = once(f.arena.io.sockets.sockets.get(a.id), 'disconnect'); a.disconnect(); await stopped;
+  const c = await f.client();
+  assert.equal((await command(c, 'room:resume', { code: created.room.code, token: 'wrong' })).ok, false);
+  const resumed = await command(c, 'room:resume', { code: created.room.code, token: created.token });
+  assert.equal(resumed.playerId, created.playerId);
+  const stoppedAgain = once(f.arena.io.sockets.sockets.get(c.id), 'disconnect'); c.disconnect(); await stoppedAgain;
+  f.advance(15_001);
+  assert.equal(f.arena.rooms.get(created.room.code).players.length, 1);
+  assert.equal((await command(b, 'room:resume', { code: created.room.code, token: created.token })).ok, false);
+});

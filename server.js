@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const { createServer } = require('node:http');
 const { existsSync } = require('node:fs');
 
 const port = process.env.PORT || 3000;
@@ -23,10 +24,14 @@ app.use(express.static(dist));
 app.get(['/', '/games', '/games/', '/games/fox-adventure', '/games/fox-adventure/', '/games/karczmageddon', '/games/karczmageddon/', '/games/karczmageddon/model-preview', '/games/karczmageddon/model-preview/'], (_req, res) => {
   res.sendFile(path.join(dist, 'index.html'));
 });
-app.use((_req, res) => {
-  res.status(404).type('text').send('Not found');
-});
 
-app.listen(port, '0.0.0.0', () => {
-  console.log(`Portfolio listening on port ${port}`);
-});
+async function start() {
+  const { attachArenaServer } = await import('./src/games/karczmageddon/server/arena-server.mjs');
+  const server = createServer(app);
+  const arena = attachArenaServer(server);
+  app.get('/games/karczmageddon/health', (_req, res) => res.json(arena.metrics()));
+  app.use((_req, res) => res.status(404).type('text').send('Not found'));
+  server.listen(port, '0.0.0.0', () => console.log(`Portfolio listening on port ${port}`));
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, async () => { await arena.close(); process.exit(0); });
+}
+start().catch(error => { console.error(error); process.exit(1); });

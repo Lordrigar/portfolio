@@ -15,6 +15,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY server.js ./
+COPY src/games/karczmageddon/server ./src/games/karczmageddon/server
+COPY src/games/karczmageddon/shared ./src/games/karczmageddon/shared
 COPY --from=build /app/dist ./dist
 
 USER node

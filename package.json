@@ -9,7 +9,8 @@
     "start": "node server.js",
     "test": "node --test tests/*.test.mjs",
     "audit:fox": "node scripts/audit-karczmageddon-models.mjs",
-    "audit:models": "node scripts/audit-karczmageddon-models.mjs"
+    "audit:models": "node scripts/audit-karczmageddon-models.mjs",
+    "dev:game": "node scripts/dev-karczmageddon.mjs"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -21,11 +22,16 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
     "gltf-validator": "^2.0.0-dev.3.10",
     "vite": "^8.3.8"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
