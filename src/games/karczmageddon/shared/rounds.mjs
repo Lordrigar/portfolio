@@ -7,7 +7,7 @@ export function resetCombatant(p) {
     input: neutralInput(), inputAt: 0, nextAttackAt: 0, attackSeq: 0, attackAt: 0, lastHitAt: 0, slowUntil: 0, poisonUntil: 0, poisonSources: new Map() });
 }
 function clearHazards(room) {
-  room.projectiles = []; room.zones = [];
+  room.projectiles = []; room.zones = []; room.reveals = [];
   for (const p of room.players) { p.input = neutralInput(); p.inputAt = 0; p.vx = p.vz = 0; p.poisonSources = new Map(); p.poisonUntil = p.slowUntil = 0; }
 }
 function prepareRound(room, now, rules) {

@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
 import { DT, neutralInput } from '../shared/fighters.mjs';
 import { activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/rounds.mjs';
+import { canSee, concealed } from '../shared/visibility.mjs';
 import { stepCombat } from '../shared/combat.mjs';
 import { movePlayer, separatePlayers } from '../shared/movement.mjs';
 import { SOCKET_PATH, MAX_PLAYERS, RECONNECT_MS, validCharacter, cleanNickname, parseInput } from '../shared/protocol.mjs';
@@ -12,8 +13,13 @@ export function attachArenaServer(httpServer, options = {}) {
   const clock = options.now ?? Date.now;
   const fail = message => ({ ok: false, error: message });
   const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0, attackAt: p.attackAt ?? 0, slowUntil: p.slowUntil ?? 0, poisonUntil: p.poisonUntil ?? 0, lastHitAt: p.lastHitAt ?? 0 });
-  const state = room => ({ code: room.code, phase: room.phase, now: clock(), players: room.players.map(publicPlayer), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
-  const broadcast = room => io.to(room.code).emit('room:state', state(room));
+  const visiblePlayer = (room, viewer, p, now) => canSee(room, viewer, p, now)
+    ? { ...publicPlayer(p), visible: true, concealed: concealed(room, p, now) }
+    : { id: p.id, nickname: p.nickname, character: p.character, team: p.team, ready: p.ready, connected: p.connected, visible: false };
+  const state = (room, viewer) => ({ code: room.code, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
+  const broadcast = room => {
+    for (const viewer of room.players) if (viewer.connected) io.sockets.sockets.get(viewer.socketId)?.emit('room:state', state(room, viewer));
+  };
   const metrics = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((sum, room) => sum + room.players.length, 0), capacity: MAX_PLAYERS });
   const resetPlayer = (p, team) => { p.team = team; resetCombatant(p); };
   const roomFor = socket => rooms.get(socket.data.roomCode);
@@ -40,7 +46,7 @@ export function attachArenaServer(httpServer, options = {}) {
     player.input = neutralInput(); player.inputAt = 0; player.lastSeq = player.ack = 0;
     socket.data.roomCode = room.code; socket.data.playerId = player.id;
     socket.join(room.code); broadcast(room);
-    return { ok: true, playerId: player.id, token: player.token, room: state(room) };
+    return { ok: true, playerId: player.id, token: player.token, room: state(room, player) };
   }
   io.on('connection', socket => {
     let inputCount = 0, commandCount = 0, windowAt = clock();
@@ -56,18 +62,20 @@ export function attachArenaServer(httpServer, options = {}) {
         try { ack(handler(payload ?? {})); } catch (error) { console.error(`Arena ${name}:`, error); ack(fail('Unable to complete that action.')); }
       });
     }
-    command('room:create', payload => {
+    function createRoom(payload, practice = false) {
       if (playerFor(socket)) return fail('Leave the current room first.');
       if (!validCharacter(payload.character)) return fail('Choose a valid character.');
       if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
       let code;
       do { code = randomBytes(4).toString('hex').slice(0, 6).toUpperCase(); } while (rooms.has(code));
-      const room = { code, phase: 'lobby', players: [], createdAt: clock() };
+      const room = { code, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
       const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
       resetPlayer(player, 0); room.players.push(player);
       return adopt(socket, room, player);
-    });
+    }
+    command('room:create', payload => createRoom(payload));
+    command('room:practice', payload => createRoom(payload, true));
     command('room:join', payload => {
       if (playerFor(socket)) return fail('Leave the current room first.');
       const room = typeof payload.code === 'string' && rooms.get(payload.code.trim().toUpperCase());
@@ -89,8 +97,9 @@ export function attachArenaServer(httpServer, options = {}) {
     });
     command('room:select', payload => {
       const room = roomFor(socket), player = playerFor(socket);
-      if (!room || !player || room.phase !== 'lobby') return fail('Character selection is only available in the lobby.');
+      if (!room || !player || (room.phase !== 'lobby' && !room.practice)) return fail('Character selection is only available in the lobby or practice.');
       if (!validCharacter(payload.character) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
+      if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; }
       player.character = payload.character; player.ready = false; resetPlayer(player, player.team); broadcast(room); return { ok: true };
     });
     command('room:ready', () => {
@@ -112,7 +121,7 @@ export function attachArenaServer(httpServer, options = {}) {
     command('room:return', () => {
       const room = roomFor(socket);
       if (!room || !playerFor(socket) || room.phase !== 'results') return fail('Return after the match has finished.');
-      room.phase = 'lobby'; room.rematchVotes = []; room.projectiles = []; room.zones = [];
+      room.phase = 'lobby'; room.rematchVotes = []; room.projectiles = []; room.zones = []; room.reveals = [];
       room.players.forEach(p => { p.ready = false; resetCombatant(p); }); broadcast(room); return { ok: true };
     });
     command('room:leave', () => { leave(socket); return { ok: true }; });
@@ -134,7 +143,7 @@ export function attachArenaServer(httpServer, options = {}) {
       }
       if (!room.players.length) { rooms.delete(room.code); continue; }
       const previousPhase = room.phase;
-      updateRounds(room, now);
+      if (!room.practice) updateRounds(room, now);
       for (const p of room.players) {
         const input = p.connected && now - p.inputAt < 250 ? p.input : neutralInput();
         p.activeInput = input;
@@ -148,14 +157,20 @@ export function attachArenaServer(httpServer, options = {}) {
         room.players.forEach(p => { p.input = p.activeInput; });
         stepCombat(room, DT, now);
         room.players.forEach((p, i) => { p.input = saved[i]; });
-        updateRounds(room, now);
+        if (!room.practice) updateRounds(room, now);
       }
       if (room.phase !== previousPhase) broadcast(room);
     }
   }
   function sendSnapshots() {
     const now = clock();
-    for (const room of rooms.values()) io.to(room.code).volatile.emit('world:snapshot', { ...state(room), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [] });
+    for (const room of rooms.values()) for (const viewer of room.players) {
+      if (!viewer.connected) continue;
+      // Projectiles/zones/reveal rings are public world effects, not hidden actor tracking.
+      io.sockets.sockets.get(viewer.socketId)?.volatile.emit('world:snapshot', {
+        ...state(room, viewer), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [], reveals: room.reveals ?? [],
+      });
+    }
   }
   const tickTimer = options.manual ? null : setInterval(() => step(), DT * 1000);
   const snapshotTimer = options.manual ? null : setInterval(sendSnapshots, 50);

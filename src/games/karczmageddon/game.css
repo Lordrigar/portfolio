@@ -52,3 +52,8 @@
 .ka-dialog .ka-final-score { font-size: 46px; font-weight: 800; color: #ffe2a8; text-align: center; }
 @media (max-width: 600px) { .ka-health-hud { top: 135px; left: 10px; right: 10px; gap: 8px; } .ka-health-hud > div { min-width: 0; padding: 6px 8px; font-size: 13px; } .ka-health-hud span { font-size: 12px; } }
 @media (max-height: 550px) { .ka-health-hud { top: 65px; } .ka-round-banner { padding: 14px; gap: 3px; } .ka-round-banner b { font-size: 38px; } }
+/* Keep practice controls clear of the low-in-frame player in every aspect ratio. */
+.ka-practice { top: 82px; bottom: auto; left: 16px; transform: none; width: min(340px, calc(100% - 32px)); padding: 10px 12px; }
+.ka-practice strong { font-size: 13px; font-weight: 600; color: #d6efb0; }
+.ka-practice span { white-space: normal; font-size: 12px; }
+@media (max-height: 550px) { .ka-practice { top: 66px; padding: 7px 10px; gap: 3px; } }

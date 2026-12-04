@@ -5,6 +5,7 @@ import test from 'node:test';
 import { io } from 'socket.io-client';
 import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.mjs';
 import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
+import { SPAWNS } from '../src/games/karczmageddon/shared/map.mjs';
 import { DT } from '../src/games/karczmageddon/shared/fighters.mjs';
 async function fixture(t) {
   let now = 1000;
@@ -47,7 +48,7 @@ test('input flood cannot advance simulation time or submit position/health', asy
   await received;
   const player = f.arena.rooms.get(created.room.code).players.find(p => p.id === created.playerId);
   f.arena.step(f.now());
-  assert.ok(Math.abs(player.x - (-10 + 4.8 * DT)) < 1e-8);
+  assert.ok(Math.abs(player.x - (SPAWNS[0].x + 4.8 * DT)) < 1e-8);
   assert.equal(player.hp, 100); assert.equal(player.ack, 50);
   f.advance(1000); assert.equal(player.vx, 0);
 });
@@ -96,7 +97,7 @@ test('three real round wins reset health/hazards and require both rematch votes'
     const input = once(f.arena.io.sockets.sockets.get(a.id), 'player:input');
     a.emit('player:input', { seq: round, moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: true }); await input;
     for (let i = 0; i < 10; i++) f.advance(1000 / 30);
-    assert.equal(room.scores[0], round); assert.equal(room.zones.length, 0); assert.equal(room.projectiles.length, 0);
+    assert.equal(room.scores[0], round); assert.equal(room.zones.length, 0); assert.equal(room.projectiles.length, 0); assert.equal(room.reveals.length, 0);
     if (round < 3) {
       assert.equal(room.phase, 'round-result'); f.advance(3001);
       assert.equal(room.phase, 'countdown'); assert.equal(room.players[1].alive, true);
@@ -137,4 +138,49 @@ test('ten-player global capacity includes disconnected reservations and releases
   f.advance(15001);
   assert.equal((await command(extra, 'room:create', { character: 'fox' })).ok, true);
   assert.equal(f.arena.metrics().players, 10);
+});
+
+test('snapshots and reconnect acknowledgements omit concealed enemy state; attack reveals are server-owned', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
+  await command(a, 'room:ready'); await command(b, 'room:ready'); f.advance(3001);
+  const room = f.arena.rooms.get(created.room.code), enemy = room.players[1];
+  Object.assign(enemy, { x: 4, z: 8.2, hp: 75 });
+  const read = async socket => {
+    // Drain preceding socket writes before requesting a volatile world snapshot.
+    await command(socket, 'room:select', { character: 'invalid' });
+    const next = once(socket, 'world:snapshot', { signal: AbortSignal.timeout(2000) });
+    f.arena.sendSnapshots(); return (await next)[0];
+  };
+  const hidden = (await read(a)).players[1];
+  assert.equal(hidden.visible, false);
+  for (const key of ['x','z','vx','vz','hp','alive','aimX','aimZ','attackAt','poisonUntil']) assert.equal(Object.hasOwn(hidden,key),false,key);
+  assert.equal((await read(b)).players[1].x, 4);
+  const c = await f.client();
+  const resumed = await command(c,'room:resume',{code:created.room.code,token:created.token});
+  assert.equal(resumed.room.players[1].visible,false); assert.equal(Object.hasOwn(resumed.room.players[1],'x'),false);
+  const input = once(f.arena.io.sockets.sockets.get(b.id),'player:input');
+  b.emit('player:input',{seq:1,moveX:0,moveZ:0,aimX:0,aimZ:-1,attack:false,visible:true,concealed:false,reveals:[{radius:100}],hp:999,x:999}); await input;
+  f.advance(33); assert.equal((await read(c)).players[1].visible,false); assert.equal(enemy.hp,75); assert.equal(enemy.x,4);
+  const attack = once(f.arena.io.sockets.sockets.get(b.id),'player:input');
+  b.emit('player:input',{seq:2,moveX:0,moveZ:0,aimX:0,aimZ:-1,attack:true}); await attack; f.advance(33);
+  const visible = await read(c); assert.equal(visible.players[1].visible,true); assert.equal(visible.players[1].hp,75); assert.equal(visible.reveals.length,1);
+  enemy.input.attack=false; f.advance(1600);
+  assert.equal((await read(c)).players[1].visible,false);
+});
+
+test('solo practice uses the same server simulation, cannot admit opponents and resets on character change', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a,'room:practice',{character:'fox'});
+  assert.equal(created.ok,true); assert.equal(created.room.practice,true); assert.equal(created.room.phase,'playing');
+  assert.equal((await command(b,'room:join',{code:created.room.code,character:'janosik'})).ok,false);
+  const room = f.arena.rooms.get(created.room.code), p = room.players[0];
+  const received = once(f.arena.io.sockets.sockets.get(a.id),'player:input');
+  a.emit('player:input',{seq:1,moveX:1,moveZ:0,aimX:0,aimZ:-1,attack:true}); await received; f.advance(33);
+  assert.ok(p.x > SPAWNS[0].x); assert.equal(p.attackSeq,1); assert.equal(room.reveals.length,1);
+  assert.equal((await command(a,'room:select',{character:'krecik'})).ok,true);
+  assert.equal(p.hp,145); assert.equal(p.x,SPAWNS[0].x); assert.equal(p.attackSeq,0); assert.equal(room.reveals.length,0); assert.equal(room.projectiles.length,0);
+  f.advance(700000); assert.equal(room.phase,'playing');
+  await command(a,'room:leave'); assert.equal(f.arena.rooms.size,0);
 });

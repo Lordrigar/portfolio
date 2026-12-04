@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { screenToWorld } from './camera-rig.mjs';
 import { neutralInput, normalized } from '../shared/fighters.mjs';
 
-export function useArenaControls(enabled = true) {
+export function useArenaControls(enabled = true, team = 0) {
   const active = useRef(enabled); active.current = enabled;
+  const ownTeam = useRef(team); ownTeam.current = team;
   const store = useRef(null);
   if (!store.current) {
     const keys = new Set();
@@ -18,12 +20,14 @@ export function useArenaControls(enabled = true) {
           x: Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')),
           z: Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')),
         };
-        const move = normalized(vector.x, vector.z);
+        const world = screenToWorld(vector.x, vector.z, ownTeam.current);
+        const move = normalized(world.x, world.z);
         return { ...input, moveX: move.x, moveZ: move.z };
       },
       reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; },
       move(x, z) { joystick.x = x; joystick.z = z; },
       aim(x, z) { const length = Math.hypot(x, z); if (length > 0.001) { input.aimX = x / length; input.aimZ = z / length; } },
+      aimScreen(x, z) { this.mouseAimActive = false; const world = screenToWorld(x, z, ownTeam.current); this.aim(world.x, world.z); },
       attack(held) { input.attack = held; },
     };
   }
@@ -44,21 +48,29 @@ export function useArenaControls(enabled = true) {
 }
 export function MouseAim({ controls, playerRef }) {
   const { camera, gl } = useThree();
+  const updateAim = useRef(() => {});
+  useFrame(() => updateAim.current());
   useEffect(() => {
     const ray = new Raycaster(), pointer = new Vector2(), point = new Vector3();
     const plane = new Plane(new Vector3(0, 1, 0), 0);
+    updateAim.current = () => {
+      if (!controls.mouseAimActive) return;
+      ray.setFromCamera(pointer, camera);
+      if (ray.ray.intersectPlane(plane, point)) controls.aim(point.x - playerRef.current.x, point.z - playerRef.current.z);
+    };
+    const leave = () => { controls.mouseAimActive = false; };
     const move = event => {
       if (event.pointerType !== 'mouse') return;
       const rect = gl.domElement.getBoundingClientRect();
       pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
-      ray.setFromCamera(pointer, camera);
-      if (ray.ray.intersectPlane(plane, point)) controls.aim(point.x - playerRef.current.x, point.z - playerRef.current.z);
+      controls.mouseAimActive = true; updateAim.current();
     };
     const down = event => { if (event.pointerType === 'mouse' && event.button === 0) { move(event); controls.attack(true); } };
     const up = event => { if (event.pointerType === 'mouse') controls.attack(false); };
+    gl.domElement.addEventListener('pointerleave', leave);
     gl.domElement.addEventListener('pointermove', move); gl.domElement.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    return () => { gl.domElement.removeEventListener('pointermove', move); gl.domElement.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); controls.attack(false); };
+    return () => { updateAim.current = () => {}; leave(); gl.domElement.removeEventListener('pointerleave', leave); gl.domElement.removeEventListener('pointermove', move); gl.domElement.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); controls.attack(false); };
   }, [camera, gl, controls, playerRef]);
   return null;
 }
@@ -88,6 +100,6 @@ function Stick({ label, onChange }) {
 export function TouchControls({ controls, visible }) {
   return <div className={`ka-touch-controls ${visible ? 'ka-force-touch' : ''}`}>
     <Stick label="Move" onChange={(x, z) => controls.move(x, z)} />
-    <Stick label="Aim & fire" onChange={(x, z) => { if (Math.hypot(x, z) > 0.1) controls.aim(x, z); controls.attack(Math.hypot(x, z) > 0.18); }} />
+    <Stick label="Aim & fire" onChange={(x, z) => { if (Math.hypot(x, z) > 0.1) controls.aimScreen(x, z); controls.attack(Math.hypot(x, z) > 0.18); }} />
   </div>;
 }

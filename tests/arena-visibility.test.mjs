@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { concealed, canSee, inBush, REVEAL } from '../src/games/karczmageddon/shared/visibility.mjs';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
+import { beginMatch } from '../src/games/karczmageddon/shared/rounds.mjs';
+import { cameraFrame, screenToWorld } from '../src/games/karczmageddon/client/camera-rig.mjs';
+import { OrthographicCamera, Vector3 } from 'three';
+const player = (id, x, team = 0) => ({ id, x, z: 8.2, team, character: 'fox', alive: true, connected: true, hp: 100, maxHp: 100, aimX: 0, aimZ: -1, input: { attack: false } });
+test('successful attacks expose a local area including hidden allies, not an entire bush', () => {
+  const actor = player('actor', 2.2), ally = player('ally', 3.5), distant = player('distant', 6.4), enemy = player('enemy', 0, 1);
+  const world = { players: [actor, ally, distant, enemy], counter: 0 };
+  assert.ok(inBush(actor) && inBush(ally) && inBush(distant));
+  assert.equal(canSee(world, enemy, actor, 1000), false);
+  assert.equal(canSee(world, ally, actor, 1000), true);
+  stepCombat(world, 1 / 30, 1000); assert.equal(world.reveals.length, 0);
+  actor.input.attack = true; stepCombat(world, 1 / 30, 1001);
+  assert.equal(world.reveals.length, 1);
+  assert.equal(canSee(world, enemy, actor, 1001), true);
+  assert.equal(canSee(world, enemy, ally, 1001), true);
+  assert.equal(canSee(world, enemy, distant, 1001), false);
+  stepCombat(world, 1 / 30, 1100); assert.equal(world.reveals[0].expiresAt, 1001 + REVEAL.duration);
+  actor.input.attack = false;
+  assert.equal(concealed(world, actor, 1001 + REVEAL.duration), true);
+  actor.x = 0; assert.equal(concealed(world, actor, 1002), false);
+  beginMatch({ ...world, players: [actor, enemy] }, 2000);
+});
+test('reveal area stays at action location; death cannot trigger a new one; round reset clears it', () => {
+  const actor = player('actor', 2.2), enemy = player('enemy', 0, 1), world = { players: [actor, enemy] };
+  actor.input.attack = true; stepCombat(world, 1 / 30, 1000);
+  actor.x = 6.4; assert.equal(concealed(world, actor, 1001), true);
+  actor.alive = false; stepCombat(world, 1 / 30, 1800); assert.equal(world.reveals.length, 1);
+  beginMatch(world, 2000); assert.equal(world.reveals.length, 0);
+});
+test('both team cameras put the player low in frame and screen-up points at the enemy end', () => {
+  for (const team of [0, 1]) for (const [width, height] of [[1280,720],[844,390],[390,844]]) {
+    const p = { x: 0, z: 0 }, frame = cameraFrame(p, team, width, height);
+    const camera = new OrthographicCamera(-width/2,width/2,height/2,-height/2,0.1,100);
+    camera.zoom = frame.zoom; camera.position.set(frame.x,24,frame.z+frame.sign*16); camera.lookAt(frame.x,0,frame.z); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const projected = new Vector3(p.x,0,p.z).project(camera);
+    const screenY = (1-projected.y)/2;
+    assert.ok(screenY > 0.65 && screenY < 0.71, `${team}: ${screenY}`);
+    const forward = screenToWorld(0,-1,team), right = screenToWorld(1,0,team);
+    assert.ok(new Vector3(forward.x,0,forward.z).project(camera).y > projected.y);
+    assert.ok(new Vector3(right.x,0,right.z).project(camera).x > projected.x);
+    const edge = cameraFrame({ x: 100, z: 100 },team,width,height);
+    assert.ok(Number.isFinite(edge.x) && Math.abs(edge.x) < 20 && Math.abs(edge.z) < 16);
+    assert.notEqual(cameraFrame({ x: 0,z: 0 },team,width,height).z,cameraFrame({ x: 0,z: 2 },team,width,height).z);
+  }
+});

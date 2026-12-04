@@ -1,4 +1,5 @@
 import { COVER, ARENA } from './map.mjs';
+import { revealAction } from './visibility.mjs';
 import { FIGHTERS } from './fighters.mjs';
 export const POISON = { radius: 1.35, lifetime: 2600, linger: 1100, dps: 8, slow: 0.15 };
 export function segmentBox(a, b, rect, padding = 0) {
@@ -33,11 +34,13 @@ function addPuddle(world, shot, now) {
 export function stepCombat(world, dt, now) {
   world.projectiles ??= []; world.zones ??= []; world.counter ??= 0;
   world.zones = world.zones.filter(zone => zone.expiresAt > now);
+  world.reveals = (world.reveals ?? []).filter(area => area.expiresAt > now);
   const hits = [];
   for (const p of world.players) {
     if (!p.alive || p.connected === false) continue;
     const attack = FIGHTERS[p.character].attack;
     if (!p.input?.attack || now < (p.nextAttackAt ?? 0)) continue;
+    revealAction(world, p, now);
     p.nextAttackAt = now + attack.cooldown; p.attackAt = now; p.attackSeq = (p.attackSeq ?? 0) + 1;
     if (attack.kind === 'melee') {
       for (const enemy of world.players) {

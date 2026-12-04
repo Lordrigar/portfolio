@@ -3,6 +3,7 @@
 Authorized scope: implement, review, commit and push milestones 1–5 in order.
 This delivers a basic-attack 1v1 playtest. Full skill/ultimate kits, public room
 browsing and 2v2 remain later milestones. No remote deployment is requested.
+The later authorized map/concealment addition is recorded below.
 
 1. Complete — arena: shared primitive map, mirrored spawns, three routes and elevated camera.
    Review: spawn/cover checks and production build; browser inspection.
@@ -28,6 +29,40 @@ browsing and 2v2 remain later milestones. No remote deployment is requested.
    Production smoke check passed for page/asset routes, missing-asset 404,
    Socket.IO room creation and live capacity metrics.
 
+## Larger arena, follow camera and authoritative concealment
+
+Implemented: 40 × 32 arena, north/south spawns, expanded flanks and cover, primitive
+instanced bushes, smoothly scrolling angled camera, local player framed near 68%
+of screen height away from edges. Camera clamps at map boundaries; both teams
+see their own end below and the enemy end ahead. Keyboard and mobile sticks use
+screen-relative directions; mouse aim raycasts through the current camera.
+
+Server-owned bush membership hides enemy state. Successful basic attacks create
+2.5-unit reveal circles for 1.5 seconds at the attack location. All concealed actors
+within the area become visible to opponents, including a nearby hidden teammate;
+the rest of the bush remains concealed. Movement/aiming alone do not reveal.
+Allies stay visible with a green concealed marker. Reveal rings indicate exposure.
+Visibility is filtered per recipient in world snapshots, room updates and resume
+acknowledgements. Hidden actors' coordinates, HP, aim and combat state are omitted;
+the client removes their mesh and interpolation history. Round cleanup clears
+reveal areas. Future successful skills/ultimates must use the same reveal hook.
+
+Every gameplay outcome is simulated by the server, including solo practice. The
+client sends input/action commands and handles camera/rendering, prediction and
+interpolation; predicted movement is corrected by authoritative snapshots and
+cannot decide hits, damage, status or visibility. Practice reserves one player
+slot and requires the backend, supports server-validated character changes and
+cannot admit opponents. No client-owned offline combat simulation remains.
+
+Review: pure rules tests cover hidden allies, local-area exposure, expiry, invalid
+attack/cooldown behavior and cleanup. Real Socket.IO tests cover hidden-state
+omission, reconnect privacy, malicious outcome fields and authoritative practice.
+Projection tests cover both team orientations, desktop/phone aspect ratios, low
+player framing and clamping. Two-browser inspection verified opposite-team hiding
+and attack exposure; solo inspection verified bush feedback and camera scrolling.
+All 46 repository tests pass; production build succeeds.
+Physical-phone multi-touch/performance still require device playtesting.
+
 ## Local playtest
 
 Run `npm run dev:game` from the portfolio root. It starts Vite on port 5173 and
@@ -44,6 +79,8 @@ the model preview remains at `/games/karczmageddon/model-preview/`.
    Mobile: left stick moves, right stick aims and fires while dragged. The
    Touch controls button also exposes sticks on desktop. Landscape is recommended.
 5. Check cover collision, ranged impacts and poison, melee range, HP and knockouts.
+   Enter bushes to conceal; attack to reveal yourself and anyone within 2.5 units
+   for 1.5 seconds. A distant character in the same patch stays hidden.
    Refresh one tab during a match to check its 15-second reconnect reservation.
 6. First to 3 round wins ends the match. Both players choose Rematch to restart,
    or either player can return the room to the lobby for character changes.
@@ -58,11 +95,10 @@ this is a limit, not a measured droplet load benchmark.
 
 Current playtest is private 1v1 with basic attacks only. All four models and
 weapons are available; solo practice lets you check movement, attacks and effects
-without an opponent. Full E/Q kits, public room discovery, 2v2, audio and remote
+without an opponent, using the same server simulation. Full E/Q kits, public room discovery, 2v2, audio and remote
 server deployment remain later work. Touch input and responsive styles are
-implemented; physical-phone performance and simultaneous multi-touch need device
-playtesting. Browser visual checks used the narrow embedded viewport; landscape layout and
-physical-phone performance still need device playtesting.
+implemented; browser visual checks covered narrow and wide layouts. Physical-phone
+performance and simultaneous multi-touch still need device playtesting.
 
 Production: `npm run build` then `npm start` serves pages and Socket.IO together
 on port 3000 (or PORT). Docker includes the server and shared simulation modules.

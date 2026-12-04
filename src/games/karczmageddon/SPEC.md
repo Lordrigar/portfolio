@@ -1,9 +1,9 @@
 # Karczmageddon — working specification
 
-Status: scoping draft updated with user decisions; remaining proposals are marked.
-Current scope: implement and review the five first-playable milestones, committing
-and pushing each. See IMPLEMENTATION.md. Full skill kits and remote deployment
-remain future work.
+Status: first five playable milestones and the larger arena / concealment extension
+are complete. Remaining proposals are tracked below. See IMPLEMENTATION.md for
+the current playtest. Full skill kits and remote
+deployment remain future work.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
@@ -26,9 +26,10 @@ Created: 2026-12-04. Update this document as decisions are made.
   remains proposed below.
 - Fox's transformation grants a temporary shield only, not additional actual health.
 - Compare self-hosted Socket.IO, geckos.io and Playroom; self-hosting is the direction.
-- Initial scoping is documented below. The user subsequently authorized inspecting
-  supplied character models and building a local browser preview. Preview dependencies,
-  asset imports and its dedicated route are within scope; gameplay/deployment are not.
+- Character models and their dedicated preview are imported. The user authorized
+  implementation, review and sequential commit/push of the first five gameplay
+  milestones; these now form the private 1v1 basic-attack playtest. New map and
+  concealment requirements are tracked below; remote deployment remains pending.
 
 Everything labeled **proposed** is a starting point, not an accepted decision.
 
@@ -42,7 +43,7 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Area | MVP scope / status |
 | --- | --- |
 | Presentation | Confirmed: chunky, colorful low-poly 3D, top-down view, absurd comedy |
-| Camera/rendering | Proposed: elevated fixed-angle camera, flat gameplay plane, R3F/Three.js and DOM HUD |
+| Camera/rendering | Confirmed direction: elevated angled view, scrolling follow camera, local player toward bottom of screen; R3F/Three.js and DOM HUD |
 | Devices | Confirmed: desktop browser and mobile touch from launch |
 | Players | Accepted playtest baseline: both 1v1 and 2v2, exactly 2 or 4 players per match |
 | Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
@@ -55,7 +56,7 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Team rules | Confirmed: no duplicate characters across either team; proposed friendly fire off |
 | Reset | Proposed: reset health, shield, skill cooldowns, status effects, projectiles and ground hazards each round |
 | Ultimate | Confirmed: unused charge carries across rounds and resets for each match |
-| Map | Proposed: one compact symmetrical arena supporting both player counts |
+| Map | Confirmed direction: larger arena extending beyond the viewport, with concealment bushes; exact dimensions/layout proposed |
 | End flow | Proposed: scoreboard, rematch with same room, or return to lobby |
 | Persistence | Proposed: in-memory rooms/matches; no durable player progression |
 
@@ -203,6 +204,71 @@ Working theme: an absurd mountain tavern courtyard, pending visual direction.
   world dimensions or making decorative assets.
 - Keep team identity readable through rings, icons and silhouettes as well as color.
 
+### Larger map, follow camera and concealment
+
+Status: implemented in the current playtest. These replace the compact arena /
+fit-entire-map camera direction. Numeric settings remain tunable playtest defaults.
+
+**Confirmed by the user:**
+
+- Bush patches conceal characters from the enemy. Attacking or performing a
+  revealing action exposes a small area around the actor, rather than only the
+  actor. A teammate hiding nearby inside that area is exposed too.
+- Make the arena larger than the visible play area so moving produces some camera
+  scrolling. Retain the elevated angled view and frame the local character toward
+  the bottom of the screen, with more visible arena ahead.
+- Continue building terrain and vegetation with R3F primitives.
+
+**Implemented defaults, subject to playtesting:**
+
+- The arena is 40 × 32 units (previous prototype: 26 × 18). Retain balanced routes,
+  cover, multiple spawn exits and bush flanks. Tune dimensions against travel time
+  and attack range; enlarging the floor alone is insufficient.
+- Smoothly follow the local player with a fixed, team-relative orientation: each
+  team sees its own end toward the bottom and the opposing end ahead. Target a
+  player anchor around 65–70% of viewport height. Do not rotate with mouse aim.
+  Translate mouse and joystick directions through that camera orientation so
+  aiming and movement stay aligned with the screen for both teams.
+- Clamp camera travel at arena edges and allow the player anchor to shift there.
+  Keep framing, aiming raycasts and touch reach usable across desktop and phone
+  aspect ratios; never zoom out simply to fit the entire arena.
+- Entering bush coverage conceals an enemy's body, held weapon, nameplate, health
+  bar and selection ring. The local player and teammates remain readable, with
+  an explicit concealed indicator. Bushes are traversable and do not block shots.
+- Valid basic attacks and successful skill/ultimate activations create a small
+  reveal circle centered on the actor at activation. Initial playtest tuning:
+  radius 2.5 world units, duration 1.5 seconds. Only basic attacks currently ship;
+  future skills/ultimates must invoke this after a successful server-validated cast.
+  Repeated actions refresh/create exposure; movement or aiming alone does not.
+- Every concealed character inside the active reveal area is visible to the
+  opposing team, including a teammate who did not attack. Only the local area is
+  exposed; the rest of the bush patch stays concealed. The circle stays at the
+  action location for its short lifetime; whether it should follow its creator
+  instead remains a tuning decision. Actors hide again once outside all reveal
+  areas and still inside bushes, including after a reveal expires.
+- Do not silently add proximity detection or reveal-on-damage rules; these are
+  separate, unresolved mechanics. Damaging effects can hit concealed characters.
+- The server owns bush membership and reveal areas. Filter enemy state per
+  recipient/team: undiscovered enemy positions and private combat state must not
+  be sent to a client and merely hidden by rendering. Public roster/round scores
+  remain available. On reveal send fresh state; on conceal discard interpolation,
+  mesh/nameplate state and stale effects that would track the hidden actor.
+- Clear reveal areas on round reset/end. Reconnect uses current visibility only;
+  knockout/spectator views must not expose concealed enemies to a teammate.
+
+**Review / acceptance checks:**
+
+- An idle hidden enemy disappears; own character and allies remain readable.
+- One character attacks while another hides beside them: both become visible
+  inside the reveal radius, while a more distant character in the same patch
+  remains hidden. Exposure expires correctly and moving out of bushes reveals.
+- Both clients receive only the enemy state their team is entitled to see; test
+  conceal/reveal transitions, stale interpolation, reconnection and round resets.
+- Camera scrolls smoothly through the larger map with the player low in frame;
+  both team perspectives and mouse/twin-stick aim agree with screen directions.
+- Check map borders, cover occlusion, phone landscape/portrait framing and travel
+  time; the arena should support tactical movement without long empty walks.
+
 ## 5. Multiplayer options and recommendation
 
 Research checked 2026-12-04. Pricing and provider limits must be rechecked before
@@ -255,7 +321,24 @@ Sources:
 - [Playroom pricing](https://docs.joinplayroom.com/billing)
 - [Playroom room options](https://docs.joinplayroom.com/api-reference/js/InitOptions)
 
-## 6. Proposed simulation and network contract
+## 6. Server authority and network contract
+
+**Confirmed requirement:** clients send commands / input intent; the dedicated
+server simulates gameplay and decides all outcomes. Applies to multiplayer and
+solo practice. A room creator is an ordinary client, never the authoritative host.
+
+- Commands contain movement/aim intent, action requests, bounded targets and
+  sequence IDs. The server validates identity, room/phase, finite values, input
+  rate, cooldowns and legal actions before applying them on its fixed tick.
+- Clients cannot set position, speed, hits, damage, HP, death, cooldowns, status
+  effects, bush concealment, reveal areas, scores or timers. Extra outcome fields
+  are ignored. Client clocks and frame rates never advance server simulation.
+- Client movement prediction, reconciliation and interpolation affect presentation
+  only. The server's position always wins; prediction cannot resolve combat or
+  reveal a concealed enemy. Camera, controls, animation and effects are client work.
+- Bush membership, action-triggered exposure and reveal expiry are server-owned.
+  Each team receives filtered snapshots and reconnect state; hidden enemy positions
+  and private combat state are omitted, not merely rendered transparent.
 
 - Pure shared JavaScript modules define movement, collision, character stats,
   abilities and map data; no React, Three.js or browser imports in these modules.
@@ -273,8 +356,9 @@ Sources:
 - Render effects immediately where useful, but resolve damage only on the server.
   Support projectile, melee sweep, cone and ground-zone queries; defer historical
   hit rewinding/lag compensation. Use the same geometry for previews and hit queries.
-- Give snapshots ticks and full current state for this tiny arena. Discard stale
-  state; avoid queueing obsolete motion during congestion or disconnection.
+- Give snapshots ticks and current state visible to each recipient team. The
+  current prototype filters both snapshots and reconnect acknowledgements per team.
+  Discard stale state and avoid queueing obsolete motion during congestion or disconnection.
 - Repeated input packets carry held state; sequence and deduplicate one-shot
   ability actions. A short server input timeout releases stale movement/fire.
 - Acknowledge and deduplicate lobby/start/rematch commands. Socket.IO ordering
@@ -490,3 +574,6 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 | 2026-12-04 | Charge stop input and forced-ending/stomp rules | Proposed |
 | 2026-12-04 | Other unfinished kit mechanics and targeting details | Proposed |
 | 2026-12-04 | Implement, review, commit and push milestones 1–5: arena, controls, private 1v1 networking, basic attacks and elimination match loop | Authorized by user; see IMPLEMENTATION.md |
+
+| 2026-12-04 | Bush concealment with action-triggered area reveal that can expose nearby hidden teammates; larger scrolling arena with local player low in frame | Implemented in playtest; numeric tuning defaults remain adjustable |
+| 2026-12-04 | Clients send intent; server simulates every gameplay outcome, including solo practice and bush visibility; client prediction is presentation only | Confirmed requirement; implemented |

@@ -23,10 +23,11 @@ export function useNetworkArena(controls) {
         latest.current = { snapshot: data, at: performance.now() };
       }
       for (const p of data.players) {
+        if (p.visible === false) { entities.current.delete(p.id); buffers.current.delete(p.id); continue; }
         if (!entities.current.has(p.id)) entities.current.set(p.id, { current: { ...p } });
         if (data.phase !== 'playing') entities.current.get(p.id).current = { ...p };
       }
-      for (const id of entities.current.keys()) if (!data.players.some(p => p.id === id)) { entities.current.delete(id); buffers.current.delete(id); }
+      for (const id of entities.current.keys()) if (!data.players.some(p => p.id === id && p.visible !== false)) { entities.current.delete(id); buffers.current.delete(id); }
       roomRef.current = data; setRoom(data);
     }
     function accept(response) {
@@ -34,7 +35,8 @@ export function useNetworkArena(controls) {
       pending.current = []; sequence.current = 0; buffers.current.clear();
       session.current = { code: response.room.code, token: response.token }; saveSession(session.current);
       controls.reset();
-      for (const p of response.room.players) entities.current.set(p.id, { current: { ...p } });
+      entities.current.clear();
+      for (const p of response.room.players) if (p.visible !== false) entities.current.set(p.id, { current: { ...p } });
       updateRoster(response.room); setStatus('connected'); setError('');
     }
     acceptRef.current = accept;
@@ -56,6 +58,7 @@ export function useNetworkArena(controls) {
       latest.current = { snapshot: data, at: performance.now() };
       if (roomRef.current?.phase !== data.phase) { pending.current = []; buffers.current.clear(); controls.reset(); }
       for (const p of data.players) {
+        if (p.visible === false) { entities.current.delete(p.id); buffers.current.delete(p.id); continue; }
         if (!entities.current.has(p.id)) entities.current.set(p.id, { current: { ...p } });
         if (p.id === idRef.current) {
           pending.current = pending.current.filter(input => input.seq > p.ack);
@@ -116,7 +119,7 @@ export function useNetworkArena(controls) {
   async function request(event, payload = {}) {
     setBusy(true); setError('');
     try {
-      if (event === 'room:create' || event === 'room:join') { session.current = null; saveSession(null); }
+      if (event === 'room:create' || event === 'room:join' || event === 'room:practice') { session.current = null; saveSession(null); }
       const socket = await connect();
       const response = await socket.timeout(5000).emitWithAck(event, payload);
       if (!response.ok) throw Error(response.error);
