@@ -19,5 +19,14 @@ for (const id of ['fox', 'krecik', 'janosik', 'gypsy-king']) test(`${id} animati
     model.updateMatrixWorld(true);
     model.traverse(object => { if (object.isBone) assert.ok(object.matrixWorld.elements.every(Number.isFinite)); });
   }
+  // A new round reuses attack sequence 1 without recreating the controller.
+  player.alive = true; player.attackSeq = 0; controller.update(player, 1 / 60);
+  player.attackSeq = 1; controller.update(player, 1 / 60);
+  const attack = [...controller.actions.entries()].find(([name]) => name.startsWith('Attack') && name.endsWith('-upper'))[1];
+  assert.equal(attack.isRunning(), true);
+  player.attackSeq = 0; controller.update(player, 1 / 60);
+  player.attackSeq = 1; controller.update(player, 1 / 60);
+  assert.equal(attack.isRunning(), true);
+  assert.ok(attack.time < 0.04);
   controller.stop();
 });

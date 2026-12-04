@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
-import { DT, FIGHTERS, neutralInput } from '../shared/fighters.mjs';
-import { SPAWNS } from '../shared/map.mjs';
+import { DT, neutralInput } from '../shared/fighters.mjs';
+import { activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/rounds.mjs';
 import { stepCombat } from '../shared/combat.mjs';
 import { movePlayer, separatePlayers } from '../shared/movement.mjs';
 import { SOCKET_PATH, MAX_PLAYERS, RECONNECT_MS, validCharacter, cleanNickname, parseInput } from '../shared/protocol.mjs';
@@ -12,10 +12,10 @@ export function attachArenaServer(httpServer, options = {}) {
   const clock = options.now ?? Date.now;
   const fail = message => ({ ok: false, error: message });
   const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0, attackAt: p.attackAt ?? 0, slowUntil: p.slowUntil ?? 0, poisonUntil: p.poisonUntil ?? 0, lastHitAt: p.lastHitAt ?? 0 });
-  const state = room => ({ code: room.code, phase: room.phase, players: room.players.map(publicPlayer) });
+  const state = room => ({ code: room.code, phase: room.phase, now: clock(), players: room.players.map(publicPlayer), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
   const broadcast = room => io.to(room.code).emit('room:state', state(room));
   const metrics = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((sum, room) => sum + room.players.length, 0), capacity: MAX_PLAYERS });
-  const resetPlayer = (p, team) => Object.assign(p, SPAWNS[team], { team, vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true, input: neutralInput(), inputAt: 0, nextAttackAt: 0, attackSeq: 0, attackAt: 0, slowUntil: 0, poisonUntil: 0, poisonSources: new Map() });
+  const resetPlayer = (p, team) => { p.team = team; resetCombatant(p); };
   const roomFor = socket => rooms.get(socket.data.roomCode);
   const playerFor = socket => roomFor(socket)?.players.find(p => p.id === socket.data.playerId && p.socketId === socket.id);
   function leave(socket, disconnected = false) {
@@ -25,8 +25,9 @@ export function attachArenaServer(httpServer, options = {}) {
     player.input = neutralInput(); player.vx = player.vz = 0;
     if (disconnected) { player.connected = false; player.disconnectedAt = clock(); }
     else {
+      if (activeMatch(room)) finishMatch(room, room.players.find(p => p !== player && p.connected)?.team ?? null, 'forfeit');
       room.players = room.players.filter(p => p !== player);
-      room.phase = 'lobby'; room.players.forEach(p => { p.ready = false; });
+      room.players.forEach(p => { p.ready = false; });
     }
     if (!room.players.length) rooms.delete(room.code); else broadcast(room);
   }
@@ -96,14 +97,29 @@ export function attachArenaServer(httpServer, options = {}) {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || room.phase !== 'lobby') return fail('You are not in a lobby.');
       player.ready = !player.ready;
-      if (room.players.length === 2 && room.players.every(p => p.ready && p.connected)) { room.phase = 'playing'; room.players.forEach(p => resetPlayer(p, p.team)); }
+      if (room.players.length === 2 && room.players.every(p => p.ready && p.connected)) beginMatch(room, clock());
       broadcast(room); return { ok: true };
+    });
+    command('room:rematch', () => {
+      const room = roomFor(socket), player = playerFor(socket);
+      if (!room || !player || room.phase !== 'results') return fail('Rematches are available after a match.');
+      if (room.players.length !== 2 || room.players.some(p => !p.connected)) return fail('Both players must be connected to rematch.');
+      room.rematchVotes ??= [];
+      if (!room.rematchVotes.includes(player.id)) room.rematchVotes.push(player.id);
+      if (room.players.every(p => room.rematchVotes.includes(p.id))) beginMatch(room, clock());
+      broadcast(room); return { ok: true };
+    });
+    command('room:return', () => {
+      const room = roomFor(socket);
+      if (!room || !playerFor(socket) || room.phase !== 'results') return fail('Return after the match has finished.');
+      room.phase = 'lobby'; room.rematchVotes = []; room.projectiles = []; room.zones = [];
+      room.players.forEach(p => { p.ready = false; resetCombatant(p); }); broadcast(room); return { ok: true };
     });
     command('room:leave', () => { leave(socket); return { ok: true }; });
     socket.on('player:input', payload => {
       if (!allowed('input')) return;
       const player = playerFor(socket), input = parseInput(payload);
-      if (!player || !input || input.seq <= player.lastSeq || input.seq > player.lastSeq + 10_000) return;
+      if (roomFor(socket)?.phase !== 'playing' || !player || !input || input.seq <= player.lastSeq || input.seq > player.lastSeq + 10_000) return;
       player.lastSeq = input.seq; player.input = input; player.inputAt = clock();
     });
     socket.on('disconnect', () => leave(socket, true));
@@ -112,10 +128,13 @@ export function attachArenaServer(httpServer, options = {}) {
     for (const room of rooms.values()) {
       for (const p of room.players) {
         if (!p.connected && now - p.disconnectedAt > RECONNECT_MS) {
-          room.players = room.players.filter(item => item !== p); room.phase = 'lobby'; room.players.forEach(item => { item.ready = false; }); broadcast(room);
+          if (activeMatch(room)) finishMatch(room, room.players.find(item => item !== p && item.connected)?.team ?? null, 'forfeit');
+          room.players = room.players.filter(item => item !== p); room.players.forEach(item => { item.ready = false; }); broadcast(room);
         }
       }
       if (!room.players.length) { rooms.delete(room.code); continue; }
+      const previousPhase = room.phase;
+      updateRounds(room, now);
       for (const p of room.players) {
         const input = p.connected && now - p.inputAt < 250 ? p.input : neutralInput();
         p.activeInput = input;
@@ -129,7 +148,9 @@ export function attachArenaServer(httpServer, options = {}) {
         room.players.forEach(p => { p.input = p.activeInput; });
         stepCombat(room, DT, now);
         room.players.forEach((p, i) => { p.input = saved[i]; });
+        updateRounds(room, now);
       }
+      if (room.phase !== previousPhase) broadcast(room);
     }
   }
   function sendSnapshots() {

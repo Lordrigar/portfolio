@@ -18,6 +18,10 @@ export function useNetworkArena(controls) {
     const socket = io({ path: SOCKET_PATH, transports: ['websocket'], autoConnect: false, forceNew: true });
     socketRef.current = socket;
     function updateRoster(data) {
+      if (roomRef.current?.phase !== data.phase) {
+        pending.current = []; buffers.current.clear(); controls.reset();
+        latest.current = { snapshot: data, at: performance.now() };
+      }
       for (const p of data.players) {
         if (!entities.current.has(p.id)) entities.current.set(p.id, { current: { ...p } });
         if (data.phase !== 'playing') entities.current.get(p.id).current = { ...p };
@@ -46,12 +50,11 @@ export function useNetworkArena(controls) {
     socket.on('disconnect', () => { setStatus('disconnected'); pending.current = []; controls.reset(); });
     socket.on('connect_error', () => setStatus('disconnected'));
     socket.on('room:state', data => {
-      if (roomRef.current?.phase !== data.phase) { pending.current = []; controls.reset(); }
       updateRoster(data);
     });
     socket.on('world:snapshot', data => {
       latest.current = { snapshot: data, at: performance.now() };
-      if (roomRef.current?.phase !== data.phase) pending.current = [];
+      if (roomRef.current?.phase !== data.phase) { pending.current = []; buffers.current.clear(); controls.reset(); }
       for (const p of data.players) {
         if (!entities.current.has(p.id)) entities.current.set(p.id, { current: { ...p } });
         if (p.id === idRef.current) {
@@ -79,7 +82,7 @@ export function useNetworkArena(controls) {
     }, DT * 1000);
     let raf;
     const interpolate = () => {
-      if (latest.current) {
+      if (latest.current && roomRef.current?.phase === 'playing') {
         const time = latest.current.snapshot.now + performance.now() - latest.current.at - 100;
         for (const [id, queue] of buffers.current) {
           if (!queue.length || id === idRef.current) continue;

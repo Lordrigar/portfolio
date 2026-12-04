@@ -462,8 +462,9 @@ Highest priority before implementation:
 6. Preferred model-generation/rigging tools, existing subscriptions, asset budget,
    deadline, and Polish/English UI preference.
 
-Do not treat unanswered proposals as accepted requirements. They are defaults for
-further scoping; gameplay implementation is not authorized by the asset-preview request.
+Do not treat unanswered proposals as accepted requirements. The user subsequently
+authorized the first five playable milestones, tracked in IMPLEMENTATION.md. This
+1v1 basic-attack slice does not yet deliver the full launch scope above.
 
 ## 12. Decision log
 
@@ -481,11 +482,11 @@ further scoping; gameplay implementation is not authorized by the asset-preview 
 | 2026-12-04 | Krecik uses Charge; Burrow goes to backlog | Confirmed by user |
 | 2026-12-04 | Ultimate charge carries across rounds and resets per match; earning formula proposed | Confirmed charge persistence |
 | 2026-12-04 | Fox transformation provides temporary shield only, consumed before health | Confirmed by user |
-| 2026-12-04 | R3F + authoritative Node/Socket.IO on existing server | Recommended architecture; implementation pending |
+| 2026-12-04 | R3F + authoritative Node/Socket.IO | Implemented locally for the 1v1 playtest; remote deployment pending |
 | 2026-12-04 | Both 1v1 and 2v2, first to 3 round wins, 90-second rounds, no points for tied rounds, 10-minute match cap | Accepted initial playtest baseline |
 | 2026-12-04 | King Lecture is a hard 2-second stun; incoming damage does not break it | Confirmed by user |
 | 2026-12-04 | Fox Na Zdrowie! heal/poison cleanse and Liquid Courage ally shield; Janosik damaging return axe/fist fallback and Mountain Echo; King trail exposure slow; Krecik sideways peel and expanding ultimate slam | Accepted role-based kit direction |
 | 2026-12-04 | Krecik can stop his charge at any time and stomp nearby ground for small AoE damage | Confirmed by user |
 | 2026-12-04 | Charge stop input and forced-ending/stomp rules | Proposed |
 | 2026-12-04 | Other unfinished kit mechanics and targeting details | Proposed |
-| 2026-12-04 | Scoping only; maintain this spec under the existing source games directory | Current authorized work |
+| 2026-12-04 | Implement, review, commit and push milestones 1–5: arena, controls, private 1v1 networking, basic attacks and elimination match loop | Authorized by user; see IMPLEMENTATION.md |

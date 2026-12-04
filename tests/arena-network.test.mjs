@@ -40,7 +40,7 @@ test('input flood cannot advance simulation time or submit position/health', asy
   const f = await fixture(t), a = await f.client(), b = await f.client();
   const created = await command(a, 'room:create', { character: 'fox' });
   await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
-  await command(a, 'room:ready'); await command(b, 'room:ready');
+  await command(a, 'room:ready'); await command(b, 'room:ready'); f.advance(3001);
   const serverSocket = f.arena.io.sockets.sockets.get(a.id);
   const received = new Promise(resolve => { let count = 0; serverSocket.on('player:input', () => { if (++count === 50) resolve(); }); });
   for (let seq = 1; seq <= 50; seq++) a.emit('player:input', { seq, moveX: 100, moveZ: 0, aimX: 1, aimZ: 0, attack: false, x: 999, hp: 999 });
@@ -71,7 +71,7 @@ test('real attack input produces authoritative bottle damage, poison and replica
   const f = await fixture(t), a = await f.client(), b = await f.client();
   const created = await command(a, 'room:create', { character: 'fox' });
   await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
-  await command(a, 'room:ready'); await command(b, 'room:ready');
+  await command(a, 'room:ready'); await command(b, 'room:ready'); f.advance(3001);
   const room = f.arena.rooms.get(created.room.code);
   Object.assign(room.players[0], { x: -4, z: -6.5 }); Object.assign(room.players[1], { x: -2, z: -6.5 });
   const inputReceived = once(f.arena.io.sockets.sockets.get(a.id), 'player:input');
@@ -81,4 +81,60 @@ test('real attack input produces authoritative bottle damage, poison and replica
   assert.ok(data.players[1].hp < data.players[1].maxHp - 12);
   assert.ok(data.players[1].poisonUntil > f.now()); assert.equal(data.zones.length, 1);
   assert.equal(data.players[0].attackSeq, 1);
+});
+
+test('three real round wins reset health/hazards and require both rematch votes', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: created.room.code, character: 'gypsy-king' });
+  await command(a, 'room:ready'); await command(b, 'room:ready');
+  const room = f.arena.rooms.get(created.room.code);
+  assert.equal(room.phase, 'countdown'); f.advance(3001);
+  for (let round = 1; round <= 3; round++) {
+    assert.equal(room.phase, 'playing');
+    Object.assign(room.players[0], { x: -4, z: -6.5 }); Object.assign(room.players[1], { x: -2, z: -6.5, hp: 10 });
+    const input = once(f.arena.io.sockets.sockets.get(a.id), 'player:input');
+    a.emit('player:input', { seq: round, moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: true }); await input;
+    for (let i = 0; i < 10; i++) f.advance(1000 / 30);
+    assert.equal(room.scores[0], round); assert.equal(room.zones.length, 0); assert.equal(room.projectiles.length, 0);
+    if (round < 3) {
+      assert.equal(room.phase, 'round-result'); f.advance(3001);
+      assert.equal(room.phase, 'countdown'); assert.equal(room.players[1].alive, true);
+      assert.equal(room.players[1].hp, room.players[1].maxHp); assert.equal(room.players[1].poisonUntil, 0);
+      f.advance(3001);
+    }
+  }
+  assert.equal(room.phase, 'results'); assert.equal(room.winner, 0);
+  await command(a, 'room:rematch'); assert.equal(room.phase, 'results');
+  await command(b, 'room:rematch'); assert.equal(room.phase, 'countdown');
+  assert.deepEqual(room.scores, [0, 0]); assert.equal(room.round, 1);
+});
+test('round ties award no point, match cap draws, and disconnect can forfeit', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
+  await command(a, 'room:ready'); await command(b, 'room:ready'); f.advance(3001);
+  const room = f.arena.rooms.get(created.room.code);
+  f.advance(90_001); assert.equal(room.phase, 'round-result'); assert.equal(room.reason, 'round-timeout'); assert.deepEqual(room.scores, [0, 0]);
+  f.advance(3001); f.advance(3001); room.players.forEach(p => { p.alive = false; }); f.advance(1);
+  assert.equal(room.reason, 'simultaneous'); assert.deepEqual(room.scores, [0, 0]);
+  f.advance(600_001); assert.equal(room.phase, 'results'); assert.equal(room.winner, null);
+  await command(a, 'room:return'); await command(a, 'room:ready'); await command(b, 'room:ready'); f.advance(3001);
+  const left = once(f.arena.io.sockets.sockets.get(b.id), 'disconnect'); b.disconnect(); await left;
+  f.advance(15_001); assert.equal(room.phase, 'results'); assert.equal(room.winner, 0); assert.equal(room.reason, 'forfeit');
+});
+
+test('ten-player global capacity includes disconnected reservations and releases expired slots', async t => {
+  const f = await fixture(t), clients = [];
+  for (let i = 0; i < 10; i++) {
+    const socket = await f.client(); clients.push(socket);
+    assert.equal((await command(socket, 'room:create', { character: 'fox' })).ok, true);
+  }
+  const extra = await f.client();
+  assert.equal((await command(extra, 'room:create', { character: 'fox' })).ok, false);
+  const stopped = once(f.arena.io.sockets.sockets.get(clients[0].id), 'disconnect'); clients[0].disconnect(); await stopped;
+  assert.equal((await command(extra, 'room:create', { character: 'fox' })).ok, false);
+  f.advance(15001);
+  assert.equal((await command(extra, 'room:create', { character: 'fox' })).ok, true);
+  assert.equal(f.arena.metrics().players, 10);
 });

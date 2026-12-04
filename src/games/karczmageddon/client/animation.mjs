@@ -24,6 +24,10 @@ export function createAnimationController(model, clips, characterId) {
         }
       } else {
         if (dead) { mixer.stopAllAction(); dead = false; }
+        if (!p.attackSeq && attackSeq) {
+          attackSeq = 0; attack?.stop(); attack = null;
+          actions.get(`${motion}-upper`)?.reset().setLoop(LoopRepeat, Infinity).play();
+        }
         const speed = Math.hypot(p.vx ?? 0, p.vz ?? 0);
         const dot = (p.vx ?? 0) * p.aimX + (p.vz ?? 0) * p.aimZ;
         const cross = (p.vx ?? 0) * p.aimZ - (p.vz ?? 0) * p.aimX;

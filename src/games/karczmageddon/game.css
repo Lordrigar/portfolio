@@ -45,3 +45,10 @@
 .ka-health-hud .ka-own-health { border-color: #83d8e4; }
 .ka-health-hud span { color: #e1e9d8; font-size: 14px; }
 @media (max-height: 550px) { .ka-health-hud { top: 65px; left: 10px; right: 10px; } .ka-match-label { top: 58px; padding: 4px 12px; } }
+.ka-round-banner { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; gap: 8px; width: min(390px, calc(100% - 32px)); padding: 22px; background: #243638ef; border: 1px solid #87978b; border-radius: 18px; text-align: center; pointer-events: none; }
+.ka-round-banner strong { font-size: 24px; color: #ffe2a8; }
+.ka-round-banner b { font-size: 54px; line-height: 1.1; color: #ffe2a8; }
+.ka-round-banner span { color: #d3ded7; font-size: 14px; }
+.ka-dialog .ka-final-score { font-size: 46px; font-weight: 800; color: #ffe2a8; text-align: center; }
+@media (max-width: 600px) { .ka-health-hud { top: 135px; left: 10px; right: 10px; gap: 8px; } .ka-health-hud > div { min-width: 0; padding: 6px 8px; font-size: 13px; } .ka-health-hud span { font-size: 12px; } }
+@media (max-height: 550px) { .ka-health-hud { top: 65px; } .ka-round-banner { padding: 14px; gap: 3px; } .ka-round-banner b { font-size: 38px; } }

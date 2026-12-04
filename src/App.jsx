@@ -56,6 +56,13 @@ function Games() {
           <span className="synth-game-play">Play <span aria-hidden="true">→</span></span>
         </div>
       </Link>
+      <Link className="synth-game-card" to="/games/karczmageddon/">
+        <div className="synth-game-copy">
+          <h2>Karczmageddon</h2>
+          <p>Four questionable heroes. One tavern arena. Challenge a friend to a 1v1 duel.</p>
+          <span className="synth-game-play">Playtest <span aria-hidden="true">→</span></span>
+        </div>
+      </Link>
     </div>
     <footer className="synth-footer"><span aria-hidden="true">✦</span> Made for the fun of it.</footer>
   </main>;
