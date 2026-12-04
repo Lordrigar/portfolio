@@ -33,3 +33,15 @@ export function movePlayer(player, input, dt, now = 0) {
   for (let i = 0; i < segments; i++) Object.assign(player, resolvePosition(player.x + move.x * speed * step / segments, player.z + move.z * speed * step / segments));
   if (step > 0) { player.vx = (player.x - before.x) / step; player.vz = (player.z - before.z) / step; }
 }
+export function separatePlayers(players) {
+  for (let i = 0; i < players.length; i++) for (let j = i + 1; j < players.length; j++) {
+    const a = players[i], b = players[j];
+    if (!a.alive || !b.alive) continue;
+    let dx = b.x - a.x, dz = b.z - a.z, distance = Math.hypot(dx, dz);
+    if (distance >= ARENA.playerRadius * 2) continue;
+    if (distance < 1e-8) { dx = 1; dz = 0; distance = 1; }
+    const overlap = (ARENA.playerRadius * 2 - Math.hypot(b.x - a.x, b.z - a.z)) / 2;
+    Object.assign(a, resolvePosition(a.x - dx / distance * overlap, a.z - dz / distance * overlap));
+    Object.assign(b, resolvePosition(b.x + dx / distance * overlap, b.z + dz / distance * overlap));
+  }
+}

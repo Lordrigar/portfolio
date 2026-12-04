@@ -40,3 +40,8 @@
 .ka-match-label span { display: block; font-size: 12px; color: #d3ded7; }
 .ka-reconnect { position: absolute; z-index: 10; top: 120px; left: 50%; transform: translateX(-50%); width: min(360px, calc(100% - 32px)); background: #6c4033; padding: 12px; text-align: center; border-radius: 10px; }
 @media (max-height: 550px) { .ka-dialog { top: 60px; transform: translateX(-50%); max-height: calc(100dvh - 70px); gap: 8px; padding: 16px; } .ka-dialog h2 { font-size: 21px; } }
+.ka-health-hud { position: absolute; top: 126px; left: 18px; right: 18px; display: flex; justify-content: space-between; pointer-events: none; gap: 18px; }
+.ka-health-hud > div { background: #273538de; border: 1px solid #edab82; border-radius: 10px; padding: 8px 12px; display: grid; gap: 2px; min-width: 120px; }
+.ka-health-hud .ka-own-health { border-color: #83d8e4; }
+.ka-health-hud span { color: #e1e9d8; font-size: 14px; }
+@media (max-height: 550px) { .ka-health-hud { top: 65px; left: 10px; right: 10px; } .ka-match-label { top: 58px; padding: 4px 12px; } }

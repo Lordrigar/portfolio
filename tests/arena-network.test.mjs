@@ -66,3 +66,19 @@ test('resume uses a private token and disconnect reservations expire', async t =
   assert.equal(f.arena.rooms.get(created.room.code).players.length, 1);
   assert.equal((await command(b, 'room:resume', { code: created.room.code, token: created.token })).ok, false);
 });
+
+test('real attack input produces authoritative bottle damage, poison and replicated zones', async t => {
+  const f = await fixture(t), a = await f.client(), b = await f.client();
+  const created = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
+  await command(a, 'room:ready'); await command(b, 'room:ready');
+  const room = f.arena.rooms.get(created.room.code);
+  Object.assign(room.players[0], { x: -4, z: -6.5 }); Object.assign(room.players[1], { x: -2, z: -6.5 });
+  const inputReceived = once(f.arena.io.sockets.sockets.get(a.id), 'player:input');
+  a.emit('player:input', { seq: 1, moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: true }); await inputReceived;
+  for (let i = 0; i < 10; i++) f.advance(1000 / 30);
+  const snapshot = once(b, 'world:snapshot'); f.arena.sendSnapshots(); const [data] = await snapshot;
+  assert.ok(data.players[1].hp < data.players[1].maxHp - 12);
+  assert.ok(data.players[1].poisonUntil > f.now()); assert.equal(data.zones.length, 1);
+  assert.equal(data.players[0].attackSeq, 1);
+});

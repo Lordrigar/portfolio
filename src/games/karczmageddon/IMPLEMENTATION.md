@@ -13,5 +13,9 @@ browsing and 2v2 remain later milestones. No remote deployment is requested.
    fixed server ticks, local prediction, remote interpolation and reconnect tokens.
    Review: real-socket room/isolation/flood/reconnect tests and two-browser lobby
    and movement checks. Development: npm run dev:game. Production: npm start.
-4. Fox bottle impact, poison ground zones, slow and damage; basic opponent attacks.
+4. Complete — server-owned bottle impact, poison ground zones, 15% slow and
+   lingering damage; basic melee/coin attacks for the other characters. Review:
+   swept collision, wall blocking, friendly-fire, cooldown, poison stacking and
+   same-tick trade tests; real-socket damage replication; browser sustained throws.
+   Fixed an animation lifecycle issue and added repeated attack/knockout restart tests.
 5. Elimination rounds, resets, first-to-three scoreboard and rematch.

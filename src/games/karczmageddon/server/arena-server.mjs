@@ -2,7 +2,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
 import { DT, FIGHTERS, neutralInput } from '../shared/fighters.mjs';
 import { SPAWNS } from '../shared/map.mjs';
-import { movePlayer } from '../shared/movement.mjs';
+import { stepCombat } from '../shared/combat.mjs';
+import { movePlayer, separatePlayers } from '../shared/movement.mjs';
 import { SOCKET_PATH, MAX_PLAYERS, RECONNECT_MS, validCharacter, cleanNickname, parseInput } from '../shared/protocol.mjs';
 
 export function attachArenaServer(httpServer, options = {}) {
@@ -10,11 +11,11 @@ export function attachArenaServer(httpServer, options = {}) {
   const rooms = new Map();
   const clock = options.now ?? Date.now;
   const fail = message => ({ ok: false, error: message });
-  const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0 });
+  const publicPlayer = p => ({ id: p.id, nickname: p.nickname, character: p.character, team: p.team, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, vx: p.vx, vz: p.vz, hp: p.hp, maxHp: p.maxHp, alive: p.alive, ready: p.ready, connected: p.connected, ack: p.ack, attackSeq: p.attackSeq ?? 0, attackAt: p.attackAt ?? 0, slowUntil: p.slowUntil ?? 0, poisonUntil: p.poisonUntil ?? 0, lastHitAt: p.lastHitAt ?? 0 });
   const state = room => ({ code: room.code, phase: room.phase, players: room.players.map(publicPlayer) });
   const broadcast = room => io.to(room.code).emit('room:state', state(room));
   const metrics = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((sum, room) => sum + room.players.length, 0), capacity: MAX_PLAYERS });
-  const resetPlayer = (p, team) => Object.assign(p, SPAWNS[team], { team, vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true, input: neutralInput(), inputAt: 0 });
+  const resetPlayer = (p, team) => Object.assign(p, SPAWNS[team], { team, vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true, input: neutralInput(), inputAt: 0, nextAttackAt: 0, attackSeq: 0, attackAt: 0, slowUntil: 0, poisonUntil: 0, poisonSources: new Map() });
   const roomFor = socket => rooms.get(socket.data.roomCode);
   const playerFor = socket => roomFor(socket)?.players.find(p => p.id === socket.data.playerId && p.socketId === socket.id);
   function leave(socket, disconnected = false) {
@@ -117,15 +118,23 @@ export function attachArenaServer(httpServer, options = {}) {
       if (!room.players.length) { rooms.delete(room.code); continue; }
       for (const p of room.players) {
         const input = p.connected && now - p.inputAt < 250 ? p.input : neutralInput();
+        p.activeInput = input;
         if (room.phase === 'playing') movePlayer(p, input, DT, now);
         else { p.vx = 0; p.vz = 0; }
         p.ack = p.lastSeq;
+      }
+      if (room.phase === 'playing') {
+        separatePlayers(room.players);
+        const saved = room.players.map(p => p.input);
+        room.players.forEach(p => { p.input = p.activeInput; });
+        stepCombat(room, DT, now);
+        room.players.forEach((p, i) => { p.input = saved[i]; });
       }
     }
   }
   function sendSnapshots() {
     const now = clock();
-    for (const room of rooms.values()) io.to(room.code).volatile.emit('world:snapshot', { ...state(room), now, projectiles: [], zones: [] });
+    for (const room of rooms.values()) io.to(room.code).volatile.emit('world:snapshot', { ...state(room), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [] });
   }
   const tickTimer = options.manual ? null : setInterval(() => step(), DT * 1000);
   const snapshotTimer = options.manual ? null : setInterval(sendSnapshots, 50);
