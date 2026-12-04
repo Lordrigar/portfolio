@@ -1,0 +1,28 @@
+#root:has(.ka-guide) { padding:0; background:#192e31; }
+.ka-guide { max-width:none; margin:0; padding:24px max(20px,calc((100vw - 1060px)/2)) 40px; border:0; border-radius:0; background:radial-gradient(ellipse at top right,#3f5546 0,transparent 55%),#192e31; color:#e7e5d7; text-align:left; font:16px/1.6 system-ui,sans-serif; box-shadow:none; }
+.ka-guide p { color:inherit; font:inherit; max-width:none; margin:0; }
+.ka-guide a { color:#ffe1a3; text-underline-offset:4px; }
+.ka-guide a:focus-visible { outline:3px solid #ffe1a3; outline-offset:5px; }
+.ka-guide header { display:flex; justify-content:space-between; align-items:center; gap:20px; font-size:13px; }
+.ka-guide header span { color:#b5cbc1; font-size:11px; letter-spacing:.13em; }
+.ka-guide-intro { padding:60px 0 36px; max-width:750px; }
+.ka-guide-intro > p:first-child { color:#e7c68c; font-weight:700; }
+.ka-guide h1 { font-size:clamp(34px,6vw,58px); line-height:1.04; letter-spacing:-.055em; color:#fff1cf; margin:10px 0 24px; }
+.ka-guide nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.ka-guide nav a { padding:7px 14px; border:1px solid #6d8b7b; border-radius:24px; text-decoration:none; }
+.ka-guide-roster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+.ka-guide article { padding:26px; border:1px solid #688274; border-top:4px solid var(--fighter-color); border-radius:16px; background:#243c3cf0; scroll-margin-top:20px; }
+.ka-guide-identity { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+.ka-guide-identity > span { width:52px; height:52px; display:grid; place-items:center; background:#152e32; border-radius:14px; color:var(--fighter-color); font-size:31px; }
+.ka-guide-identity p { color:#b9cec2; font-size:13px; }
+.ka-guide h2 { color:#ffe7b6; margin:0; font-size:27px; letter-spacing:-.025em; }
+.ka-guide dl { margin:22px 0; }
+.ka-guide dt { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:19px; color:#f4dfb6; font-weight:700; }
+.ka-guide dt b { font-size:11px; padding:3px 7px; color:#152e32; background:var(--fighter-color); border-radius:5px; }
+.ka-guide dt small { color:#bdcec1; font-size:12px; font-weight:400; }
+.ka-guide dd { margin:8px 0 0; font-size:14px; }
+.ka-guide aside { border-left:3px solid var(--fighter-color); padding:4px 0 4px 14px; font-size:14px; color:#d5e0cc; }
+.ka-guide-rules { padding:36px 0 12px; max-width:850px; }
+.ka-guide-rules p { margin-top:16px; }
+.ka-guide footer { padding-top:24px; }
+@media (max-width:680px) { .ka-guide-roster { grid-template-columns:1fr; } .ka-guide header span { display:none; } .ka-guide-intro { padding-top:38px; } .ka-guide article { padding:22px; } }

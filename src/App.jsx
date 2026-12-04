@@ -4,12 +4,13 @@ import SynthwaveLanding, { SynthwaveScene } from './SynthwaveLanding.jsx';
 
 const FoxAdventure = lazy(() => import('./games/fox-adventure/FoxAdventure.jsx'));
 const Karczmageddon = lazy(() => import('./games/karczmageddon/Karczmageddon.jsx'));
+const CharacterGuide = lazy(() => import('./games/karczmageddon/CharacterGuide.jsx'));
 const ModelPreview = lazy(() => import('./games/karczmageddon/ModelPreview.jsx'));
 
 function PageTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
-    document.title = pathname.startsWith('/games/karczmageddon/model-preview')
+    document.title = pathname.startsWith('/games/karczmageddon/characters') ? 'Characters & Skills | Karczmageddon' : pathname.startsWith('/games/karczmageddon/model-preview')
       ? 'Model Preview | Karczmageddon'
       : pathname.startsWith('/games/karczmageddon') ? 'Karczmageddon | Portfolio'
       : pathname.startsWith('/games/fox-adventure')
@@ -75,6 +76,7 @@ export default function App() {
       <Route path="/games/" element={<Games />} />
       <Route path="/games/fox-adventure/" element={<FoxAdventure />} />
       <Route path="/games/karczmageddon/" element={<Karczmageddon />} />
+      <Route path="/games/karczmageddon/characters/" element={<CharacterGuide />} />
       <Route path="/games/karczmageddon/model-preview/" element={<ModelPreview />} />
       <Route path="*" element={<main><h1>Page not found</h1><Link to="/">Back to portfolio</Link></main>} />
     </Routes>

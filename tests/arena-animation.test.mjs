@@ -44,3 +44,30 @@ for (const id of ['fox', 'krecik', 'janosik', 'gypsy-king']) test(`${id} animati
   }
   controller.stop();
 });
+
+for(const id of ['krecik','janosik'])test(`${id} blends attack recovery and preserves the running leg phase`,async()=>{
+  const bytes=await readFile(new URL(`../public/games/karczmageddon/models/characters/${id}/character.glb`,import.meta.url));
+  const source=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+  const model=clone(source.scene),controller=createAnimationController(model,prepareWeaponAnimations(source,id),id);
+  const p={alive:true,vx:4,vz:0,aimX:1,aimZ:0,attackSeq:0};
+  for(let i=0;i<17;i++)controller.update(p,1/60);
+  const run=controller.actions.get('RunForward-lower'), before=run.time,duration=run.getClip().duration;
+  p.attackSeq=1;
+  for(let i=0;i<66;i++){
+    controller.update(p,1/60);
+    assert.ok(Math.abs(run.time-((before+(i+1)/60)%duration))<1e-5,'attack/recovery must not restart the running cycle');
+  }
+  p.vx=0;controller.update(p,1/60);
+  for(let i=0;i<20;i++)controller.update(p,1/60);
+  p.attackSeq=2;const arm=model.getObjectByName('UpperArm_R'),pelvis=model.getObjectByName('Pelvis');
+  let previousArm=arm.quaternion.clone(),previousY=pelvis.position.y,maxAngle=0,maxY=0;
+  const attackDuration=controller.actions.get(`${id==='krecik'?'AttackHammer':'AttackAxeA'}-upper`).getClip().duration;
+  for(let i=0;i<80;i++){
+    controller.update(p,1/60);
+    const time=(i+1)/60;
+    if(time>=attackDuration-.14&&time<=attackDuration+.2){maxAngle=Math.max(maxAngle,previousArm.angleTo(arm.quaternion));maxY=Math.max(maxY,Math.abs(pelvis.position.y-previousY));}
+    previousArm.copy(arm.quaternion);previousY=pelvis.position.y;
+  }
+  assert.ok(maxAngle<.35,`recovery arm snap: ${maxAngle}`);assert.ok(maxY<.06,`recovery body snap: ${maxY}`);
+  controller.stop();
+});

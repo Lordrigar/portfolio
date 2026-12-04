@@ -150,3 +150,24 @@ tests until 2v2 arrives. Test actual multi-touch and balancing on real phones.
 Validation: all 57 repository tests pass, production build succeeds, and browser
 checks exercised all four E/Q kits, charge stop, weapon return, resource feedback
 and attack poses. No new browser runtime errors during the final checks.
+
+## Input, targeting and readability refinements
+
+- Touch attack stick aims freely within its travel and only fires at the physical
+  rim. Firing has an amber rim indicator; retracting immediately stops fire.
+- Fox basics use the mouse's ground target, with server-owned direction/range
+  clamping and earlier enemy/cover collisions. Touch aim clears stale mouse target
+  coordinates and retains directional maximum-range throws.
+- Attack recovery crossfades for 140 ms, retaining the final pose during recovery
+  and preserving moving leg cycles through attacks. Regression checks measure arm
+  and pelvis continuity for Krecik/Janosik and verify leg animation phase.
+- `/games/karczmageddon/characters/` is a lightweight character/skill guide linked
+  from menu, lobby and practice. Guide links open separately to preserve a match.
+- Janosik's ultimate has charge motes, a local direction/reach lane and particle
+  trails on shockwaves. The King's wind-up/lecture has a lit cone edge and moving
+  particles, clipped by static cover. Cosmetic effects use server state and never
+  change hits or reveal hidden enemies.
+
+Validation for these refinements: all 61 repository tests pass; browser checks
+covered inner/rim stick input, nearby cursor landing, melee playback, ultimate
+particles and guide navigation. Physical-phone multi-touch remains a device check.

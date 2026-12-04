@@ -71,9 +71,9 @@ spectator slots. Clear persistent poison and other hazards at round end.
   ultimate**, Escape menu. Shift is reserved while each character has one skill.
 - Mobile: left movement joystick, right attack/aim joystick, separate skill and
   ultimate controls. Movement and aiming remain independent, including while moving.
-- Proposed attack behavior: dragging the attack stick shows aim/range; holding it
-  outside its dead zone repeats basic attacks at the allowed cadence. Releasing
-  stops attacks. Do not silently add auto-aim; tap-to-auto-aim remains an open choice.
+- Confirmed attack-stick behavior: inner stick movement rotates/aims without
+  firing. Pull the knob to its physical rim to repeat basic attacks at the allowed
+  cadence; retracting inside the rim or releasing stops fire. Do not silently add auto-aim; tap-to-auto-aim remains an open choice.
 - Proposed targeted skill/ultimate behavior: hold E/Q and move the mouse to position
   a ground/cone preview; release to cast. On mobile, drag from that ability's button
   to aim and release to cast, with an explicit cancel region. Instant self-buffs cast
@@ -578,3 +578,4 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 | 2026-12-04 | Bush concealment with action-triggered area reveal that can expose nearby hidden teammates; larger scrolling arena with local player low in frame | Implemented in playtest; numeric tuning defaults remain adjustable |
 | 2026-12-04 | Clients send intent; server simulates every gameplay outcome, including solo practice and bush visibility; client prediction is presentation only | Confirmed requirement; implemented |
 | 2026-12-04 | Fix attack playback and implement the accepted E/Q kits with server-owned cooldowns, ultimate charge, targeting, status effects and animations | Implemented playtest defaults; see IMPLEMENTATION.md |
+| 2026-12-04 | Touch aiming fires only at the rim; Fox bottles land at mouse target within range; character guide page; blended melee recovery and ultimate area particles | Implemented playtest refinement |

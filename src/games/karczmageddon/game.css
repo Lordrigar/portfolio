@@ -68,3 +68,5 @@
 @media (max-width:600px) { .ka-abilities { bottom:160px; gap:7px; } .ka-game .ka-ability { width:108px; min-height:80px; padding:7px; } .ka-practice { max-width:310px; } }
 .ka-game:has(.ka-force-touch) .ka-abilities { bottom:160px; }
 @media (max-width:600px) { .ka-abilities { flex-direction:column; } .ka-game .ka-ability { width:92px; min-height:76px; } }
+.ka-game .ka-guide-link { color:#ffe1a3; font-size:13px; text-underline-offset:3px; }
+.ka-game .ka-stick-firing { border-color:#ffda8b; background:#bd7a3d8c; box-shadow:0 0 0 4px #ffda8b33; }

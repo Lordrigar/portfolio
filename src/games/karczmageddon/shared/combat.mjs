@@ -24,7 +24,7 @@ export function stepCombat(world, dt, now) {
     p.attackName = p.axeAway ? 'AttackFist' : echo ? 'AttackEcho' : { fox:'AttackBottle', krecik:'AttackHammer', janosik: p.attackSeq % 2 ? 'AttackAxeB' : 'AttackAxeA', 'gypsy-king':'AttackCoin' }[p.character];
     if (echo) {
       p.echoSwings--;
-      world.projectiles.push({ id:++world.counter,ownerId:p.id,team:p.team,kind:'echo',x:p.x,z:p.z,vx:p.aimX*12,vz:p.aimZ*12,remaining:8,damage:KITS.janosik.echoDamage,hitIds:[],ultimate:true });
+      world.projectiles.push({ id:++world.counter,ownerId:p.id,team:p.team,kind:'echo',x:p.x,z:p.z,vx:p.aimX*12,vz:p.aimZ*12,remaining:KITS.janosik.echoRange,damage:KITS.janosik.echoDamage,hitIds:[],ultimate:true });
     }
     revealAction(world, p, now);
     p.nextAttackAt = now + attack.cooldown; p.attackAt = now; p.attackSeq = (p.attackSeq ?? 0) + 1;
@@ -35,7 +35,19 @@ export function stepCombat(world, dt, now) {
         if (distance <= attack.range + ARENA.playerRadius && (distance < 1e-8 || (dx * p.aimX + dz * p.aimZ) / distance >= Math.cos(attack.arc / 2 * Math.PI / 180)) && lineOfSight(p, enemy)) hits.push([enemy, attack.damage, p.id, echo]);
       }
     } else if (world.projectiles.length < 64) {
-      world.projectiles.push({ id: ++world.counter, ownerId: p.id, team: p.team, kind: attack.kind, x: p.x, z: p.z, vx: p.aimX * attack.speed, vz: p.aimZ * attack.speed, remaining: attack.range, damage: attack.damage });
+      let dx = p.aimX, dz = p.aimZ, range = attack.range;
+      if (attack.kind === 'bottle' && Number.isFinite(p.input.targetX) && Number.isFinite(p.input.targetZ)) {
+        const targetDx = p.input.targetX-p.x, targetDz = p.input.targetZ-p.z;
+        range = Math.min(attack.range,Math.hypot(targetDx,targetDz));
+        // Normalize before multiplying: finite extreme targets must not overflow
+        // into NaN, and range clamping must preserve the cursor's direction.
+        const scale = Math.max(Math.abs(targetDx),Math.abs(targetDz));
+        if (scale > 1e-6) {
+          const length = Math.hypot(targetDx/scale,targetDz/scale);
+          dx=targetDx/scale/length; dz=targetDz/scale/length;
+        }
+      }
+      world.projectiles.push({ id: ++world.counter, ownerId: p.id, team: p.team, kind: attack.kind, x: p.x, z: p.z, vx: dx * attack.speed, vz: dz * attack.speed, remaining: range, damage: attack.damage });
     }
   }
   const survivors = [];

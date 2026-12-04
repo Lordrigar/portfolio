@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { stickInput } from './stick-input.mjs';
 import { screenToWorld } from './camera-rig.mjs';
 import { neutralInput, normalized } from '../shared/fighters.mjs';
 
@@ -32,7 +33,7 @@ export function useArenaControls(enabled = true, team = 0) {
       targetScreen(x,z,p,range) { const world=screenToWorld(x,z,ownTeam.current); this.mouseAimActive=false; this.target(p.x+world.x*range,p.z+world.z*range); this.aim(world.x,world.z); },
       move(x, z) { joystick.x = x; joystick.z = z; },
       aim(x, z) { const length = Math.hypot(x, z); if (length > 0.001) { input.aimX = x / length; input.aimZ = z / length; } },
-      aimScreen(x, z) { this.mouseAimActive = false; const world = screenToWorld(x, z, ownTeam.current); this.aim(world.x, world.z); },
+      aimScreen(x, z) { this.mouseAimActive = false; delete input.targetX; delete input.targetZ; const world = screenToWorld(x, z, ownTeam.current); this.aim(world.x, world.z); },
       attack(held) { input.attack = held; },
     };
   }
@@ -81,33 +82,33 @@ export function MouseAim({ controls, playerRef }) {
   }, [camera, gl, controls, playerRef]);
   return null;
 }
-function Stick({ label, onChange }) {
+function Stick({ label, onChange, edgeFire = false }) {
   const pointer = useRef(null), button = useRef(null), knob = useRef(null);
   const update = event => {
     if (pointer.current !== event.pointerId) return;
     const bounds = button.current.getBoundingClientRect();
-    const x = (event.clientX - bounds.left - bounds.width / 2) / 42;
-    const z = (event.clientY - bounds.top - bounds.height / 2) / 42;
-    const move = normalized(x, z);
-    knob.current.style.transform = `translate(${move.x * 32}px, ${move.z * 32}px)`;
-    onChange(Math.hypot(x, z) < 0.16 ? 0 : move.x, Math.hypot(x, z) < 0.16 ? 0 : move.z);
+    const travel = (bounds.width - 46) / 2 - 3;
+    const value = stickInput(event.clientX - bounds.left - bounds.width / 2, event.clientY - bounds.top - bounds.height / 2, travel);
+    knob.current.style.transform = `translate(${value.x * travel}px, ${value.z * travel}px)`;
+    button.current.classList.toggle('ka-stick-firing', edgeFire && value.atEdge);
+    onChange(value.x, value.z, value.atEdge);
   };
   const end = event => {
     if (pointer.current !== event.pointerId) return;
-    pointer.current = null; knob.current.style.transform = 'translate(0, 0)'; onChange(0, 0);
+    pointer.current = null; knob.current.style.transform = 'translate(0, 0)'; button.current.classList.remove('ka-stick-firing'); onChange(0, 0, false);
     if (button.current.hasPointerCapture(event.pointerId)) button.current.releasePointerCapture(event.pointerId);
   };
   return <button ref={button} className="ka-stick" aria-label={label} onPointerDown={event => {
     if (pointer.current !== null) return;
     event.preventDefault(); pointer.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); update(event);
   }} onPointerMove={update} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
-    <span ref={knob} className="ka-stick-knob" /><span className="ka-stick-label">{label}</span>
+    <span ref={knob} className="ka-stick-knob" /><span className="ka-stick-label">{edgeFire ? 'Aim · edge to fire' : label}</span>
   </button>;
 }
 export function TouchControls({ controls, visible }) {
   return <div className={`ka-touch-controls ${visible ? 'ka-force-touch' : ''}`}>
     <Stick label="Move" onChange={(x, z) => controls.move(x, z)} />
-    <Stick label="Aim & fire" onChange={(x, z) => { if (Math.hypot(x, z) > 0.1) controls.aimScreen(x, z); controls.attack(Math.hypot(x, z) > 0.18); }} />
+    <Stick label="Aim & fire" edgeFire onChange={(x, z, atEdge) => { if (Math.hypot(x, z) > 0.1) controls.aimScreen(x, z); controls.attack(atEdge); }} />
   </div>;
 }
 

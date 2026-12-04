@@ -21,7 +21,7 @@ app.get('/health', (_req, res) => {
 app.use(express.static(dist));
 
 // Explicit app routes support direct links without masking missing assets.
-app.get(['/', '/games', '/games/', '/games/fox-adventure', '/games/fox-adventure/', '/games/karczmageddon', '/games/karczmageddon/', '/games/karczmageddon/model-preview', '/games/karczmageddon/model-preview/'], (_req, res) => {
+app.get(['/', '/games', '/games/', '/games/fox-adventure', '/games/fox-adventure/', '/games/karczmageddon', '/games/karczmageddon/', '/games/karczmageddon/characters', '/games/karczmageddon/characters/', '/games/karczmageddon/model-preview', '/games/karczmageddon/model-preview/'], (_req, res) => {
   res.sendFile(path.join(dist, 'index.html'));
 });
 
