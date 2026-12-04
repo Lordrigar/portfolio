@@ -1,4 +1,4 @@
-# Brawlmageddon — character, weapon and animation prompt pack
+# Karczmageddon — character, weapon and animation prompt pack
 
 Status: production briefs for the accepted kits; costume details, names of clips
 and animation durations below are proposed art/technical choices.
@@ -27,7 +27,7 @@ style but do not supply a game-ready mesh, skeleton or animation by themselves.
 
 ## Where to add delivered models
 
-The upload folders already exist under `public/games/brawlmageddon/models/`:
+The upload folders already exist under `public/games/karczmageddon/models/`:
 
 ```text
 models/
@@ -68,7 +68,7 @@ register it in the game automatically.
 ## Shared model prefix
 
 ```text
-Create one original playable character for Brawlmageddon, a colorful, absurdly
+Create one original playable character for Karczmageddon, a colorful, absurdly
 comic 3D arena game played from an elevated top-down camera on desktop and phone.
 Use a cohesive chunky low-poly style: broad clean surfaces, exaggerated readable
 proportions, strong silhouette, large hands and feet, simple stylized anatomy,
@@ -206,7 +206,7 @@ or sword. Neutral A-pose. Cape can use a few bones; no cloth simulation required
 ### Shared prop prefix
 
 ```text
-Create one separate reusable game prop matching Brawlmageddon's chunky colorful
+Create one separate reusable game prop matching Karczmageddon's chunky colorful
 low-poly character style. Clean bold silhouette, matte stylized materials, broad
 color blocks, readable from an elevated top-down camera. One isolated object, no
 hands, character, environment, support stand or pedestal. No lettering or logos.
@@ -254,7 +254,7 @@ supports. If the tool cannot edit the supplied rig, retarget/bake in a 3D editor
 ### Shared animation prefix
 
 ```text
-Animate the supplied approved Brawlmageddon character using its existing mesh and
+Animate the supplied approved Karczmageddon character using its existing mesh and
 skeleton. Preserve exact identity, body proportions, costume, materials and weapon
 attachments. Exaggerated readable low-poly cartoon game motion, visible from an
 elevated top-down camera. Strong anticipation, clear action silhouette and compact

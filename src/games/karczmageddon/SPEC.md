@@ -1,4 +1,4 @@
-# Brawlmageddon — working specification
+# Karczmageddon — working specification
 
 Status: scoping draft updated with user decisions; remaining proposals are marked.
 Current scope is planning only.
@@ -12,7 +12,7 @@ Created: 2026-12-04. Update this document as decisions are made.
 - Small matches: 2v2 and/or 1v1; the launch priority is still to be decided.
 - AI-generated character models and separate weapons; map built with R3F primitives.
 - Integrate into this portfolio and ultimately deploy on the user's own server at
-  `/games/brawlmageddon/`.
+  `/games/karczmageddon/`.
 - Desktop keyboard/mouse and mobile touch browsers from day one.
 - Round-based elimination, with no respawn within a round.
 - Public room browser plus private invites; no duplicate characters in a match.
@@ -303,13 +303,13 @@ SPA fallback. Reverse-proxy configuration and remote server hardware are unknown
 Proposed future layout (only this spec exists initially):
 
 ```text
-src/games/brawlmageddon/
+src/games/karczmageddon/
   SPEC.md
-  Brawlmageddon.jsx       # lazy-loaded entry and lifecycle
+  Karczmageddon.jsx       # lazy-loaded entry and lifecycle
   client/                # scene, camera, inputs, HUD, prediction, network adapter
   shared/                # headless simulation, map, stats, protocol
   server/                # room manager and authoritative match runner
-public/games/brawlmageddon/
+public/games/karczmageddon/
   models/
     characters/          # fox, krecik, janosik, gypsy-king; each has animations/
     weapons/             # separate props grouped by the same character slugs
@@ -318,14 +318,14 @@ public/games/brawlmageddon/
 
 Integrate the match runner with the existing Express HTTP server initially;
 replace `app.listen` with an explicit HTTP server attachment when implementing.
-Use a distinct Socket.IO path, proposed `/games/brawlmageddon/socket.io/`, configured
+Use a distinct Socket.IO path, proposed `/games/karczmageddon/socket.io/`, configured
 identically on client/server and reverse proxy. The game page route and Socket.IO
 path are separate concepts. Vite development needs a matching WebSocket proxy.
 
 Future integration checklist:
 
 - Add lazy frontend route, document title and Games library card.
-- Add `/games/brawlmageddon` and trailing-slash form to production route allowlist;
+- Add `/games/karczmageddon` and trailing-slash form to production route allowlist;
   room invites can use `?room=...` without introducing dynamic path routes.
 - Copy required server/shared modules into the Docker runtime image; the current
   runtime only copies `server.js`, dependencies and built static assets.
@@ -356,7 +356,7 @@ requirement for the MVP.
 
 ## 8. AI model and art workflow
 
-Use [ASSET_PROMPTS.md](/Users/nerdy/Developer/portfolio/src/games/brawlmageddon/ASSET_PROMPTS.md)
+Use [ASSET_PROMPTS.md](/Users/nerdy/Developer/portfolio/src/games/karczmageddon/ASSET_PROMPTS.md)
 for character model prompts, separate weapon/prop prompts, per-action animation
 briefs, and proposed rig/export conventions. These are asset briefs; exact costume
 choices and animation durations remain subject to visual approval and balance.
