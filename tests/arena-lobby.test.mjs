@@ -5,7 +5,7 @@ import test from 'node:test';
 import { io } from 'socket.io-client';
 import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.mjs';
 import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
-async function fixture(t){let now=1000;const http=createServer(),arena=attachArenaServer(http,{manual:true,now:()=>now});http.listen(0,'127.0.0.1');await once(http,'listening');const sockets=[];t.after(async()=>{sockets.forEach(s=>s.disconnect());await arena.close();});return {arena,advance(ms=1001){now+=ms;arena.step(now);},async client(){const s=io(`http://127.0.0.1:${http.address().port}`,{path:SOCKET_PATH,transports:['websocket'],reconnection:false,forceNew:true});await once(s,'connect');sockets.push(s);return s;}};}
+async function fixture(t){let now=1000;const http=createServer(),arena=attachArenaServer(http,{manual:true,now:()=>now});http.listen(0,'127.0.0.1');await once(http,'listening');const sockets=[];t.after(async()=>{sockets.forEach(s=>s.disconnect());await arena.close();});return {arena,get now(){return now;},advance(ms=1001){now+=ms;arena.step(now);},async client(){const s=io(`http://127.0.0.1:${http.address().port}`,{path:SOCKET_PATH,transports:['websocket'],reconnection:false,forceNew:true});await once(s,'connect');sockets.push(s);return s;}};}
 const cmd=(s,name,p={})=>s.timeout(2000).emitWithAck(name,p);
 test('public discovery excludes private, practice, full and active rooms and never sends tokens',async t=>{
  const f=await fixture(t),a=await f.client(),b=await f.client(),c=await f.client(),d=await f.client();
@@ -41,4 +41,39 @@ test('host disconnect transfers authority, cancels countdown, reserves identity 
 test('concurrent exclusive picks cannot collide and membership changes reset readiness',async t=>{
  const f=await fixture(t),a=await f.client(),b=await f.client();const c=await cmd(a,'room:create',{character:'fox'});await cmd(a,'room:ready');await cmd(b,'room:join',{code:c.room.code,character:'krecik'});const room=f.arena.rooms.get(c.room.code);assert.equal(room.players[0].ready,false);
  const results=await Promise.all([cmd(a,'room:select',{character:'janosik'}),cmd(b,'room:select',{character:'janosik'})]);assert.equal(results.filter(r=>r.ok).length,1);assert.equal(new Set(room.players.map(p=>p.character)).size,2);
+});
+test('room rules default to five minutes, validate host changes and govern timers, wins and rematches',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client();
+ for(const settings of [{roundMinutes:0},{roundMinutes:11},{roundMinutes:1.5},{roundMinutes:'5'},{wins:0},{wins:11},{wins:'2'}])assert.equal((await cmd(a,'room:create',{character:'fox',settings})).ok,false);
+ f.advance();
+ const created=await cmd(a,'room:create',{character:'fox',visibility:'public'});
+ assert.deepEqual(created.room.settings,{roundMinutes:5,wins:3});
+ const room=f.arena.rooms.get(created.room.code);
+ await cmd(b,'room:join',{code:room.code,character:'krecik'});
+ await cmd(a,'room:ready');await cmd(b,'room:ready');
+ const settings={roundMinutes:2,wins:1};
+ assert.equal((await cmd(b,'room:settings',{mode:'1v1',visibility:'public',settings})).ok,false);
+ assert.equal((await cmd(a,'room:settings',{mode:'1v1',visibility:'public',settings:{wins:-1}})).ok,false);
+ assert.ok(room.players.every(p=>p.ready));
+ assert.equal((await cmd(a,'room:settings',{mode:'1v1',visibility:'public',settings})).ok,true);
+ assert.deepEqual(room.settings,settings);assert.ok(room.players.every(p=>!p.ready));
+ // Changing unrelated settings keeps the chosen rules.
+ assert.equal((await cmd(a,'room:settings',{mode:'1v1',visibility:'private'})).ok,true);assert.deepEqual(room.settings,settings);
+ f.advance();await cmd(a,'room:ready');await cmd(b,'room:ready');await cmd(a,'room:start');
+ assert.equal((await cmd(a,'room:settings',{mode:'1v1',visibility:'private',settings:{wins:5}})).ok,false);
+ f.advance(3000);assert.equal(room.phase,'playing');
+ assert.equal(room.roundEndsAt-f.now,120000);
+ f.advance(119999);assert.equal(room.phase,'playing');f.advance(1);assert.equal(room.reason,'round-timeout');assert.deepEqual(room.scores,[0,0]);
+ f.advance(3000);f.advance(3000);room.players[1].alive=false;f.advance(1);
+ assert.equal(room.phase,'results');assert.equal(room.winner,0);assert.equal(room.reason,'win-target');
+ f.advance();await cmd(a,'room:rematch');await cmd(b,'room:rematch');assert.equal((await cmd(a,'room:start')).ok,true);
+ assert.deepEqual(room.settings,settings);assert.deepEqual(room.scores,[0,0]);f.advance(3000);assert.equal(room.phase,'playing');
+ assert.equal(room.roundEndsAt-f.now,120000);
+ assert.equal(room.matchEndsAt-(f.now-3000),252000);
+});
+test('custom creation rules appear in discovery and joined room state',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client(),settings={roundMinutes:10,wins:10};
+ const created=await cmd(a,'room:create',{character:'fox',visibility:'public',settings});
+ assert.deepEqual(created.room.settings,settings);assert.deepEqual((await cmd(b,'room:list')).rooms[0].settings,settings);
+ assert.deepEqual((await cmd(b,'room:join',{code:created.room.code,character:'krecik'})).room.settings,settings);
 });

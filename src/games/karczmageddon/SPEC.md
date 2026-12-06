@@ -52,9 +52,9 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
 | Lobby | Implemented: public/private rooms, teams, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
 | Mode | Confirmed: round-based elimination; no respawn until next round |
-| Victory | Accepted playtest baseline: first to 3 round wins, 90-second round limit |
+| Victory | Default: first to 3 round wins, 5-minute rounds. Host chooses 1–10 wins and 1–10 minutes at creation or in the lobby; server validates and enforces both |
 | Round tie | Accepted playtest baseline: simultaneous elimination or time limit is a drawn round; no point awarded |
-| Match duration cap | Accepted playtest baseline: 10-minute match cap, current round wins decide; equal scores draw |
+| Match duration cap | Scales with settings: 2 × win target × (round duration + 3-second countdown + 3-second break). Allows the longest decisive series plus one tied round; highest score wins at the cap, equal scores draw |
 | Combat | Confirmed: aimed basic attack + one cooldown skill + one ultimate |
 | Team rules | Confirmed: no duplicate characters across either team; proposed friendly fire off |
 | Reset | Proposed: reset health, shield, skill cooldowns, status effects, projectiles and ground hazards each round |

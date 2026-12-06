@@ -26,8 +26,8 @@ The later authorized map/concealment addition is recorded below.
    swept collision, wall blocking, friendly-fire, cooldown, poison stacking and
    same-tick trade tests; real-socket damage replication; browser sustained throws.
    Fixed an animation lifecycle issue and added repeated attack/knockout restart tests.
-5. Complete — 3-second countdowns, 90-second elimination rounds, full resets,
-   first-to-three scoreboard, tied rounds without points, 10-minute match cap,
+5. Complete — 3-second countdowns, configurable elimination rounds (5 minutes by default), full resets,
+   configurable win target (default 3), tied rounds without points, scaling match cap,
    disconnect forfeits, mutual rematch and return to lobby. Review: real-socket
    three-win match/rematch, timeout/double-knockout/forfeit and global 10-slot
    reservation tests; browser countdown, score/health HUD, refresh/resume,
@@ -90,11 +90,15 @@ the model preview remains at `/games/karczmageddon/model-preview/`.
    Enter bushes to conceal; attack to reveal yourself and anyone within 2.5 units
    for 1.5 seconds. A distant character in the same patch stays hidden.
    Refresh one tab during a match to check its 15-second reconnect reservation.
-6. First to 3 round wins ends the match. Both players choose Rematch to restart,
-   or either player can return the room to the lobby for character changes.
+6. The configured win target ends the match (default first to 3). Everyone votes
+   for rematch, then the host starts it, or returns everyone to the lobby.
+   The host chooses 1–10 minutes per round and first to 1–10 at creation or in the
+   lobby. Changes reset readiness; rematches preserve settings.
 
-No respawn during a round. A 90-second timeout or simultaneous knockout awards
-no point. At 10 minutes, the higher round score wins; an equal score draws.
+No respawn during a round. A round timeout or simultaneous knockout awards
+no point. Default rounds last 5 minutes. The match cap is 2 × win target ×
+(round length + 6 seconds), allowing the longest decisive series plus one tied
+round. At the cap, the higher round score wins; an equal score draws.
 Leaving during an active match forfeits immediately. A disconnected avatar remains
 vulnerable during its 15-second reservation, then forfeits if it fails to return.
 Rooms are in memory and disappear when the backend restarts. Session restoration

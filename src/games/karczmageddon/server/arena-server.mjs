@@ -4,7 +4,7 @@ import { validClientSummary } from '../shared/telemetry.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
 import { DT, neutralInput } from '../shared/fighters.mjs';
-import { activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/rounds.mjs';
+import { DEFAULT_SETTINGS, validMatchSettings, activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/rounds.mjs';
 import { canSee, concealed } from '../shared/visibility.mjs';
 import { stepCombat } from '../shared/combat.mjs';
 import { movePlayer, separatePlayers } from '../shared/movement.mjs';
@@ -23,7 +23,7 @@ export function attachArenaServer(httpServer, options = {}) {
   const visiblePlayer = (room, viewer, p, now) => canSee(room, viewer, p, now)
     ? { ...publicPlayer(p), visible: true, concealed: viewer.team===p.team && concealed(room, p, now) }
     : { id: p.id, nickname: p.nickname, character: p.character, team: p.team, ready: p.ready, connected: p.connected, visible: false };
-  const state = (room, viewer) => ({ code: room.code, hostId:room.hostId, mode:room.mode, visibility:room.visibility, startProblem:startProblem(room,{rematch:room.phase==='results'}), snapshotSeq:room.snapshotSeq??0, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
+  const state = (room, viewer) => ({ code: room.code, hostId:room.hostId, mode:room.mode, visibility:room.visibility, settings:room.settings, startProblem:startProblem(room,{rematch:room.phase==='results'}), snapshotSeq:room.snapshotSeq??0, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
   const broadcast = room => {
     transition(room);
     for (const viewer of room.players) if (viewer.connected) io.sockets.sockets.get(viewer.socketId)?.emit('room:state', state(room, viewer));
@@ -90,13 +90,15 @@ export function attachArenaServer(httpServer, options = {}) {
       do { code = randomBytes(4).toString('hex').slice(0, 6).toUpperCase(); } while (rooms.has(code));
       if(!practice&&payload.mode!==undefined&&!Object.hasOwn(MODES,payload.mode))return fail('Choose 1v1 or 2v2.');
       if(!practice&&payload.visibility!==undefined&&!['public','private'].includes(payload.visibility))return fail('Choose a public or private room.');
-      const room = { code, mode:payload.mode??'1v1',visibility:practice?'private':payload.visibility??'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
+      const settings = { ...DEFAULT_SETTINGS, ...payload.settings };
+      if (!validMatchSettings(settings)) return fail('Round length and win target must be whole numbers from 1 to 10.');
+      const room = { code, settings, mode:payload.mode??'1v1',visibility:practice?'private':payload.visibility??'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
       const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
       room.hostId=player.id;resetPlayer(player, 0); player.ultCharge = practice ? 100 : 0; room.players.push(player);
       return adopt(socket, room, player);
     }
-    command('room:list',()=>({ok:true,rooms:[...rooms.values()].filter(r=>!r.practice&&r.visibility==='public'&&r.phase==='lobby'&&r.players.length<capacity(r)).map(r=>({code:r.code,mode:r.mode,players:r.players.length,capacity:capacity(r),host:r.players.find(p=>p.id===r.hostId)?.nickname??'Guest',taken:r.players.map(p=>p.character)}))}));
+    command('room:list',()=>({ok:true,rooms:[...rooms.values()].filter(r=>!r.practice&&r.visibility==='public'&&r.phase==='lobby'&&r.players.length<capacity(r)).map(r=>({code:r.code,mode:r.mode,settings:r.settings,players:r.players.length,capacity:capacity(r),host:r.players.find(p=>p.id===r.hostId)?.nickname??'Guest',taken:r.players.map(p=>p.character)}))}));
     command('room:create', payload => createRoom(payload));
     command('room:practice', payload => createRoom(payload, true));
     command('room:join', payload => {
@@ -137,8 +139,10 @@ export function attachArenaServer(httpServer, options = {}) {
       const room=roomFor(socket),p=playerFor(socket);
       if(!room||!p||room.phase!=='lobby'||room.hostId!==p.id)return fail('Only the lobby host can change room settings.');
       if(!Object.hasOwn(MODES,payload.mode)||!['public','private'].includes(payload.visibility))return fail('Invalid room settings.');
+      const settings = { ...room.settings, ...payload.settings };
+      if (!validMatchSettings(settings)) return fail('Round length and win target must be whole numbers from 1 to 10.');
       if(room.players.length>MODES[payload.mode]*2)return fail('Too many players for 1v1.');
-      const changed=room.mode!==payload.mode;room.mode=payload.mode;room.visibility=payload.visibility;
+      const changed=room.mode!==payload.mode;room.mode=payload.mode;room.visibility=payload.visibility;room.settings=settings;
       if(changed)room.players.forEach((q,i)=>{q.team=i%2;resetCombatant(q);});
       resetReadiness(room);broadcast(room);return {ok:true};
     });

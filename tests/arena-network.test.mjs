@@ -116,10 +116,10 @@ test('round ties award no point, match cap draws, and disconnect can forfeit', a
   await command(b, 'room:join', { code: created.room.code, character: 'janosik' });
   await command(a, 'room:ready'); await command(b, 'room:ready'); await command(a,'room:start'); f.advance(3001);
   const room = f.arena.rooms.get(created.room.code);
-  f.advance(90_001); assert.equal(room.phase, 'round-result'); assert.equal(room.reason, 'round-timeout'); assert.deepEqual(room.scores, [0, 0]);
+  f.advance(300_001); assert.equal(room.phase, 'round-result'); assert.equal(room.reason, 'round-timeout'); assert.deepEqual(room.scores, [0, 0]);
   f.advance(3001); f.advance(3001); room.players.forEach(p => { p.alive = false; }); f.advance(1);
   assert.equal(room.reason, 'simultaneous'); assert.deepEqual(room.scores, [0, 0]);
-  f.advance(600_001); assert.equal(room.phase, 'results'); assert.equal(room.winner, null);
+  f.advance(room.matchEndsAt); assert.equal(room.phase, 'results'); assert.equal(room.winner, null);
   await command(a, 'room:return'); await command(a, 'room:ready'); await command(b, 'room:ready'); await command(a,'room:start'); f.advance(3001);
   const left = once(f.arena.io.sockets.sockets.get(b.id), 'disconnect'); b.disconnect(); await left;
   f.advance(15_001); assert.equal(room.phase, 'results'); assert.equal(room.winner, 0); assert.equal(room.reason, 'forfeit');
