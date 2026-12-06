@@ -1,6 +1,6 @@
 import { FIGHTERS, KITS } from './fighters.mjs';
 export const primaryStats = p => p.character === 'janosik' && p.axeAway
-  ? { ...FIGHTERS.janosik.attack, damage: KITS.janosik.fistDamage, range: 1.35, cooldown: 480 }
+  ? { ...FIGHTERS.janosik.attack, damage: KITS.janosik.fistDamage, range: KITS.janosik.fistRange, cooldown: KITS.janosik.fistCooldown }
   : FIGHTERS[p.character].attack;
 export function primaryAim(p, input, attack = primaryStats(p)) {
   let x = input.aimX ?? p.aimX, z = input.aimZ ?? p.aimZ, range = attack.range;

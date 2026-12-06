@@ -5,11 +5,12 @@ export const FIGHTERS = {
   'gypsy-king': { name: 'Gypsy King', role: 'Crowd control', speed: 4.6, maxHp: 110, attack: { kind: 'coin', cooldown: 650, range: 9, speed: 14, damage: 18 } },
 };
 // Initial playtest balance. Every value is enforced by the server.
+export const POISON = { radius: 1.35, lifetime: 2600, linger: 1100, dps: 8, slow: 0.15 };
 export const KITS = {
   fox: { skill: 'Na Zdrowie!', ultimate: 'Liquid Courage', cooldown: 9000, range: 8, heal: 30, healRadius: 1.8, shield: 45, allyShield: 25, allyRange: 3.5, duration: 6000 },
-  krecik: { skill: 'Bulking Through', ultimate: 'Heavy Landing', cooldown: 10000, range: 7, chargeSpeed: 13, chargeMs: 650, reduction: 0.5, stomp: 12, stompRadius: 2, slam: 40, slamRadius: 3, flightMs: 650 },
-  janosik: { skill: 'Returning Ciupaga', ultimate: 'Mountain Echo', cooldown: 8000, range: 8, throwDamage: 22, returnDamage: 18, fistDamage: 10, echoDamage: 16, echoRange: 8, duration: 10000 },
-  'gypsy-king': { skill: 'Royal Presence', ultimate: 'History Lecture', cooldown: 11000, range: 6, duration: 4500, trailMs: 2200, trailDps: 7, buildupMs: 700, stunMs: 2000, windupMs: 500, cone: 75 },
+  krecik: { skill: 'Bulking Through', ultimate: 'Heavy Landing', cooldown: 10000, range: 7, chargeSpeed: 13, chargeMs: 650, contactDamage: 8, reduction: 0.5, stomp: 12, stompRadius: 2, slam: 40, slamRadius: 3, flightMs: 650 },
+  janosik: { skill: 'Returning Ciupaga', ultimate: 'Mountain Echo', cooldown: 8000, range: 8, throwDamage: 22, returnDamage: 18, impactDamage: 8, impactRadius: 1, fistDamage: 10, fistRange: 1.35, fistCooldown: 480, echoSwings: 3, echoDamage: 16, echoRange: 8, duration: 10000 },
+  'gypsy-king': { skill: 'Royal Presence', ultimate: 'History Lecture', cooldown: 11000, range: 6, duration: 4500, trailMs: 2200, trailDps: 7, mistRadius: .9, slowMs: 400, buildupMs: 700, stunMs: 2000, windupMs: 500, cone: 75 },
 };
 export const ULTIMATE = { max: 100, passivePerSecond: 3, perHealthDamage: 0.8 };
 export const TICK_RATE = 30;

@@ -1,5 +1,5 @@
 import { ARENA, COVER } from './map.mjs';
-import { FIGHTERS, normalized } from './fighters.mjs';
+import { FIGHTERS, POISON, normalized } from './fighters.mjs';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export function resolvePosition(x, z, radius = ARENA.playerRadius) {
   x = clamp(x, -ARENA.width / 2 + radius, ARENA.width / 2 - radius);
@@ -26,7 +26,7 @@ export function movePlayer(player, input, dt, now = 0) {
   const aimLength = Math.hypot(aim.x, aim.z);
   if (aimLength > 0.001) { player.aimX = aim.x / aimLength; player.aimZ = aim.z / aimLength; }
   const move = normalized(input.moveX, input.moveZ);
-  const speed = (FIGHTERS[player.character]?.speed ?? FIGHTERS.fox.speed) * (player.slowUntil > now ? 0.85 : 1);
+  const speed = (FIGHTERS[player.character]?.speed ?? FIGHTERS.fox.speed) * (player.slowUntil > now ? 1-POISON.slow : 1);
   const step = Math.max(0, Math.min(dt, 1 / 15));
   const before = { x: player.x, z: player.z };
   const segments = Math.max(1, Math.ceil(speed * step / (ARENA.playerRadius * 0.5)));

@@ -1,8 +1,8 @@
 import { COVER, ARENA } from './map.mjs';
 import { revealAction } from './visibility.mjs';
 import { primaryAim, primaryStats } from './primary-aim.mjs';
-import { KITS } from './fighters.mjs';
-export const POISON = { radius: 1.35, lifetime: 2600, linger: 1100, dps: 8, slow: 0.15 };
+import { KITS, POISON } from './fighters.mjs';
+export { POISON } from './fighters.mjs';
 export { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
 import { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
 import { stepAbilities, hitPlayer, expireAbilities, healArea } from './skills.mjs';
@@ -83,7 +83,7 @@ export function stepCombat(world, dt, now) {
       if (zone.kind === 'mist') inMist = true; else p.slowUntil = now + 200;
     }
     p.mistExposure = inMist ? (p.mistExposure ?? 0) + dt * 1000 : 0;
-    if (p.mistExposure >= KITS['gypsy-king'].buildupMs) p.slowUntil = now + 400;
+    if (p.mistExposure >= KITS['gypsy-king'].buildupMs) p.slowUntil = now + KITS['gypsy-king'].slowMs;
     p.poisonUntil = 0;
     for (const [ownerId, until] of p.poisonSources) {
       if (until <= now) { p.poisonSources.delete(ownerId); p.poisonRates.delete(ownerId); continue; }

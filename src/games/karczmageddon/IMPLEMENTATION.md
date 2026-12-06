@@ -322,3 +322,13 @@ Validation: 78 tests and the production build pass. Browser review covers deskto
 and 381px layouts, images, navigation, guide anchors, model tools, and two-client
 ready/start/game/results transitions. Production route and portrait responses were
 checked independently. Real-phone touch/device checks remain in the playtest list.
+
+## Numeric character and skill descriptions — 2026-12-06
+
+The field guide now shows prominent max health and movement speed, plus numeric
+basic/skill/ultimate damage, healing, shields, damage reduction, cast reach, area
+radii, durations, attack intervals and cooldowns. Non-damaging skills say zero
+damage; conditional combined hits and poison damage per second are identified.
+Values come from shared balance data, also used by server simulation and previews.
+Previously inline contact/impact/fist/mist/echo values were named in KITS without
+changing their values; poison settings now share the same source with movement.

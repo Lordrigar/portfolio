@@ -1,4 +1,4 @@
-import { KITS, FIGHTERS, DT } from './fighters.mjs';
+import { KITS, FIGHTERS, POISON, DT } from './fighters.mjs';
 import { ARENA, COVER } from './map.mjs';
 import { primaryAim, primaryStats } from './primary-aim.mjs';
 import { resolvePosition } from './movement.mjs';
@@ -28,7 +28,7 @@ export function attackPreview(p,input) {
   if(stats.kind==='melee')result.cone={...ring(p,stats.range+ARENA.playerRadius),arc:stats.arc};
   else {
     const length=clippedReach(p,yaw,aim.range,.12),end={x:p.x+aim.aimX*length,z:p.z+aim.aimZ*length};
-    result.lane={from:p,to:end,width:.24};if(stats.kind==='bottle')result.area=ring(end,1.35);
+    result.lane={from:p,to:end,width:.24};if(stats.kind==='bottle')result.area=ring(end,POISON.radius);
   }
   if(p.character==='janosik'&&!p.axeAway&&p.echoSwings>0){const length=clippedReach(p,yaw,KITS.janosik.echoRange,.12);result.lane={from:p,to:{x:p.x+Math.sin(yaw)*length,z:p.z+Math.cos(yaw)*length},width:.24};}
   return result;
@@ -38,7 +38,7 @@ export function abilityPreview(p,input,kind) {
   const result={yaw,color:kind==='ult'?'#e9a23c':'#34bddf'};
   if(p.character==='fox'&&kind==='ult'){result.area=ring(p,kit.allyRange);}
   else if(p.character==='gypsy-king'&&kind==='ult')result.cone={...ring(p,kit.range),arc:kit.cone};
-  else if(p.character==='gypsy-king') {result.area=ring(p,.9);result.color='#c39ae3';}
+  else if(p.character==='gypsy-king') {result.area=ring(p,kit.mistRadius);result.color='#c39ae3';}
   else if(p.character==='janosik'&&kind==='ult'){
     result.cone={...ring(p,FIGHTERS.janosik.attack.range+ARENA.playerRadius),arc:FIGHTERS.janosik.attack.arc};
     const length=clippedReach(p,yaw,kit.echoRange,.12);result.lane={from:p,to:{x:p.x+Math.sin(yaw)*length,z:p.z+Math.cos(yaw)*length},width:.4};
@@ -54,7 +54,7 @@ export function abilityPreview(p,input,kind) {
       target={x:p.x+Math.sin(result.yaw)*length,z:p.z+Math.cos(result.yaw)*length};result.color='#33cb8e';
     }
     if(p.character==='janosik'&&!lineOfSight(p,target))result.color='#ff806b';
-    result.area=ring(target,p.character==='fox'?kit.healRadius:p.character==='krecik'?kit.slamRadius:1);
+    result.area=ring(target,p.character==='fox'?kit.healRadius:p.character==='krecik'?kit.slamRadius:kit.impactRadius);
     result.lane={from:p,to:target,width:.16};
   }
   return result;

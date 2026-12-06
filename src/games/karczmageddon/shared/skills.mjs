@@ -84,7 +84,7 @@ export function stepAbilities(world, dt, now, hits) {
         p.leap={fromX:p.x,fromZ:p.z,x:target.x,z:target.z,startsAt:now,endsAt:now+kit.flightMs}; p.ultimateUntil=now+kit.flightMs+500;
         addEffect(world,'landing',target,kit.slamRadius,now,kit.flightMs);
       } else if (p.character==='janosik') {
-        animate(p,'UltimateActivate',now); p.echoSwings=3; p.echoUntil=p.ultimateUntil=now+kit.duration;
+        animate(p,'UltimateActivate',now); p.echoSwings=kit.echoSwings; p.echoUntil=p.ultimateUntil=now+kit.duration;
       } else {
         animate(p,'UltimateWindup',now); p.lecture={at:now+kit.windupMs,dx:p.aimX,dz:p.aimZ}; p.ultimateUntil=now+kit.windupMs+kit.stunMs;
         addEffect(world,'lecture-windup',p,kit.range,now,kit.windupMs);
@@ -100,7 +100,7 @@ export function stepAbilities(world, dt, now, hits) {
         Object.assign(p,end,{vx:charge.dx*KITS.krecik.chargeSpeed,vz:charge.dz*KITS.krecik.chargeSpeed});
         for (const enemy of world.players) if (enemy.alive && enemy.team!==p.team && !charge.hitIds.includes(enemy.id) && segmentCircle(start,end,enemy,ARENA.playerRadius*2)!==null && lineOfSight(start,enemy)) {
           charge.hitIds.push(enemy.id); const sign=(enemy.x-p.x)*(-charge.dz)+(enemy.z-p.z)*charge.dx>=0?1:-1;
-          for(let i=0;i<8;i++) Object.assign(enemy,resolvePosition(enemy.x-charge.dz*sign*0.2,enemy.z+charge.dx*sign*0.2)); hits.push([enemy,8,p.id]);
+          for(let i=0;i<8;i++) Object.assign(enemy,resolvePosition(enemy.x-charge.dz*sign*0.2,enemy.z+charge.dx*sign*0.2)); hits.push([enemy,KITS.krecik.contactDamage,p.id]);
         }
         if (Math.hypot(end.x-start.x,end.z-start.z)<step*0.7) stopCharge(world,p,now,hits);
       }
@@ -125,7 +125,7 @@ export function stepAbilities(world, dt, now, hits) {
     }
     if (p.trailUntil>now && now>=(p.nextTrailAt??0)) {
       p.nextTrailAt=now+200;
-      world.zones.push({id:++world.counter,kind:'mist',x:p.x,z:p.z,radius:0.9,ownerId:p.id,team:p.team,expiresAt:now+kit.trailMs});
+      world.zones.push({id:++world.counter,kind:'mist',x:p.x,z:p.z,radius:kit.mistRadius,ownerId:p.id,team:p.team,expiresAt:now+kit.trailMs});
       if(world.zones.length>64)world.zones.shift();
       revealAction(world,p,now);
     }
@@ -141,7 +141,7 @@ export function stepAbilities(world, dt, now, hits) {
     const end={x:axe.x+(distance?dx/distance*step:0),z:axe.z+(distance?dz/distance*step:0)};
     for (const enemy of world.players) if (enemy.alive&&enemy.team!==axe.team&&!axe.hitIds.includes(enemy.id)&&segmentCircle(axe,end,enemy,ARENA.playerRadius+0.25)!==null&&lineOfSight(axe,enemy)) { axe.hitIds.push(enemy.id);hits.push([enemy,axe.phase==='out'?KITS.janosik.throwDamage:KITS.janosik.returnDamage,owner.id]); }
     Object.assign(axe,end);
-    if(distance<=step+0.001){ if(axe.phase==='out'){axe.phase='pause';axe.pauseUntil=now+250;addEffect(world,'axe-impact',axe,1,now);radial(world,{...axe,id:owner.id},1,8,hits);} else {owner.axeAway=false;animate(owner,'CatchAxe',now);addEffect(world,'axe-catch',owner,.6,now,350);continue;} }
+    if(distance<=step+0.001){ if(axe.phase==='out'){axe.phase='pause';axe.pauseUntil=now+250;addEffect(world,'axe-impact',axe,KITS.janosik.impactRadius,now);radial(world,{...axe,id:owner.id},KITS.janosik.impactRadius,KITS.janosik.impactDamage,hits);} else {owner.axeAway=false;animate(owner,'CatchAxe',now);addEffect(world,'axe-catch',owner,.6,now,350);continue;} }
     throws.push(axe);
   }
   world.axeThrows=throws;
