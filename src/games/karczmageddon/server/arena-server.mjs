@@ -95,7 +95,7 @@ export function attachArenaServer(httpServer, options = {}) {
       const room = { code, settings, mode:payload.mode??'1v1',visibility:practice?'private':payload.visibility??'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
       const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
-      room.hostId=player.id;resetPlayer(player, 0); player.ultCharge = practice ? 100 : 0; room.players.push(player);
+      room.hostId=player.id;resetPlayer(player, 0); player.ultCharge = 0; room.players.push(player);
       return adopt(socket, room, player);
     }
     command('room:list',()=>({ok:true,rooms:[...rooms.values()].filter(r=>!r.practice&&r.visibility==='public'&&r.phase==='lobby'&&r.players.length<capacity(r)).map(r=>({code:r.code,mode:r.mode,settings:r.settings,players:r.players.length,capacity:capacity(r),host:r.players.find(p=>p.id===r.hostId)?.nickname??'Guest',taken:r.players.map(p=>p.character)}))}));
@@ -124,7 +124,7 @@ export function attachArenaServer(httpServer, options = {}) {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || (room.phase !== 'lobby' && !room.practice)) return fail('Character selection is only available in the lobby or practice.');
       if (!validCharacter(payload.character) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
-      if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[]; player.ultCharge=100; }
+      if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[]; player.ultCharge=0; }
       player.character = payload.character;resetReadiness(room); resetPlayer(player, player.team); broadcast(room); return { ok: true };
     });
     command('practice:refill', () => { const room=roomFor(socket),p=playerFor(socket); if(!room?.practice||!p)return fail('Only available in solo practice.');p.ultCharge=100;p.skillReadyAt=0;broadcast(room);return {ok:true}; });

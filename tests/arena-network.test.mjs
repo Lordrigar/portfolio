@@ -173,13 +173,15 @@ test('snapshots and reconnect acknowledgements omit concealed enemy state; attac
 test('solo practice uses the same server simulation, cannot admit opponents and resets on character change', async t => {
   const f = await fixture(t), a = await f.client(), b = await f.client();
   const created = await command(a,'room:practice',{character:'fox'});
-  assert.equal(created.ok,true); assert.equal(created.room.practice,true); assert.equal(created.room.phase,'playing');
+  assert.equal(created.ok,true); assert.equal(created.room.practice,true); assert.equal(created.room.phase,'playing'); assert.equal(created.room.players[0].ultCharge,0);
   assert.equal((await command(b,'room:join',{code:created.room.code,character:'janosik'})).ok,false);
   const room = f.arena.rooms.get(created.room.code), p = room.players[0];
   const received = once(f.arena.io.sockets.sockets.get(a.id),'player:input');
   a.emit('player:input',{seq:1,moveX:1,moveZ:0,aimX:0,aimZ:-1,attack:true}); await received; f.advance(33);
   assert.ok(p.x > SPAWNS[0].x); assert.equal(p.attackSeq,1); assert.equal(room.reveals.length,1);
+  assert.equal((await command(a,'practice:refill')).ok,true); assert.equal(p.ultCharge,100);
   assert.equal((await command(a,'room:select',{character:'krecik'})).ok,true);
+  assert.equal(p.ultCharge,0);
   assert.equal(p.hp,145); assert.equal(p.x,SPAWNS[0].x); assert.equal(p.attackSeq,0); assert.equal(room.reveals.length,0); assert.equal(room.projectiles.length,0);
   f.advance(700000); assert.equal(room.phase,'playing');
   await command(a,'room:leave'); assert.equal(f.arena.rooms.size,0);
