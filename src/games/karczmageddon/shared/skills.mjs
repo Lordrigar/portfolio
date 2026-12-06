@@ -3,19 +3,21 @@ import { KITS, ULTIMATE } from './fighters.mjs';
 import { ARENA } from './map.mjs';
 import { resolvePosition } from './movement.mjs';
 import { lineOfSight, segmentCircle } from './queries.mjs';
-import { revealAction } from './visibility.mjs';
+import { revealAction, DAMAGE_REVEAL_MS } from './visibility.mjs';
 export function animate(p, name, now) { p.actionName = name; p.actionAt = now; p.actionSeq = (p.actionSeq ?? 0) + 1; }
 export function addEffect(world, kind, p, radius, now, duration = 500) {
   world.effects ??= []; world.effects.push({ id: ++world.counter, kind, x: p.x, z: p.z, aimX: p.aimX, aimZ: p.aimZ, radius, createdAt:now, expiresAt: now + duration });
   if (world.effects.length > 64) world.effects.shift();
 }
 export function hitPlayer(world, p, amount, ownerId, now, ultimate = false) {
-  if (!p.alive || p.leap) return;
+  if (!p.alive || p.leap || !Number.isFinite(amount) || amount<=0) return;
   if (p.charge) amount *= 1 - KITS.krecik.reduction;
   const absorbed = Math.min(p.shield ?? 0, amount); p.shield = (p.shield ?? 0) - absorbed;
   const damage = Math.min(p.hp, amount - absorbed);
   p.hp = Math.max(0, p.hp - damage); p.lastHitAt = now; p.lastDamagedBy = ownerId;
   const owner = world.players.find(item => item.id === ownerId);
+  // Damage reveals only the struck actor, including shield hits and poison ticks.
+  if(owner&&owner.team!==p.team&&absorbed+damage>0)p.damageRevealUntil=Math.max(p.damageRevealUntil??0,now+DAMAGE_REVEAL_MS);
   if (owner?.alive && owner.team !== p.team && !ultimate && !(owner.ultimateUntil > now)) owner.ultCharge = Math.min(ULTIMATE.max, (owner.ultCharge ?? 0) + damage * ULTIMATE.perHealthDamage);
   if (p.hp <= 0) { p.alive = false; p.vx = p.vz = 0; p.charge = p.leap = p.lecture = null; p.trailUntil = 0; }
 }

@@ -124,3 +124,5 @@ see TELEMETRY.md for operation and measurement definitions.
 - [x] Preview every E/Q reach or footprint, including charge/stomp and echo reach.
 - [x] Support both mouse/key aiming and touch-stick/button targeting previews.
 - [ ] Review the new indicators and bush spotting on real phones during playtesting.
+
+- [x] Enemy damage briefly reveals the struck character in bushes; repeated hits and poison refresh it.

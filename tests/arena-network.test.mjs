@@ -214,3 +214,20 @@ test('nearby bush vision replicates only local enemies and never labels enemy co
  enemy.x=6.4;const far=(await read()).players[1];assert.equal(far.visible,false);assert.equal(Object.hasOwn(far,'hp'),false);assert.equal(Object.hasOwn(far,'x'),false);
  enemy.x=4.1;viewer.alive=false;assert.equal((await read()).players[1].visible,false);
 });
+
+
+test('authoritative damage spots a hidden enemy, expires, and cannot be requested in client input',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client();
+ const created=await command(a,'room:create',{character:'fox'});await command(b,'room:join',{code:created.room.code,character:'janosik'});
+ await command(a,'room:ready');await command(b,'room:ready');await command(a,'room:start');f.advance(3001);
+ const room=f.arena.rooms.get(created.room.code),attacker=room.players[0],victim=room.players[1];
+ Object.assign(attacker,{x:0,z:8.2});Object.assign(victim,{x:4,z:8.2});
+ const read=async()=>{await command(a,'room:select',{character:'invalid'});const next=once(a,'world:snapshot',{signal:AbortSignal.timeout(2000)});f.arena.sendSnapshots();return (await next)[0];};
+ assert.equal((await read()).players[1].visible,false);
+ const forged=once(f.arena.io.sockets.sockets.get(b.id),'player:input');b.emit('player:input',{seq:1,moveX:0,moveZ:0,aimX:1,aimZ:0,attack:false,damageRevealUntil:1e12});await forged;f.advance(33);
+ assert.equal(victim.damageRevealUntil,0);assert.equal((await read()).players[1].visible,false);
+ const hit=once(f.arena.io.sockets.sockets.get(a.id),'player:input');a.emit('player:input',{seq:1,moveX:0,moveZ:0,aimX:1,aimZ:0,attack:true});await hit;
+ for(let i=0;i<12;i++)f.advance(1000/30);
+ const spotted=(await read()).players[1];assert.equal(spotted.visible,true);assert.ok(spotted.hp<spotted.maxHp);assert.equal(Object.hasOwn(spotted,'damageRevealUntil'),false);
+ f.advance(6000);const hidden=(await read()).players[1];assert.equal(hidden.visible,false);assert.equal(Object.hasOwn(hidden,'hp'),false);assert.equal(Object.hasOwn(hidden,'x'),false);
+});

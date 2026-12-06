@@ -288,3 +288,11 @@ and gameplay reach are unchanged. Weapon-head clearance and recovery checks pass
 
 Prepared IK clips are cached by source asset/character, so a hidden actor becoming
 visible does not rebake dense swing keys on every visibility transition.
+
+### Damage spotting — 2026-12-06
+
+Enemy damage reveals the struck character for 1.5 seconds from the latest hit.
+Shield absorption and poison ticks count; fully prevented/zero damage does not.
+The reveal follows that actor, does not expose nearby teammates, and clears on
+round/practice reset. The server owns the timer; clients cannot request it.
+Action-triggered area reveals and neutral enemy HUDs remain as specified above.

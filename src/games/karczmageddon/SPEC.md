@@ -613,3 +613,11 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
   lecture cone. Use shared kit/target rules and account for cover. Janosik's basic
   preview distinguishes fist reach while the axe is away. Practice controls dim
   while an ability is being aimed so they do not obscure the preview.
+
+### Damage spotting — 2026-12-06
+
+Enemy damage reveals the struck character for 1.5 seconds from the latest hit.
+Shield absorption and poison ticks count; fully prevented/zero damage does not.
+The reveal follows that actor, does not expose nearby teammates, and clears on
+round/practice reset. The server owns the timer; clients cannot request it.
+Action-triggered area reveals and neutral enemy HUDs remain as specified above.

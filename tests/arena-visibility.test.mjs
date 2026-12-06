@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { concealed, canSee, inBush, REVEAL } from '../src/games/karczmageddon/shared/visibility.mjs';
+import { concealed, canSee, inBush, REVEAL, DAMAGE_REVEAL_MS } from '../src/games/karczmageddon/shared/visibility.mjs';
+import { hitPlayer } from '../src/games/karczmageddon/shared/skills.mjs';
 import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
 import { beginMatch } from '../src/games/karczmageddon/shared/rounds.mjs';
 import { cameraFrame, screenToWorld } from '../src/games/karczmageddon/client/camera-rig.mjs';
@@ -61,4 +62,29 @@ test('bush vision is local to a living connected viewer, bounded by distance and
   viewer.connected=false;assert.equal(canSee(world,viewer,near,1000),false);viewer.connected=true;
   COVER.push({x:3,z:8.2,w:.3,d:3});
   try{assert.equal(canSee(world,viewer,near,1000),false,'Nearby vision cannot pass through cover');}finally{COVER.pop();}
+});
+
+
+test('hostile damage reveals only its victim for 1.5 seconds, follows movement, refreshes and resets',()=>{
+ const attacker=player('attacker',0,1),victim=player('victim',3.9),ally=player('ally',5.2);
+ const world={players:[attacker,victim,ally],reveals:[]};victim.shield=10;
+ assert.equal(canSee(world,attacker,victim,1000),false);
+ hitPlayer(world,victim,5,attacker.id,1000);assert.equal(victim.hp,100);assert.equal(victim.shield,5);
+ assert.equal(canSee(world,attacker,victim,1000),true);assert.equal(canSee(world,attacker,ally,1000),false);assert.equal(world.reveals.length,0);
+ victim.x=6.4;assert.equal(canSee(world,attacker,victim,1000+DAMAGE_REVEAL_MS-1),true);
+ hitPlayer(world,victim,6,attacker.id,2400);assert.equal(victim.hp,99);
+ assert.equal(canSee(world,attacker,victim,3899),true);assert.equal(canSee(world,attacker,victim,3900),false);
+ hitPlayer(world,victim,1,attacker.id,4000);beginMatch(world,4001);assert.equal(victim.damageRevealUntil,0);
+ victim.x=3.9;victim.z=8.2;assert.equal(concealed(world,victim,4002),true);
+});
+test('poison ticks refresh damage spotting; zero damage, friendly hits and airborne protection do not',()=>{
+ const attacker=player('attacker',0,1),victim=player('victim',3.9),ally=player('ally',5.2),world={players:[attacker,victim,ally],zones:[]};
+ hitPlayer(world,victim,0,attacker.id,1000);assert.equal(victim.damageRevealUntil,undefined);
+ victim.leap={};hitPlayer(world,victim,10,attacker.id,1000);assert.equal(victim.damageRevealUntil,undefined);victim.leap=null;
+ hitPlayer(world,victim,1,ally.id,1000);assert.equal(victim.damageRevealUntil,undefined);
+ world.zones.push({id:1,ownerId:attacker.id,team:attacker.team,x:victim.x,z:victim.z,radius:1.35,expiresAt:1500});
+ stepCombat(world,1/30,1000);assert.ok(victim.hp<99);assert.equal(victim.damageRevealUntil,2500);
+ stepCombat(world,1/30,1800);assert.equal(victim.damageRevealUntil,3300,'Lingering poison continues spotting');
+ stepCombat(world,1/30,2200);assert.equal(victim.damageRevealUntil,3300,'Expired poison does not extend spotting');
+ assert.equal(concealed(world,victim,3299),false);assert.equal(concealed(world,victim,3300),true);
 });

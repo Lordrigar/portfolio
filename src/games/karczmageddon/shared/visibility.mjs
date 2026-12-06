@@ -2,6 +2,7 @@ import { lineOfSight } from './queries.mjs';
 import { BUSHES } from './map.mjs';
 export const REVEAL = { radius: 2.5, duration: 1500 };
 export const BUSH_VISION = 2.25;
+export const DAMAGE_REVEAL_MS = 1500;
 export const insideBush = (bush,p) => Math.abs(p.x-bush.x)<=bush.w/2 && Math.abs(p.z-bush.z)<=bush.d/2;
 export function inBush(player) { return BUSHES.some(bush=>insideBush(bush,player)); }
 export function nearbyBushVision(viewer,player) {
@@ -9,7 +10,7 @@ export function nearbyBushVision(viewer,player) {
     BUSHES.some(bush=>insideBush(bush,viewer)&&insideBush(bush,player)) && lineOfSight(viewer,player);
 }
 export function concealed(world, player, now) {
-  return inBush(player) && !(world.reveals ?? []).some(area => area.expiresAt > now && Math.hypot(player.x - area.x, player.z - area.z) <= area.radius);
+  return inBush(player) && !(player.damageRevealUntil>now) && !(world.reveals ?? []).some(area => area.expiresAt > now && Math.hypot(player.x - area.x, player.z - area.z) <= area.radius);
 }
 // Call only after a successful server-validated action, never directly from input.
 export function revealAction(world, player, now) {
