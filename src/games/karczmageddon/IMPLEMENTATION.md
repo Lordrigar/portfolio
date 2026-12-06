@@ -219,3 +219,13 @@ Batch validation: all 63 repository tests pass and the production build succeeds
 Browser checks covered ability effects, numbered HP/shields, narrow and desktop
 framing, and enemy concealment. Real-phone performance/multi-touch remains a
 device playtest. Items 3 (full lobby) and 6 (telemetry) remain planned.
+
+## Batch update 2026-12-06 — item 6
+
+Client rendering/network/prediction summaries and independent server measurements
+now share a bounded asynchronous JSONL sink with rotation and persisted Compose
+storage. Reports merge histograms, preserve lifecycle context and support session,
+room, match, phase and UTC-window filters. See TELEMETRY.md for commands, units,
+privacy and failure behavior. Browser practice produced actual frame/RTT records
+and a readable report; tests cover collection, validation, rotation and failures.
+Physical-phone overhead and multi-device network characterization remain playtests.

@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.mjs",
     "audit:fox": "node scripts/audit-karczmageddon-models.mjs",
     "audit:models": "node scripts/audit-karczmageddon-models.mjs",
-    "dev:game": "node scripts/dev-karczmageddon.mjs"
+    "dev:game": "node scripts/dev-karczmageddon.mjs",
+    "report:game": "node scripts/report-karczmageddon.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

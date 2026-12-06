@@ -19,6 +19,9 @@ COPY src/games/karczmageddon/server ./src/games/karczmageddon/server
 COPY src/games/karczmageddon/shared ./src/games/karczmageddon/shared
 COPY --from=build /app/dist ./dist
 
+COPY scripts/report-karczmageddon.mjs ./scripts/report-karczmageddon.mjs
+RUN mkdir -p /app/logs/karczmageddon && chown -R node:node /app/logs
+
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
