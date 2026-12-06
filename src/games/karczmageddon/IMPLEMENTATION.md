@@ -185,3 +185,11 @@ and cooldown, and consumes rejected requests instead of queuing them. Escape,
 blur, cancellation and round transitions clear mouse aiming. Touch rim-fire and
 Fox cursor-distance targeting remain available. Primary previews distinguish
 melee cones, bottle landing areas and ranged lanes.
+
+## Batch update 2026-12-06 — item 2
+
+Krecik/Janosik primary and empowered swings use an 88-degree weapon yaw sweep
+(previously 52), greater pitch/roll and follow-through, and a stronger torso turn.
+Throw and other skill poses retain their previous amplitude. Combat range, arcs,
+damage and collision are unchanged. Sampled grip/weapon-head clearance checks and
+stationary/moving/recovery pose regressions pass. Imported GLBs remain unchanged.

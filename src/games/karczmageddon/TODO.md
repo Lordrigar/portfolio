@@ -15,12 +15,12 @@ Requested order. Completed items are checked; remaining items are planned.
 
 ## 2. Bigger melee swings
 
-- [ ] Increase the visible swing amplitude for Krecik and Janosik: more body,
+- [x] Increase the visible swing amplitude for Krecik and Janosik: more body,
   shoulder and weapon follow-through, with the current smooth recovery retained.
-- [ ] Preserve the current gameplay range and hitboxes; the requested change is
+- [x] Preserve the current gameplay range and hitboxes; the requested change is
   animation amplitude. The existing melee reach feels good.
-- [ ] Keep weapons forward of the torso/face and both hands correctly attached.
-- [ ] Review stationary attacks, moving attacks, repeated swings and recovery.
+- [x] Keep weapons forward of the torso/face and both hands correctly attached.
+- [x] Review stationary attacks, moving attacks, repeated swings and recovery.
 
 ## 3. UI and full room/lobby flow
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { AnimationMixer, LoopOnce, Vector3 } from 'three';
+import { AnimationMixer, Euler, LoopOnce, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { prepareWeaponAnimations, fitWeaponToGrip } from '../src/games/karczmageddon/weapon-poses.mjs';
@@ -20,10 +20,12 @@ function sample(source, prop, clip, owner, corrected) {
   const action = mixer.clipAction(clip).setLoop(LoopOnce, 1);
   action.clampWhenFinished = true;
   action.play();
-  let maxGripError = 0, nearestHeadZ = Infinity;
+  let maxGripError = 0, nearestHeadZ = Infinity, minYaw = Infinity, maxYaw = -Infinity;
   for (let frame = 0; frame <= 60; frame++) {
     mixer.setTime(clip.duration * frame / 60);
     model.updateMatrixWorld(true);
+    const yaw = new Euler().setFromQuaternion(model.getObjectByName('Hand_R').getWorldQuaternion(new Quaternion()), 'YXZ').y;
+    minYaw=Math.min(minYaw,yaw);maxYaw=Math.max(maxYaw,yaw);
     const hand = model.getObjectByName('Socket_Hand_L').getWorldPosition(new Vector3());
     const grip = weapon.getObjectByName('Grip_Secondary').getWorldPosition(new Vector3());
     maxGripError = Math.max(maxGripError, hand.distanceTo(grip));
@@ -41,7 +43,7 @@ function sample(source, prop, clip, owner, corrected) {
   }
   mixer.stopAllAction();
   mixer.uncacheRoot(model);
-  return { maxGripError, nearestHeadZ };
+  return { maxGripError, nearestHeadZ, yawSpan: maxYaw-minYaw };
 }
 
 for (const [owner, weaponFile, swings] of [
@@ -61,6 +63,7 @@ for (const [owner, weaponFile, swings] of [
       }
       const result = sample(source, prop, clip, owner, true);
       assert.ok(result.maxGripError < 0.004, `${owner}/${clip.name}: second hand drifts ${result.maxGripError} units off the grip`);
+      if (swings.includes(clip.name)) assert.ok(result.yawSpan > 1.2, `${owner}/${clip.name}: swing is too small (${result.yawSpan} radians)`);
       if (clip.name === 'Idle' || swings.includes(clip.name)) {
         // Bodies and muzzles occupy roughly z<=0.3 in these assets. Check every
         // sampled weapon head vertex, not just the weapon's origin or AABB center.

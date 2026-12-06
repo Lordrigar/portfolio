@@ -26,11 +26,12 @@ function weaponPose(name, t) {
   if (swings.has(name) || name === 'SkillThrow') {
     const side = name === 'AttackAxeB' ? -1 : 1;
     const sweep = interpolate([[0, 0], [0.24, -1], [0.64, 1], [1, 0]], t) * side;
-    yaw = 26 * sweep;
-    pitch = 45 + 12 * Math.sin(Math.PI * t);
-    roll = -12 + 15 * sweep;
-    x = 0.025 * sweep;
-    z = 0.025 * Math.sin(Math.PI * t);
+    const bigSwing = swings.has(name);
+    yaw = (bigSwing ? 44 : 26) * sweep;
+    pitch = 45 + (bigSwing ? 22 : 12) * Math.sin(Math.PI * t);
+    roll = -12 + (bigSwing ? 24 : 15) * sweep;
+    x = (bigSwing ? 0.065 : 0.025) * sweep;
+    z = (bigSwing ? 0.065 : 0.025) * Math.sin(Math.PI * t);
   } else if (name.startsWith('Charge')) {
     pitch = 62; roll = -8;
     y = -0.03;
@@ -112,7 +113,7 @@ export function prepareWeaponAnimations(source, owner) {
       if (modifiesSpine) {
         const side = original.name === 'AttackAxeB' ? -1 : 1;
         const sweep = interpolate([[0, 0], [0.24, -1], [0.64, 1], [1, 0]], time / original.duration) * side;
-        spine.quaternion.setFromEuler(new Euler(5 * Math.sin(Math.PI * time / original.duration) * rad, sweep * 9 * rad, 0, 'YXZ'));
+        spine.quaternion.setFromEuler(new Euler(5 * Math.sin(Math.PI * time / original.duration) * rad, sweep * (swings.has(original.name) ? 16 : 9) * rad, 0, 'YXZ'));
       }
       model.updateMatrixWorld(true);
       const pose = weaponPose(original.name, time / original.duration);
