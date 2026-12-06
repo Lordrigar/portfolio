@@ -134,3 +134,20 @@ see TELEMETRY.md for operation and measurement definitions.
 - [x] Apply shared synthwave styling to menu, discovery, lobby, results and HUD.
 - [x] Restyle the model lab and use actual character portraits in selection.
 - [x] Review desktop/narrow layouts, navigation, character anchors and match flow.
+
+## 9. Unassigned lobby and host team assignment
+
+- [ ] Place newly joining players in an unassigned lobby area instead of assigning
+  them to a team automatically.
+- [ ] Let the room host drag and drop players from the lobby into team slots.
+- [ ] Let players join a team themselves by clicking its available slot/button.
+- [ ] Keep assignment server-validated: host permissions, team capacity, readiness
+  resets and balanced teams before starting; support touch alongside mouse input.
+
+## 10. Bots to fill empty slots
+
+- [ ] Add bots to fill vacant team slots so matches can start without a full group.
+- [ ] Run bot decisions and gameplay on the authoritative server, using the same
+  movement, combat and ability rules as human players.
+- [ ] Integrate bots with team slots, exclusive character picks and match readiness;
+  clearly distinguish bots from human players in the lobby.
