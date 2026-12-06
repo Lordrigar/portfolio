@@ -1,5 +1,5 @@
 import { SynthwaveScene } from '../../SynthwaveLanding.jsx';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PCFShadowMap } from 'three';
 import { Link } from 'react-router-dom';
@@ -27,6 +27,7 @@ export default function Karczmageddon() {
   const guide = <div className="ka-page-links"><Link className="ka-guide-link" to="/games/karczmageddon/about/" target="_blank" rel="noopener noreferrer">About the game</Link><Link className="ka-guide-link" to="/games/karczmageddon/characters/" target="_blank" rel="noopener noreferrer">Characters &amp; skills</Link></div>;
   const pick = <label>Character<select aria-label="Character" value={room?.practice ? room.players[0]?.character ?? character : character} disabled={network.busy} onChange={event => { event.currentTarget.blur(); setCharacter(event.target.value); if (room?.practice) network.request('room:select', { character: event.target.value }); }}>{Object.entries(FIGHTERS).map(([id, fighter]) => <option value={id} key={id}>{fighter.name} · {fighter.role}</option>)}</select></label>;
   const me = room?.players.find(p => p.id === network.playerId);
+  useLayoutEffect(()=>{ controls.syncAbilities(me,room?.now??0,room?.phase==='playing'&&network.status==='connected'); },[controls,me,room?.now,room?.phase,network.status]);
   useEffect(() => { setViewTeam(me?.team ?? 0); }, [me?.team]);
   useEffect(()=>{setControlsEnabled(room?.phase==='playing'&&network.status==='connected'&&Boolean(me?.alive)&&!(me?.stunUntil>room?.now));},[room?.phase,network.status,me?.alive,me?.stunUntil,room?.now]);
   const inMatch = room && !room.practice && room.phase !== 'lobby';

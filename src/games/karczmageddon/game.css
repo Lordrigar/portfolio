@@ -169,6 +169,12 @@
 @media(max-width:700px){.ka-dialog.ka-hub,.ka-dialog.ka-lobby { padding:17px; }.ka-game .ka-pick { min-height:86px; }.ka-game .ka-portrait { flex-basis:42px; width:42px; height:60px; }.ka-slot { flex-direction:row; }.ka-slot .ka-portrait { display:block; flex-basis:32px; width:32px; height:46px; }.ka-slot-body strong { font-size:.8rem; }.ka-slot-body>span { font-size:.75rem; }.ka-page-links { gap:8px 14px; }.ka-lobby-heading .ka-page-links { max-width:140px; }.ka-lobby-heading .ka-guide-link { max-width:none; }.ka-dialog .ka-character-note p { font-size:.8rem; }}
 .ka-game:has(.ka-synth-backdrop) .ka-world { visibility:hidden; }
 .ka-overhead-health { background:#10091ff5; box-shadow:0 2px 6px #000b,0 0 10px #8f4ea72e; }.ka-overhead-track { background:#1a1027; }.ka-overhead-fill { background:#53bfc7; }.ka-is-enemy .ka-overhead-fill { background:#df8954; }.ka-low-health .ka-overhead-fill { background:#d94949; }.ka-overhead-shield { background:#3c245f; color:#d5faff; }
-.ka-game .ka-ability:disabled { opacity:.72; background:#180d29e8; border-color:#785275; }
+.ka-game .ka-ability:disabled,.ka-game .ka-ability[aria-disabled="true"] { opacity:.72; background:#180d29e8; border-color:#785275; }
 @media(max-width:420px){.ka-header h1.neon-title { font-size:clamp(14px,4.4vw,18px); }}
 @media(max-width:340px){.ka-header h1.neon-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }}
+
+.ka-game .ka-ability.ka-ability-rejected { animation:ka-ability-reject .4s ease-out; }
+@keyframes ka-ability-reject {
+  0%,35% { border-color:#ff4369; background:#66132c; box-shadow:0 0 22px #ff436999; }
+  100% { border-color:#785275; background:#180d29e8; box-shadow:0 0 0 #ff436900; }
+}

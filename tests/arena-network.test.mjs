@@ -233,3 +233,21 @@ test('authoritative damage spots a hidden enemy, expires, and cannot be requeste
  const spotted=(await read()).players[1];assert.equal(spotted.visible,true);assert.ok(spotted.hp<spotted.maxHp);assert.equal(Object.hasOwn(spotted,'damageRevealUntil'),false);
  f.advance(6000);const hidden=(await read()).players[1];assert.equal(hidden.visible,false);assert.equal(Object.hasOwn(hidden,'hp'),false);assert.equal(Object.hasOwn(hidden,'x'),false);
 });
+
+test('every character starts a new multiplayer match at zero charge in countdown and first combat snapshots',async t=>{
+ const f=await fixture(t),clients=await Promise.all(Array.from({length:4},()=>f.client()));
+ const created=await command(clients[0],'room:create',{character:'fox',mode:'2v2'});
+ for(const [index,character]of ['krecik','janosik','gypsy-king'].entries())await command(clients[index+1],'room:join',{code:created.room.code,character});
+ const room=f.arena.rooms.get(created.room.code);
+ // A new match must discard any prior earned/refilled charge.
+ room.players.forEach(p=>{p.ultCharge=100;});
+ for(const client of clients)await command(client,'room:ready');
+ await command(clients[0],'room:start');assert.ok(room.players.every(p=>p.ultCharge===0));
+ await command(clients[0],'telemetry:ping');
+ const countdown=once(clients[0],'world:snapshot',{signal:AbortSignal.timeout(2000)});f.arena.sendSnapshots();
+ assert.ok((await countdown)[0].players.every(p=>p.ultCharge===0));
+ f.advance(3001);
+ await command(clients[0],'telemetry:ping');
+ const combat=once(clients[0],'world:snapshot',{signal:AbortSignal.timeout(2000)});f.arena.sendSnapshots();
+ assert.ok((await combat)[0].players.every(p=>p.ultCharge>=0&&p.ultCharge<1));
+});

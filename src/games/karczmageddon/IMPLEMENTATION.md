@@ -379,3 +379,23 @@ TypeScript/tsx and type definitions are development dependencies. The Docker
 build compiles the server before installing production-only dependencies in the
 runtime stage; production does not load TypeScript or require `tsx`. Node's native
 type-stripping support is not required, preserving the existing Node minimum.
+
+
+## Unavailable ability feedback
+
+E/Q and ability-button input share the same readiness gate. Cooldowns, empty
+ultimate charge, active ultimates, stun, death, returning axes, ability movement
+and short action locks block targeting and command counters. Unavailable attempts
+flash the corresponding button red; releasing a rejected press after it becomes
+ready does not cast. A successful release remains pending until the server echoes
+its skill/ultimate command acknowledgement, preventing repeat-tap previews during
+network latency. Losing readiness cancels an active preview. Krecik can still
+stop/stomp an active charge during its skill cooldown.
+
+New multiplayer matches reset every character to zero ultimate charge. Real-socket
+coverage verifies countdown and first combat snapshots for all four characters;
+a fresh two-browser match visibly starts at 0%. Previously Q could open targeting
+with no charge, giving a misleading impression that the ultimate was available.
+The existing 3 charge/second passive gain and between-round carry remain intact.
+Browser checks cover rejected Q, cooldown E, pointer-button feedback and no console
+errors; unit checks also cover pending acknowledgements and cancellation.
