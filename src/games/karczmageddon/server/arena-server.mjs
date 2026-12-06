@@ -1,3 +1,4 @@
+import { MODES, capacity, teamSize, startProblem, resetReadiness } from '../shared/lobby.mjs';
 import { createTelemetry } from './telemetry.mjs';
 import { validClientSummary } from '../shared/telemetry.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -22,7 +23,7 @@ export function attachArenaServer(httpServer, options = {}) {
   const visiblePlayer = (room, viewer, p, now) => canSee(room, viewer, p, now)
     ? { ...publicPlayer(p), visible: true, concealed: concealed(room, p, now) }
     : { id: p.id, nickname: p.nickname, character: p.character, team: p.team, ready: p.ready, connected: p.connected, visible: false };
-  const state = (room, viewer) => ({ code: room.code, snapshotSeq:room.snapshotSeq??0, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
+  const state = (room, viewer) => ({ code: room.code, hostId:room.hostId, mode:room.mode, visibility:room.visibility, startProblem:startProblem(room,{rematch:room.phase==='results'}), snapshotSeq:room.snapshotSeq??0, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
   const broadcast = room => {
     transition(room);
     for (const viewer of room.players) if (viewer.connected) io.sockets.sockets.get(viewer.socketId)?.emit('room:state', state(room, viewer));
@@ -31,6 +32,11 @@ export function attachArenaServer(httpServer, options = {}) {
   const resetPlayer = (p, team) => { p.team = team; resetCombatant(p); };
   const roomFor = socket => rooms.get(socket.data.roomCode);
   const playerFor = socket => roomFor(socket)?.players.find(p => p.id === socket.data.playerId && p.socketId === socket.id);
+  function transferHost(room){
+    if(room.players.some(p=>p.id===room.hostId&&p.connected))return;
+    const next=room.players.find(p=>p.connected);if(next&&room.hostId!==next.id){room.hostId=next.id;resetReadiness(room);event('host-transfer',room);}
+  }
+  function abortCountdown(room){if(room.phase==='countdown'){room.phase='lobby';room.phaseEndsAt=0;room.projectiles=[];room.zones=[];room.reveals=[];room.effects=[];room.axeThrows=[];room.players.forEach(resetCombatant);resetReadiness(room);}}
   function leave(socket, disconnected = false) {
     const room = roomFor(socket), player = playerFor(socket);
     if (!room || !player) return;
@@ -38,12 +44,14 @@ export function attachArenaServer(httpServer, options = {}) {
     player.input = neutralInput(); player.vx = player.vz = 0;
     event(disconnected?'disconnect':'leave',room,player);
     if (!disconnected) telemetry?.retire(room,player);
-    if (disconnected) { player.connected = false; player.disconnectedAt = clock(); }
+    if (disconnected) { player.connected = false; player.disconnectedAt = clock();resetReadiness(room);abortCountdown(room); }
     else {
-      if (activeMatch(room)) finishMatch(room, room.players.find(p => p !== player && p.connected)?.team ?? null, 'forfeit');
+      abortCountdown(room);
+      if (activeMatch(room)) finishMatch(room, room.players.find(p => p.team !== player.team && p.connected)?.team ?? null, 'forfeit');
       room.players = room.players.filter(p => p !== player);
-      room.players.forEach(p => { p.ready = false; });
+      resetReadiness(room);
     }
+    transferHost(room);
     if (!room.players.length) rooms.delete(room.code); else broadcast(room);
   }
   function adopt(socket, room, player) {
@@ -56,6 +64,7 @@ export function attachArenaServer(httpServer, options = {}) {
     player.socketId = socket.id; player.connected = true; player.disconnectedAt = 0;
     player.input = neutralInput(); player.inputAt = 0; player.lastSeq = player.ack = player.lastSkillSeq = player.lastUltSeq = player.lastFireSeq = 0;
     socket.data.roomCode = room.code; socket.data.playerId = player.id;
+    if(room.phase==='lobby')resetReadiness(room);transferHost(room);
     socket.join(room.code);event('join-or-resume',room,player);broadcast(room);
     return { ok: true, playerId: player.id, token: player.token, room: state(room, player) };
   }
@@ -79,24 +88,27 @@ export function attachArenaServer(httpServer, options = {}) {
       if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
       let code;
       do { code = randomBytes(4).toString('hex').slice(0, 6).toUpperCase(); } while (rooms.has(code));
-      const room = { code, id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
+      if(!practice&&payload.mode!==undefined&&!Object.hasOwn(MODES,payload.mode))return fail('Choose 1v1 or 2v2.');
+      if(!practice&&payload.visibility!==undefined&&!['public','private'].includes(payload.visibility))return fail('Choose a public or private room.');
+      const room = { code, mode:payload.mode??'1v1',visibility:practice?'private':payload.visibility??'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
       const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
-      resetPlayer(player, 0); player.ultCharge = practice ? 100 : 0; room.players.push(player);
+      room.hostId=player.id;resetPlayer(player, 0); player.ultCharge = practice ? 100 : 0; room.players.push(player);
       return adopt(socket, room, player);
     }
+    command('room:list',()=>({ok:true,rooms:[...rooms.values()].filter(r=>!r.practice&&r.visibility==='public'&&r.phase==='lobby'&&r.players.length<capacity(r)).map(r=>({code:r.code,mode:r.mode,players:r.players.length,capacity:capacity(r),host:r.players.find(p=>p.id===r.hostId)?.nickname??'Guest',taken:r.players.map(p=>p.character)}))}));
     command('room:create', payload => createRoom(payload));
     command('room:practice', payload => createRoom(payload, true));
     command('room:join', payload => {
       if (playerFor(socket)) return fail('Leave the current room first.');
       const room = typeof payload.code === 'string' && rooms.get(payload.code.trim().toUpperCase());
       if (!room) return fail('Room not found. Check the code.');
-      if (room.players.length >= 2 || room.phase !== 'lobby') return fail('This room is full or already playing.');
+      if (room.players.length >= capacity(room) || room.phase !== 'lobby') return fail('This room is full or already playing.');
       if (!validCharacter(payload.character)) return fail('Choose a valid character.');
       if (room.players.some(p => p.character === payload.character)) return fail('That character is taken. Choose another.');
       if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
       const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(payload.nickname), character: payload.character, ready: false };
-      resetPlayer(player, room.players.some(p => p.team === 0) ? 1 : 0); room.players.push(player);
+      resetPlayer(player, room.players.filter(p=>p.team===0).length<=room.players.filter(p=>p.team===1).length?0:1); room.players.push(player);
       return adopt(socket, room, player);
     });
     command('room:resume', payload => {
@@ -111,28 +123,50 @@ export function attachArenaServer(httpServer, options = {}) {
       if (!room || !player || (room.phase !== 'lobby' && !room.practice)) return fail('Character selection is only available in the lobby or practice.');
       if (!validCharacter(payload.character) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
       if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[]; player.ultCharge=100; }
-      player.character = payload.character; player.ready = false; resetPlayer(player, player.team); broadcast(room); return { ok: true };
+      player.character = payload.character;resetReadiness(room); resetPlayer(player, player.team); broadcast(room); return { ok: true };
     });
     command('practice:refill', () => { const room=roomFor(socket),p=playerFor(socket); if(!room?.practice||!p)return fail('Only available in solo practice.');p.ultCharge=100;p.skillReadyAt=0;broadcast(room);return {ok:true}; });
+    command('room:team',payload=>{
+      const room=roomFor(socket),p=playerFor(socket);
+      if(!room||!p||room.phase!=='lobby')return fail('Change teams in the lobby.');
+      if(payload.team!==null&&payload.team!==0&&payload.team!==1)return fail('Choose a valid team.');
+      if(payload.team!==null&&room.players.filter(q=>q!==p&&q.team===payload.team).length>=teamSize(room))return fail('That team is full. Free a slot first.');
+      p.team=payload.team;resetCombatant(p);resetReadiness(room);broadcast(room);return {ok:true};
+    });
+    command('room:settings',payload=>{
+      const room=roomFor(socket),p=playerFor(socket);
+      if(!room||!p||room.phase!=='lobby'||room.hostId!==p.id)return fail('Only the lobby host can change room settings.');
+      if(!Object.hasOwn(MODES,payload.mode)||!['public','private'].includes(payload.visibility))return fail('Invalid room settings.');
+      if(room.players.length>MODES[payload.mode]*2)return fail('Too many players for 1v1.');
+      const changed=room.mode!==payload.mode;room.mode=payload.mode;room.visibility=payload.visibility;
+      if(changed)room.players.forEach((q,i)=>{q.team=i%2;resetCombatant(q);});
+      resetReadiness(room);broadcast(room);return {ok:true};
+    });
+    command('room:start',()=>{
+      const room=roomFor(socket),p=playerFor(socket);
+      if(!room||!p||!['lobby','results'].includes(room.phase)||room.hostId!==p.id)return fail('Only the host can start from the lobby or results.');
+      const problem=startProblem(room,{rematch:room.phase==='results'});if(problem)return fail(problem);
+      room.matchId=randomUUID();beginMatch(room,clock());event('match-start',room);broadcast(room);return {ok:true};
+    });
     command('room:ready', () => {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || room.phase !== 'lobby') return fail('You are not in a lobby.');
+      if(player.team===null)return fail('Choose a team before readying up.');
       player.ready = !player.ready;
-      if (room.players.length === 2 && room.players.every(p => p.ready && p.connected))  {room.matchId=randomUUID();beginMatch(room, clock());}
       broadcast(room); return { ok: true };
     });
     command('room:rematch', () => {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || room.phase !== 'results') return fail('Rematches are available after a match.');
-      if (room.players.length !== 2 || room.players.some(p => !p.connected)) return fail('Both players must be connected to rematch.');
+      const problem=startProblem({...room,players:room.players.map(p=>({...p,ready:true}))});if(problem)return fail(problem);
       room.rematchVotes ??= [];
       if (!room.rematchVotes.includes(player.id)) room.rematchVotes.push(player.id);
-      if (room.players.every(p => room.rematchVotes.includes(p.id)))  {room.matchId=randomUUID();beginMatch(room, clock());}
       broadcast(room); return { ok: true };
     });
     command('room:return', () => {
       const room = roomFor(socket);
       if (!room || !playerFor(socket) || room.phase !== 'results') return fail('Return after the match has finished.');
+      if(room.hostId!==socket.data.playerId)return fail('Only the host can return everyone to the lobby.');
       room.phase = 'lobby'; room.rematchVotes = []; room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[];
       room.players.forEach(p => { p.ready = false; resetCombatant(p); }); broadcast(room); return { ok: true };
     });
@@ -162,9 +196,9 @@ export function attachArenaServer(httpServer, options = {}) {
     for (const room of rooms.values()) {
       for (const p of room.players) {
         if (!p.connected && now - p.disconnectedAt > RECONNECT_MS) {
-          if (activeMatch(room)) finishMatch(room, room.players.find(item => item !== p && item.connected)?.team ?? null, 'forfeit');
+          if (activeMatch(room)) finishMatch(room, room.players.find(item => item.team !== p.team && item.connected)?.team ?? null, 'forfeit');
           event('reservation-expired',room,p);telemetry?.retire(room,p);
-          room.players = room.players.filter(item => item !== p); room.players.forEach(item => { item.ready = false; }); broadcast(room);
+          room.players = room.players.filter(item => item !== p); resetReadiness(room);transferHost(room);broadcast(room);
         }
       }
       if (!room.players.length) { rooms.delete(room.code); continue; }

@@ -3,15 +3,16 @@ import { SPAWNS } from './map.mjs';
 export const RULES = { countdownMs: 3000, breakMs: 3000, roundMs: 90_000, matchMs: 600_000, wins: 3 };
 export const activeMatch = room => ['countdown', 'playing', 'round-result'].includes(room.phase);
 export function resetCombatant(p) {
-  Object.assign(p, SPAWNS[p.team], { vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true,
+  Object.assign(p, SPAWNS[p.team??0], { vx: 0, vz: 0, hp: FIGHTERS[p.character].maxHp, maxHp: FIGHTERS[p.character].maxHp, alive: true,
     input: neutralInput(), inputAt: 0, nextAttackAt: 0, attackSeq: 0, attackAt: 0, lastHitAt: 0, slowUntil: 0, poisonUntil: 0, poisonSources: new Map(), poisonRates: new Map(), mistExposure: 0, shield:0, shieldUntil:0, stunUntil:0, skillReadyAt:0, charge:null, leap:null, lecture:null, axeAway:false, trailUntil:0, echoSwings:0, echoUntil:0, ultimateUntil:0, actionName:'', actionSeq:0, actionAt:0, actionLockUntil:0, attackName:'', nextTrailAt:0, nextAxeRevealAt:0 });
+  p.x+=(p.spawnOffset??0);
 }
 function clearHazards(room) {
   room.projectiles = []; room.zones = []; room.reveals = []; room.effects = []; room.axeThrows = [];
   for (const p of room.players) { p.input = neutralInput(); p.inputAt = 0; p.vx = p.vz = 0; p.poisonSources = new Map(); p.poisonUntil = p.slowUntil = p.stunUntil = p.shield = p.shieldUntil = p.trailUntil = p.echoSwings = p.ultimateUntil = 0; p.charge = p.leap = p.lecture = null; p.axeAway = false; }
 }
 function prepareRound(room, now, rules) {
-  clearHazards(room); room.players.forEach(resetCombatant);
+  clearHazards(room); room.players.forEach(p=>{const team=room.players.filter(q=>q.team===p.team);p.spawnOffset=team.length>1?(team.indexOf(p)===0?-1.4:1.4):0;resetCombatant(p);});
   room.phase = 'countdown'; room.phaseEndsAt = now + rules.countdownMs; room.roundEndsAt = 0; room.roundWinner = null; room.reason = '';
 }
 export function beginMatch(room, now, rules = RULES) {
@@ -42,7 +43,7 @@ export function updateRounds(room, now, rules = RULES) {
   if (room.phase === 'playing') {
     const alive = room.players.filter(p => p.alive);
     if (!alive.length) finishRound(room, null, 'simultaneous', now, rules);
-    else if (alive.length === 1 && room.players.length === 2) finishRound(room, alive[0].team, 'elimination', now, rules);
+    else if (new Set(alive.map(p=>p.team)).size===1 && new Set(room.players.map(p=>p.team)).size===2) finishRound(room, alive[0].team, 'elimination', now, rules);
     else if (now >= room.roundEndsAt) finishRound(room, null, 'round-timeout', now, rules);
   }
 }

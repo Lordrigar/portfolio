@@ -81,3 +81,53 @@
 .ka-overhead-numbers { position:absolute; inset:0; display:grid; place-items:center; font-size:14px; color:white; text-shadow:0 1px 2px #000,1px 0 2px #000,-1px 0 2px #000; }
 .ka-overhead-shield { margin-top:3px; border-radius:3px; padding:2px 0; background:#225d7c; color:#e4faff; font-size:11px; }
 @media (max-width:600px) { .ka-overhead-health { width:110px; } .ka-practice span { display:none; } }
+/* The tavern gathering screens. */
+.ka-dialog.ka-hub,.ka-dialog.ka-lobby { width:min(950px,calc(100% - 32px)); padding:26px; gap:18px; background:linear-gradient(145deg,#172e35fa,#263b3bf7); border:1px solid #b8945f; box-shadow:0 24px 100px #081b22aa; }
+.ka-dialog.ka-lobby { width:min(800px,calc(100% - 32px)); }
+.ka-hub-intro { display:grid; gap:8px; }
+.ka-hub-intro h2 { font-size:clamp(28px,4vw,40px); }
+.ka-hub-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.ka-panel { display:flex; flex-direction:column; gap:14px; padding:18px; border:1px solid #718a7e66; border-radius:14px; background:#0b232a66; min-width:0; }
+.ka-dialog h3 { margin:0; font-size:17px; color:#f1d6a8; }
+.ka-settings { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.ka-settings select { width:100%; min-width:0; }
+.ka-picks { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ka-game .ka-pick { display:flex; gap:9px; align-items:center; text-align:left; min-width:0; padding:10px; background:#203b40; border:1px solid #66877b; }
+.ka-game .ka-pick[aria-pressed=true] { border-color:#ffe0a2; box-shadow:inset 0 0 0 1px #ffe0a2; background:#4a4b35; }
+.ka-pick > span:last-child { display:grid; gap:3px; }
+.ka-pick strong { font-size:14px; }
+.ka-pick small { display:block; font-size:11px; font-weight:500; color:#c1d9cb; }
+.ka-portrait { display:grid; place-items:center; flex:0 0 38px; width:38px; height:42px; border-radius:10px; background:#a3633e; border:1px solid #efcdac99; color:#fff1ce; font:800 26px/1 Georgia,serif; box-shadow:inset 0 -7px 0 #0002; }
+.ka-pick-krecik .ka-portrait,.ka-portrait.ka-pick-krecik { background:#667678; }
+.ka-pick-janosik .ka-portrait,.ka-portrait.ka-pick-janosik { background:#43715e; }
+.ka-pick-gypsy-king .ka-portrait,.ka-portrait.ka-pick-gypsy-king { background:#836240; }
+.ka-character-note { display:grid; gap:6px; border-left:3px solid #d9b670; padding:9px 12px; background:#102a31aa; border-radius:0 8px 8px 0; }
+.ka-character-note strong { font-size:14px; color:#ffe4b2; }
+.ka-character-note p,.ka-character-note small { font-size:12px; color:#c7d8cb; }
+.ka-divider { display:flex; align-items:center; gap:12px; font-size:10px; letter-spacing:.12em; color:#b6c6b8; }
+.ka-divider:before,.ka-divider:after { content:''; flex:1; height:1px; background:#66877b77; }
+.ka-room-heading,.ka-lobby-heading,.ka-team-heading,.ka-pick-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.ka-room-heading button,.ka-team-heading button,.ka-pick-heading button { font-size:12px; padding:7px 10px; min-height:36px; }
+.ka-dialog .ka-muted,.ka-muted { color:#b6cbbf; font-size:12px; }
+.ka-discovery { display:grid; gap:8px; max-height:190px; overflow:auto; }
+.ka-game .ka-public-room { display:flex; align-items:center; justify-content:space-between; text-align:left; gap:12px; background:#314945; }
+.ka-public-room span { display:grid; gap:4px; }.ka-public-room small { color:#d5ddc8; font-weight:400; }.ka-public-room b { color:#ffe2a8; }
+.ka-teams { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.ka-team { padding:14px; background:#0f2d3bb3; border:1px solid #73c3da88; border-radius:12px; display:grid; gap:10px; }
+.ka-team-1 { border-color:#efb16b99; background:#412e22aa; }
+.ka-team-0 h3 { color:#9ddff1; }.ka-team-1 h3 { color:#ffd09a; }
+.ka-slot { display:flex; align-items:center; min-height:88px; padding:10px; gap:10px; border:1px solid #8eac9d55; background:#091e28aa; border-radius:9px; }
+.ka-slot-body { display:grid; gap:3px; min-width:0; }.ka-slot-body>div { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }.ka-slot-body strong { overflow-wrap:anywhere; font-size:14px; }
+.ka-slot-body>span { font-size:12px; color:#bdd5c7; }.ka-slot-body b { font-size:11px; color:#c1c8b7; }.ka-slot-body .ka-ready { color:#a5ecb2; }.ka-slot-body .ka-absent { color:#ffb795; }
+.ka-badge { background:#c5a263; color:#183237; border-radius:4px; padding:1px 5px; font-size:9px; font-weight:800; letter-spacing:.06em; }
+.ka-empty-slot { border-style:dashed; color:#aac3bb; background:#0a232644; font-size:12px; }.ka-empty-mark { font-size:26px; padding:0 10px; }
+.ka-unassigned { padding:12px; border:1px dashed #dcc597; border-radius:8px; font-size:13px; }.ka-unassigned h3 { margin-bottom:8px; }
+.ka-lobby-footer { border-top:1px solid #80967c66; padding-top:16px; display:grid; gap:12px; }.ka-lobby-footer>div:first-child { display:grid; gap:4px; }.ka-lobby-footer strong { font-size:14px; }.ka-lobby-footer small { color:#bacbbd; font-size:12px; }.ka-lobby-actions { display:flex; align-items:center; gap:12px; }.ka-lobby-actions>button { flex:1; }
+.ka-lobby details { color:#c0d0c4; font-size:12px; }.ka-lobby details summary { cursor:pointer; padding:5px 0; }.ka-lobby details p { font-size:12px; margin-top:6px; }
+.ka-team-health { display:grid; gap:2px; }.ka-team-health+.ka-team-health { padding-top:6px; border-top:1px solid #8eac9d66; }
+@media (max-width:700px) { .ka-hub-grid { grid-template-columns:1fr; }.ka-dialog.ka-hub,.ka-dialog.ka-lobby { padding:17px; width:calc(100% - 24px); gap:14px; }.ka-panel { padding:13px; }.ka-team { padding:9px; }.ka-teams { gap:9px; }.ka-team-heading { align-items:start; flex-direction:column; gap:5px; }.ka-team h3 { font-size:15px; }.ka-slot { padding:8px; min-height:104px; gap:7px; align-items:start; flex-direction:column; }.ka-slot .ka-portrait { display:none; }.ka-slot-body strong { font-size:13px; }.ka-lobby-heading { align-items:start; }.ka-lobby-heading .ka-guide-link { max-width:110px; text-align:right; }.ka-settings { gap:9px; } }
+@media (max-height:550px) and (min-width:701px) { .ka-dialog.ka-hub,.ka-dialog.ka-lobby { padding:16px; }.ka-hub-intro h2 { font-size:26px; }.ka-hub-grid { gap:12px; } }
+.ka-header>* { white-space:nowrap; }.ka-header h1 { margin:0; }
+@media (min-height:551px) { .ka-dialog.ka-hub,.ka-dialog.ka-lobby { top:calc(50% + 24px); } }
+@media (max-width:420px) { .ka-header { gap:6px; }.ka-header h1 { font-size:18px; }.ka-header a,.ka-header>button { padding:9px 7px; font-size:12px; } }
+.ka-room-code button { flex-shrink:0; }

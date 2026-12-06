@@ -41,7 +41,7 @@ export function createTelemetry(options={}) {
   function flush(rooms){const now=performance.now(),elapsed=now-start;start=now;
     const usage=process.cpuUsage(cpu);cpu=process.cpuUsage();const cpuMs=(usage.user+usage.system)/1000;
     record('server-window',{durationMs:elapsed,...totals.take(),eventLoop:{p95Ms:loop.percentile(95)/1e6,maxMs:loop.max/1e6},cpuMs,cpuPercent:cpuMs/(now-lastCpuAt)*100,memory:process.memoryUsage(),rooms:rooms.size,players:[...rooms.values()].reduce((s,r)=>s+r.players.length,0),logger:{...sink.health}});lastCpuAt=now;loop.reset();
-    for(const r of rooms.values())for(const p of r.players){const stats=peer(p);record('player-window',{durationMs:elapsed,connected:p.connected,...stats.take()},r,p);}
+    for(const r of rooms.values())for(const p of r.players){peer(p,r);drainPeer(peers.get(p.id));}
     const active=new Set([...rooms.values()].flatMap(r=>r.players.map(p=>p.id)));for(const id of peers.keys())if(!active.has(id))peers.delete(id);
   }
   function retire(room,p){const item=peers.get(p.id);if(item){drainPeer(item,true);peers.delete(p.id);}}

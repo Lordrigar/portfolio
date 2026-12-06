@@ -1,11 +1,12 @@
 # Karczmageddon — working specification
 
-Status: first five playable milestones and the larger arena / concealment extension
-are complete. Remaining proposals are tracked below. See IMPLEMENTATION.md for
-the current playtest. All four E/Q kits now have an initial implementation; public
-rooms, 2v2 and remote deployment remain future work.
-Next work is ordered in [TODO.md](TODO.md). Mouse-release attacks are implemented. The host-start lobby flow and centralized
-performance telemetry remain planned.
+Status: playable 1v1/2v2, all four character kits, public/private lobbies, team and
+exclusive character selection, ready-up and explicit host starts are implemented.
+Mouse-release attacks, larger melee animation swings, remaining ability effects,
+numbered health/shield bars and closer framing are complete. Central client/server
+telemetry and the local report command are available; see TELEMETRY.md.
+See IMPLEMENTATION.md and TODO.md for validation and remaining physical-device
+playtests. Remote deployment remains future work.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
@@ -13,7 +14,7 @@ Created: 2026-12-04. Update this document as decisions are made.
 - Original browser multiplayer battle arena with a top-down view.
 - Four initial characters: Fox (the established drunken fox), Krecik (little mole),
   Janosik (Polish góral), and Cygan (Gypsy King, emphasizing royalty).
-- Small matches: 2v2 and/or 1v1; the launch priority is still to be decided.
+- Small matches: implemented 1v1 duels and 2v2 team brawls.
 - AI-generated character models and separate weapons; map built with R3F primitives.
 - Integrate into this portfolio and ultimately deploy on the user's own server at
   `/games/karczmageddon/`.
@@ -49,7 +50,7 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Devices | Confirmed: desktop browser and mobile touch from launch |
 | Players | Accepted playtest baseline: both 1v1 and 2v2, exactly 2 or 4 players per match |
 | Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
-| Lobby | Confirmed next work: team/character selection, ready up and explicit host start once everyone is ready; full UI/flow pending |
+| Lobby | Implemented: public/private rooms, teams, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
 | Mode | Confirmed: round-based elimination; no respawn until next round |
 | Victory | Accepted playtest baseline: first to 3 round wins, 90-second round limit |
 | Round tie | Accepted playtest baseline: simultaneous elimination or time limit is a drawn round; no point awarded |
@@ -98,15 +99,15 @@ separate skill and ultimate buttons, as described by the user.
 ### Public and private rooms
 
 - Public room list shows joinable lobbies with mode, occupancy, available characters
-  and connection region; no automatic matchmaking or accounts required initially.
+  on this server; no automatic matchmaking or accounts required initially.
 - Private rooms stay out of listings; share a code/link. Listing visibility is a
   lobby setting, not a separate transport or a separate simulation process.
-- Proposed exclusive picks: first valid server-accepted selection reserves the
+- Implemented exclusive picks: first valid server-accepted selection reserves the
   character; changing/leaving releases it. Simultaneous conflicting picks receive
   a clear rejection. All four characters are used in a full 2v2 lobby.
 - Never expose resume tokens or private-room details through public listings.
-- Proposed admission cap: 10 connected player sessions total, including lobby
-  occupants. Full server/room states must be visible; do not silently overfill.
+- Implemented admission cap: 10 player slots total, including lobby
+  occupants and disconnected reservations. Full server/room states must be visible; do not silently overfill.
 
 Defer automatic matchmaking, ranks, accounts, unlocks, shop, chat/voice,
 external spectators, shipped bots, destructible cover, extra maps, additional
@@ -370,16 +371,20 @@ solo practice. A room creator is an ordinary client, never the authoritative hos
 - Proposed lifecycle: lobby → countdown → active round → round result →
   next countdown or match results → lobby/rematch. Resolve all same-tick deaths
   before checking round winners so simultaneous elimination is consistent.
-- Confirmed next lobby flow: the host explicitly requests Start after all required
+- Implemented lobby flow: the host explicitly requests Start after all required
   players are ready and teams are valid; the server validates the host and start
-  conditions. The current prototype still auto-starts and must be updated. A fifth player
+  conditions. Readying up never starts a match. A fifth player
   cannot enter a 2v2 match; joins during play are denied except reconnection.
 - Proposed reconnect window: 15 seconds using a server-issued resume token.
   Disconnected avatars stop receiving input and remain vulnerable. After expiry,
   end the match as a forfeit; simultaneous team expiry produces an abandoned match.
-  Reconnect and departure rules remain product decisions to confirm.
+  Countdown disconnections cancel back to the lobby; active-match departure or
+  expired reservations forfeit. Teams can temporarily unassign a slot to swap.
+  Team, character, membership and settings changes reset readiness. Rematches
+  require everyone to vote and then the host to start; the host can return to lobby.
 - Room creator controls lobby settings, but is not simulation authority. Leaving
-  the lobby transfers creator controls. During play the server continues the match
+  or disconnecting transfers controls to the first connected player and resets
+  readiness. Returning does not reclaim host privileges. During play the server continues the match
   under the same disconnect policy as for every other player.
 - Validate payload shape/size, finite vectors and room membership; cap input rates,
   rooms, public listings, projectile and hazard counts. Expire empty rooms. No room-code guessing protection
@@ -587,3 +592,4 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 | 2026-12-04 | Touch aiming fires only at the rim; Fox bottles land at mouse target within range; character guide page; blended melee recovery and ultimate area particles | Implemented playtest refinement |
 | 2026-12-04 | Queue mouse-release attacks, larger melee animation swings with existing range, full lobby/team/ready/host-start UI, remaining ability effects, larger numbered health bars and slightly closer camera | Planned in TODO.md, in the user-requested order |
 | 2026-12-04 | Add centralized client/server performance collection: FPS/frame time, RTT, snapshot/input gaps, prediction corrections, server load and correlated lifecycle events; initially JSONL logs with later session reports | Planned in TODO.md §6; not collecting yet |
+| 2026-12-06 | Implement telemetry first, then full 1v1/2v2 lobbies and host starts, with separate commits | Implemented and reviewed; device playtests remain |

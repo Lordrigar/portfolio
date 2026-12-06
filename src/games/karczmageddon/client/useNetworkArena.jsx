@@ -9,6 +9,7 @@ const readSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSI
 const saveSession = session => { try { if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); else sessionStorage.removeItem(SESSION_KEY); } catch { /* Private browsing can disable storage. */ } };
 
 export function useNetworkArena(controls) {
+  const [publicRooms,setPublicRooms]=useState([]),[discovering,setDiscovering]=useState(false),[discoveryError,setDiscoveryError]=useState('');
   const [room, setRoom] = useState(null), [status, setStatus] = useState('offline');
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const roomRef = useRef(null), idRef = useRef(null), socketRef = useRef(null);
@@ -140,6 +141,12 @@ export function useNetworkArena(controls) {
     });
     return socket;
   }
+  async function discover(){
+    setDiscovering(true);setDiscoveryError('');
+    try{const socket=await connect();const result=await socket.timeout(5000).emitWithAck('room:list',{});if(!result.ok)throw Error(result.error);setPublicRooms(result.rooms);}
+    catch{setDiscoveryError('Unable to refresh rooms. Try again.');}
+    finally{setDiscovering(false);}
+  }
   async function request(event, payload = {}) {
     setBusy(true); setError('');
     try {
@@ -157,5 +164,5 @@ export function useNetworkArena(controls) {
     } catch (reason) { setError(reason.message || 'The request timed out. Please try again.'); return false; }
     finally { setBusy(false); }
   }
-  return { telemetry, room, status, error, busy, playerId: idRef.current, entities: entities.current, latest, request, clearError: () => setError('') };
+  return { publicRooms, discovering, discoveryError, discover, telemetry, room, status, error, busy, playerId: idRef.current, entities: entities.current, latest, request, clearError: () => setError('') };
 }

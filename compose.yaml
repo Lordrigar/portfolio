@@ -2,6 +2,8 @@ services:
   portfolio:
     build: .
     restart: unless-stopped
+    environment:
+      ARENA_BUILD: ${ARENA_BUILD:-development}
     ports:
       - "127.0.0.1:3000:3000"
     volumes:

@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import test from 'node:test';
+import { io } from 'socket.io-client';
+import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.mjs';
+import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
+async function fixture(t){let now=1000;const http=createServer(),arena=attachArenaServer(http,{manual:true,now:()=>now});http.listen(0,'127.0.0.1');await once(http,'listening');const sockets=[];t.after(async()=>{sockets.forEach(s=>s.disconnect());await arena.close();});return {arena,advance(ms=1001){now+=ms;arena.step(now);},async client(){const s=io(`http://127.0.0.1:${http.address().port}`,{path:SOCKET_PATH,transports:['websocket'],reconnection:false,forceNew:true});await once(s,'connect');sockets.push(s);return s;}};}
+const cmd=(s,name,p={})=>s.timeout(2000).emitWithAck(name,p);
+test('public discovery excludes private, practice, full and active rooms and never sends tokens',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client(),c=await f.client(),d=await f.client();
+ const created=await cmd(a,'room:create',{character:'fox',mode:'1v1',visibility:'public'});
+ await cmd(b,'room:create',{character:'krecik',visibility:'private'});await cmd(c,'room:practice',{character:'janosik'});
+ const listed=await cmd(d,'room:list');assert.deepEqual(listed.rooms.map(r=>r.code),[created.room.code]);assert.ok(!JSON.stringify(listed).includes(created.token));assert.deepEqual(listed.rooms[0].taken,['fox']);
+ await cmd(d,'room:join',{code:created.room.code,character:'janosik'});assert.equal((await cmd(c,'room:list')).rooms.length,0);
+ await cmd(d,'room:leave');assert.equal((await cmd(c,'room:list')).rooms.length,1);
+ assert.equal((await cmd(d,'room:create',{mode:'3v3',character:'fox'})).ok,false);
+});
+test('only host can start, readiness never auto-starts, changes invalidate ready and duplicate starts fail',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client();const c=await cmd(a,'room:create',{character:'fox'});await cmd(b,'room:join',{code:c.room.code,character:'krecik'});const room=f.arena.rooms.get(c.room.code);
+ assert.equal((await cmd(a,'room:start')).ok,false);await cmd(a,'room:ready');await cmd(b,'room:ready');assert.equal(room.phase,'lobby');assert.equal((await cmd(b,'room:start')).ok,false);assert.equal((await cmd(b,'room:settings',{mode:'2v2',visibility:'public'})).ok,false);
+ await cmd(b,'room:select',{character:'janosik'});assert.ok(room.players.every(p=>!p.ready));await cmd(a,'room:ready');await cmd(b,'room:ready');assert.equal((await cmd(a,'room:start')).ok,true);assert.equal((await cmd(a,'room:start')).ok,false);assert.equal(room.phase,'countdown');assert.equal((await cmd(b,'room:team',{team:null})).ok,false);
+});
+test('2v2 enforces four exclusive picks, team capacity, slot swaps, separate spawns and team elimination',async t=>{
+ const f=await fixture(t),clients=await Promise.all(Array.from({length:5},()=>f.client()));const c=await cmd(clients[0],'room:create',{character:'fox',mode:'2v2',visibility:'public'});const room=f.arena.rooms.get(c.room.code);
+ for(const [i,character]of ['krecik','janosik','gypsy-king'].entries())assert.equal((await cmd(clients[i+1],'room:join',{code:c.room.code,character})).ok,true);
+ assert.equal((await cmd(clients[4],'room:join',{code:c.room.code,character:'fox'})).ok,false);assert.deepEqual(room.players.map(p=>p.team),[0,1,0,1]);
+ assert.equal((await cmd(clients[0],'room:settings',{mode:'1v1',visibility:'public'})).ok,false);assert.equal((await cmd(clients[0],'room:team',{team:1})).ok,false);
+ await cmd(clients[0],'room:team',{team:null});assert.equal((await cmd(clients[0],'room:start')).ok,false);await cmd(clients[1],'room:team',{team:0});await cmd(clients[0],'room:team',{team:1});
+ for(const s of clients.slice(0,4))await cmd(s,'room:ready');assert.equal(room.phase,'lobby');f.advance();assert.equal((await cmd(clients[0],'room:start')).ok,true);
+ assert.equal(new Set(room.players.map(p=>`${p.x},${p.z}`)).size,4);f.advance(3001);assert.equal(room.phase,'playing');
+ const blue=room.players.filter(p=>p.team===0),amber=room.players.filter(p=>p.team===1);blue[0].alive=false;f.advance(33);assert.equal(room.phase,'playing');blue[1].alive=false;f.advance(33);assert.equal(room.roundWinner,1);assert.equal(room.scores[1],1);
+ f.advance(3001);f.advance(3001);room.players.forEach(p=>{p.alive=false;});f.advance(33);assert.equal(room.roundWinner,null);assert.deepEqual(room.scores,[0,1]);
+});
+test('host disconnect transfers authority, cancels countdown, reserves identity and resume does not reclaim host',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client();const c=await cmd(a,'room:create',{character:'fox'});const joined=await cmd(b,'room:join',{code:c.room.code,character:'krecik'});const room=f.arena.rooms.get(c.room.code);
+ await cmd(a,'room:ready');await cmd(b,'room:ready');await cmd(a,'room:start');const gone=once(f.arena.io.sockets.sockets.get(a.id),'disconnect');a.disconnect();await gone;assert.equal(room.phase,'lobby');assert.equal(room.hostId,joined.playerId);assert.ok(room.players.every(p=>!p.ready));assert.equal((await cmd(b,'room:start')).ok,false);
+ const r=await f.client();const resumed=await cmd(r,'room:resume',{code:c.room.code,token:c.token});assert.equal(resumed.playerId,c.playerId);assert.equal(resumed.room.hostId,joined.playerId);assert.equal((await cmd(r,'room:start')).ok,false);
+ await cmd(r,'room:ready');await cmd(b,'room:ready');assert.equal((await cmd(b,'room:start')).ok,true);f.advance(3001);await cmd(r,'room:leave');assert.equal(room.phase,'results');assert.equal(room.winner,1);
+});
+test('concurrent exclusive picks cannot collide and membership changes reset readiness',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client();const c=await cmd(a,'room:create',{character:'fox'});await cmd(a,'room:ready');await cmd(b,'room:join',{code:c.room.code,character:'krecik'});const room=f.arena.rooms.get(c.room.code);assert.equal(room.players[0].ready,false);
+ const results=await Promise.all([cmd(a,'room:select',{character:'janosik'}),cmd(b,'room:select',{character:'janosik'})]);assert.equal(results.filter(r=>r.ok).length,1);assert.equal(new Set(room.players.map(p=>p.character)).size,2);
+});

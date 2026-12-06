@@ -24,18 +24,18 @@ Requested order. Completed items are checked; remaining items are planned.
 
 ## 3. UI and full room/lobby flow
 
-The existing private 1v1 prototype provides a starting point for this work.
+Implemented: public/private 1v1 and 2v2 lobbies with server-validated host starts.
 
-- [ ] Design and polish room creation, room discovery/joining and private invites.
-- [ ] Add team selection for the agreed 1v1/2v2 formats, exclusive character picks,
+- [x] Design and polish room creation, room discovery/joining and private invites.
+- [x] Add team selection for the agreed 1v1/2v2 formats, exclusive character picks,
   clear player slots, host identity and ready/not-ready states.
-- [ ] Add a host Start button. All required players must be ready and teams valid;
+- [x] Add a host Start button. All required players must be ready and teams valid;
   the server checks host permission and eligibility before starting the countdown.
-- [ ] Replace the prototype's automatic start when both players become ready with
+- [x] Replace the prototype's automatic start when both players become ready with
   the explicit host-start flow.
-- [ ] Handle team/character changes, leaving, reconnecting and host departure;
+- [x] Handle team/character changes, leaving, reconnecting and host departure;
   reset readiness where needed and prevent duplicate starts or conflicting picks.
-- [ ] Keep the server authoritative; the lobby host controls the start request,
+- [x] Keep the server authoritative; the lobby host controls the start request,
   while simulation and all match outcomes remain on the server.
 
 ## 4. Effects for the other abilities

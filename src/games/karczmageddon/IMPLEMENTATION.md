@@ -1,13 +1,15 @@
 # First playable milestones
 
-Next planned work: [TODO.md](TODO.md). Its release-to-fire mouse controls and
-explicit host-start lobby flow supersede the current behavior when implemented.
-Central client/server performance telemetry is also queued in TODO.md §6; no
-performance log collection has been implemented yet.
+Current playtest: public/private 1v1 and 2v2 with explicit host starts, exclusive
+character picks and teams. All four kits, mouse-release controls and readable
+health/effects are implemented. Central performance collection runs locally and
+on the Node server; see [TELEMETRY.md](TELEMETRY.md). Remaining physical-device
+checks are tracked in [TODO.md](TODO.md). The sections below retain milestone
+history; the latest updates supersede earlier prototype limitations.
 
 Authorized scope: implement, review, commit and push milestones 1–5 in order.
 Those milestones delivered the initial basic-attack 1v1 playtest. Full skill kits
-were added subsequently (see below); public room browsing and 2v2 remain later work. No remote deployment is requested.
+were added subsequently (see below), followed by public room browsing and 2v2. No remote deployment is requested.
 The later authorized map/concealment addition is recorded below.
 
 1. Complete — arena: shared primitive map, mirrored spawns, three routes and elevated camera.
@@ -229,3 +231,34 @@ room, match, phase and UTC-window filters. See TELEMETRY.md for commands, units,
 privacy and failure behavior. Browser practice produced actual frame/RTT records
 and a readable report; tests cover collection, validation, rotation and failures.
 Physical-phone overhead and multi-device network characterization remain playtests.
+
+## Batch update 2026-12-06 — item 3
+
+Public/private 1v1 and 2v2 lobbies now expose exclusive character cards, team slots,
+readiness, host identity and explicit Start. Public discovery lists only joinable
+public rooms; private invites remain separate. The host can change format and
+visibility in the lobby. Two-player formats cannot be chosen with more than two
+occupants. All admission and start conditions are checked on the server.
+
+Team capacity is enforced; temporarily unassign a slot to swap full teams. Picks,
+teams, settings and membership changes reset everyone's readiness. Ready is a
+toggle in lobby, not an auto-start trigger. A valid host start transitions once to
+countdown. Duplicate starts and non-host starts are rejected. Rematches require
+all votes plus explicit host start, or the host can return everyone to lobby.
+
+The first connected player inherits host on departure/disconnect; reconnecting
+retains player identity/pick/team but does not reclaim host. Countdown disconnects
+return to lobby and reset readiness; active matches retain the 15-second resume
+reservation and forfeit on expiry/explicit leave. Joins during matches are denied.
+
+2v2 has separate spawn positions for teammates. A round ends only when an entire
+team is eliminated; simultaneous elimination draws. Team health panels preserve
+concealed-enemy privacy. Telemetry windows retain phase/session context through
+these transitions. Logs are not exposed through public room listings.
+
+Validation: 71 tests pass and production build succeeds. Four browser clients
+joined via discovery/invites, selected all characters, swapped teams, readied and
+waited for the host start. Narrow/desktop layouts and in-game framing were
+reviewed. Automated sockets cover permissions, races, host migration, countdown
+cancellation, capacity and team elimination. Real phones and internet latency
+remain device/network playtests; no remote deployment was performed.
