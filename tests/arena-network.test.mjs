@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import test from 'node:test';
 import { io } from 'socket.io-client';
-import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.mjs';
+import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.ts';
 import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
 import { SPAWNS } from '../src/games/karczmageddon/shared/map.mjs';
 import { DT } from '../src/games/karczmageddon/shared/fighters.mjs';

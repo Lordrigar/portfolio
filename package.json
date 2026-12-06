@@ -4,14 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run build:server && vite build",
     "preview": "vite preview",
-    "start": "node server.js",
-    "test": "node --test tests/*.test.mjs",
+    "start": "node build/server/server.js",
+    "test": "node --import tsx --test tests/*.test.mjs",
     "audit:fox": "node scripts/audit-karczmageddon-models.mjs",
     "audit:models": "node scripts/audit-karczmageddon-models.mjs",
     "dev:game": "node scripts/dev-karczmageddon.mjs",
-    "report:game": "node scripts/report-karczmageddon.mjs"
+    "report:game": "node scripts/report-karczmageddon.mjs",
+    "build:server": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -28,11 +30,16 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
     "@vitejs/plugin-react": "^6.3.0",
     "gltf-validator": "^2.0.0-dev.3.10",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
     "vite": "^8.3.8"
   },
   "overrides": {
     "ws": "^8.23.1"
-  }
+  },
+  "type": "module"
 }

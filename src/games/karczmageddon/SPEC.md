@@ -425,8 +425,9 @@ Future integration checklist:
 - Add lazy frontend route, document title and Games library card.
 - Add `/games/karczmageddon` and trailing-slash form to production route allowlist;
   room invites can use `?room=...` without introducing dynamic path routes.
-- Copy required server/shared modules into the Docker runtime image; the current
-  runtime only copies `server.js`, dependencies and built static assets.
+- Compile the TypeScript server during the Docker build. Runtime copies
+  `build/server`, production dependencies and built static assets; shared source
+  for the telemetry report is also included. No TypeScript runner is needed.
 - Verify HTTPS/WSS upgrade forwarding and proxy timeouts; no extra public port
   is needed for the proposed same-origin Socket.IO setup.
 - Keep deployment configuration server-side; never embed secrets in Vite assets.

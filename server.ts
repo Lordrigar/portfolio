@@ -1,10 +1,10 @@
-const express = require('express');
-const path = require('node:path');
-const { createServer } = require('node:http');
-const { existsSync } = require('node:fs');
+import express from 'express';
+import path from 'node:path';
+import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 
-const port = process.env.PORT || 3000;
-const dist = path.join(__dirname, 'dist');
+const port = Number(process.env.PORT ?? 3000);
+const dist = path.resolve('dist');
 
 if (!existsSync(path.join(dist, 'index.html'))) {
   console.error('Missing production build. Run npm run build first.');
@@ -26,7 +26,7 @@ app.get(['/', '/games', '/games/', '/games/fox-adventure', '/games/fox-adventure
 });
 
 async function start() {
-  const { attachArenaServer } = await import('./src/games/karczmageddon/server/arena-server.mjs');
+  const { attachArenaServer } = await import('./src/games/karczmageddon/server/arena-server.ts');
   const server = createServer(app);
   const arena = attachArenaServer(server);
   app.get('/games/karczmageddon/health', (_req, res) => res.json(arena.metrics()));

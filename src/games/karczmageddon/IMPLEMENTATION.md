@@ -357,3 +357,25 @@ remain authoritative. Remote interpolation is unchanged. Regression tests cover
 30/60/120/144 Hz displays, irregular snapshot timing, release convergence,
 packet-rate-independent replay, cover/status locks and lifecycle resets.
 Physical-device/LAN feel still needs the next playtest.
+
+
+## TypeScript server
+
+The Express entry point (`server.ts`) and multiplayer server modules in
+`server/` use strict TypeScript. `server/types.ts` describes room/player state,
+commands, socket metadata and configuration; telemetry has typed sinks/options.
+Socket payloads remain untrusted and retain runtime validation. Shared browser
+simulation modules remain JavaScript for this incremental migration (`allowJs`,
+`checkJs: false`); they are copied into the emitted server dependency graph.
+
+- `npm run typecheck`: check server types without emitting files.
+- `npm run dev:game`: run the TypeScript backend through `node --import tsx`,
+  alongside Vite.
+- `npm test`: run existing tests against TypeScript source using the same loader.
+- `npm run build`: compile the server to `build/server`, then build the frontend.
+- `npm start`: run the emitted JavaScript with plain Node from the project root.
+
+TypeScript/tsx and type definitions are development dependencies. The Docker
+build compiles the server before installing production-only dependencies in the
+runtime stage; production does not load TypeScript or require `tsx`. Node's native
+type-stripping support is not required, preserving the existing Node minimum.

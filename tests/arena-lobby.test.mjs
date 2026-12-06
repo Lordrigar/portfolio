@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import test from 'node:test';
 import { io } from 'socket.io-client';
-import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.mjs';
+import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.ts';
 import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
 async function fixture(t){let now=1000;const http=createServer(),arena=attachArenaServer(http,{manual:true,now:()=>now});http.listen(0,'127.0.0.1');await once(http,'listening');const sockets=[];t.after(async()=>{sockets.forEach(s=>s.disconnect());await arena.close();});return {arena,get now(){return now;},advance(ms=1001){now+=ms;arena.step(now);},async client(){const s=io(`http://127.0.0.1:${http.address().port}`,{path:SOCKET_PATH,transports:['websocket'],reconnection:false,forceNew:true});await once(s,'connect');sockets.push(s);return s;}};}
 const cmd=(s,name,p={})=>s.timeout(2000).emitWithAck(name,p);
@@ -76,4 +76,15 @@ test('custom creation rules appear in discovery and joined room state',async t=>
  const created=await cmd(a,'room:create',{character:'fox',visibility:'public',settings});
  assert.deepEqual(created.room.settings,settings);assert.deepEqual((await cmd(b,'room:list')).rooms[0].settings,settings);
  assert.deepEqual((await cmd(b,'room:join',{code:created.room.code,character:'krecik'})).room.settings,settings);
+});
+
+test('TypeScript server still validates unknown command shapes and nested settings at runtime',async t=>{
+ const f=await fixture(t),a=await f.client();
+ for(const payload of [false,42,'room',[]])assert.equal((await cmd(a,'room:create',payload)).ok,false);
+ for(const settings of [null,[],false,'5'])assert.equal((await cmd(a,'room:create',{character:'fox',settings})).ok,false);
+ const created=await cmd(a,'room:create',{character:'fox',settings:{roundMinutes:2,wins:4}});assert.equal(created.ok,true);
+ assert.deepEqual(created.room.settings,{roundMinutes:2,wins:4});
+ const room=f.arena.rooms.get(created.room.code);
+ assert.equal((await cmd(a,'room:settings',{mode:'1v1',visibility:'public',settings:{wins:'3'}})).ok,false);
+ assert.deepEqual(room.settings,{roundMinutes:2,wins:4});
 });
