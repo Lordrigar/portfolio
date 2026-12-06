@@ -134,3 +134,41 @@
 
 /* Keep practice controls from covering held ability reach/landing previews. */
 .ka-game[data-aiming="true"] .ka-practice { opacity:.1; pointer-events:none; }
+/* Portfolio synthwave UI: shared chrome across menus, lobbies and match HUDs. */
+#root:has(.ka-game) { background:var(--neon-bg); }
+.ka-game { background:var(--neon-bg); color:var(--neon-text); }
+.ka-synth-backdrop { position:absolute; inset:0; z-index:1; isolation:isolate; background:var(--neon-bg); pointer-events:none; }.ka-synth-backdrop .synth-scene { opacity:.75; }
+.ka-game .ka-header { z-index:8; }.ka-header h1.neon-title { font-family:'Arial Black','Helvetica Neue',Arial,sans-serif; font-size:clamp(20px,3vw,30px); letter-spacing:-.05em; text-shadow:none; }
+.ka-header a,.ka-game button { border-color:#975894; background:#1b0c2aee; border-radius:3px; color:var(--neon-text); }
+.ka-header a:hover,.ka-game button:hover { background:#3a1548; border-color:var(--neon-pink); }
+.ka-game :focus-visible { outline-color:var(--neon-cyan); }
+.ka-game .ka-primary { border-color:#ed8bdc; color:#fff1fc; background:linear-gradient(135deg,#682a69,#441c58); box-shadow:0 0 20px #ec60ce22,inset 0 0 12px #ec60ce16; }.ka-game .ka-primary:hover { background:#7b347c; }
+.ka-game input,.ka-dialog select,.ka-practice select { border-color:#87548e; border-radius:3px; background:#11091f; color:var(--neon-text); accent-color:var(--neon-pink); }
+.ka-game input::placeholder { color:#b79acb; opacity:1; }
+.ka-game select { appearance:none; padding-right:32px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23f491df' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 11px center; }
+.ka-dialog,.ka-dialog.ka-hub,.ka-dialog.ka-lobby { border:1px solid #ba5bc499; border-radius:3px; background:linear-gradient(135deg,#211032f7,#11091ff7); box-shadow:var(--neon-shadow); }
+.ka-dialog h2 { color:#f6c2ee; font-family:'Arial Black','Helvetica Neue',Arial,sans-serif; font-style:italic; font-weight:900; letter-spacing:-.045em; }
+.ka-dialog .ka-kicker { color:var(--neon-pink); font:.75rem/1.5 ui-monospace,monospace; letter-spacing:.12em; }
+.ka-dialog h3 { color:#f5d6f1; font-size:1.05rem; }.ka-dialog label { color:#d5bde7; }
+.ka-panel { border-color:#7c438977; border-radius:3px; background:#150922aa; }
+.ka-page-links { display:flex; flex-wrap:wrap; gap:10px 18px; }.ka-game .ka-guide-link { color:var(--neon-cyan); font:.8rem/1.5 ui-monospace,monospace; text-underline-offset:4px; }.ka-lobby-heading .ka-page-links { justify-content:flex-end; max-width:240px; text-align:right; }
+.ka-game .ka-pick { border-color:#70457e; border-radius:3px; background:#241231; padding:10px; min-height:92px; }.ka-game .ka-pick[aria-pressed=true] { border-color:#f491df; box-shadow:inset 0 0 0 1px #f491df55,0 0 16px #f491df19; background:#422047; }.ka-pick small { color:#c5aed5; font-size:.75rem; }.ka-pick strong { font-size:.9rem; }
+.ka-game .ka-portrait { display:block; flex:0 0 52px; width:52px; height:70px; border:0; border-radius:0; background:radial-gradient(ellipse,#9358b332,transparent 70%); box-shadow:none; }.ka-portrait img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 3px 7px #0005); }
+.ka-character-note { background:#221030; border-color:var(--neon-pink); border-radius:0; }.ka-character-note strong { color:#f3c6ec; }.ka-character-note p,.ka-character-note small { color:#cbb6dd; font-size:.8rem; }
+.ka-divider { color:#bb9bcd; }.ka-divider:before,.ka-divider:after { background:#78458588; }.ka-dialog .ka-muted,.ka-muted { color:#bda4cf; }.ka-discovery>p { font-size:.9rem; }
+.ka-game .ka-public-room { background:#2a1538; border-color:#76427f; border-radius:3px; }.ka-public-room small { color:#cbb6dd; }.ka-public-room b { color:var(--neon-cyan); }
+.ka-team { background:#122336cc; border-color:#68cadb88; border-radius:3px; }.ka-team-1 { background:#2d1533cc; border-color:#ffac8299; }.ka-team-0 h3 { color:#9bdde9; }.ka-team-1 h3 { color:#ffbc9b; }
+.ka-slot { border-color:#8f63915c; background:#100b20bb; border-radius:3px; }.ka-slot-body>span { color:#d3bcdf; }.ka-slot-body b { color:#b8a5c9; }.ka-slot-body .ka-ready { color:#97e4ce; }.ka-slot-body .ka-absent { color:#ffb5a4; }.ka-empty-slot { color:#b6a2c9; background:#130b2280; }.ka-badge { border-radius:2px; color:#1e0a2c; background:#e9a1dc; }.ka-unassigned { border-color:#b478b2; border-radius:3px; background:#24112f; }
+.ka-lobby-footer { border-top-color:#82458288; }.ka-lobby-footer small,.ka-lobby details { color:#c4add7; }.ka-lobby-actions>span { font-size:.8rem; }
+.ka-practice,.ka-match-label,.ka-health-hud>div { background:#180c29ed; border:1px solid #ac63a6a6; border-radius:4px; box-shadow:0 0 20px #38133422; }
+.ka-practice strong { color:#ccebf1; }.ka-practice span { color:#cfb7de; }.ka-match-label { color:#ffe1fa; }.ka-match-label span { color:#c5aed5; }.ka-health-hud>div { border-color:#f2a78b; }.ka-health-hud .ka-own-health { border-color:#87dbe9; }.ka-health-hud span { color:#ddccec; }.ka-team-health+.ka-team-health { border-top-color:#81588b77; }
+.ka-round-banner { border-color:#ba5bc4bb; background:#1d0b2ef2; border-radius:3px; box-shadow:var(--neon-shadow); }.ka-round-banner strong,.ka-round-banner b,.ka-dialog .ka-final-score { color:#f8bcf0; }.ka-round-banner span { color:#d4bce2; }
+.ka-game .ka-ability { border-color:#87dbe9; border-radius:4px; background:#190d2bee; box-shadow:0 0 12px #5fe0f016; }.ka-game .ka-ult { border-color:#ed8bdc; box-shadow:0 0 12px #ed8bdc22; }.ka-ability b { color:var(--neon-cyan); }.ka-ult b { color:var(--neon-pink); }.ka-ability small { color:#d2b9e1; }.ka-abilities:has(button:active) { outline-color:var(--neon-pink); border-radius:4px; }
+.ka-game .ka-stick { border-color:#d4a0dbbb; background:#1b0c2b77; }.ka-stick-knob { background:#c9a9e3aa; }.ka-game .ka-stick-firing { border-color:#8edfea; background:#3c257daa; box-shadow:0 0 18px #65d8ee55; }
+.ka-reconnect { border:1px solid #f490cf; border-radius:3px; background:#46183f; }
+@media(max-width:700px){.ka-dialog.ka-hub,.ka-dialog.ka-lobby { padding:17px; }.ka-game .ka-pick { min-height:86px; }.ka-game .ka-portrait { flex-basis:42px; width:42px; height:60px; }.ka-slot { flex-direction:row; }.ka-slot .ka-portrait { display:block; flex-basis:32px; width:32px; height:46px; }.ka-slot-body strong { font-size:.8rem; }.ka-slot-body>span { font-size:.75rem; }.ka-page-links { gap:8px 14px; }.ka-lobby-heading .ka-page-links { max-width:140px; }.ka-lobby-heading .ka-guide-link { max-width:none; }.ka-dialog .ka-character-note p { font-size:.8rem; }}
+.ka-game:has(.ka-synth-backdrop) .ka-world { visibility:hidden; }
+.ka-overhead-health { background:#10091ff5; box-shadow:0 2px 6px #000b,0 0 10px #8f4ea72e; }.ka-overhead-track { background:#1a1027; }.ka-overhead-fill { background:#53bfc7; }.ka-is-enemy .ka-overhead-fill { background:#df8954; }.ka-low-health .ka-overhead-fill { background:#d94949; }.ka-overhead-shield { background:#3c245f; color:#d5faff; }
+.ka-game .ka-ability:disabled { opacity:.72; background:#180d29e8; border-color:#785275; }
+@media(max-width:420px){.ka-header h1.neon-title { font-size:clamp(14px,4.4vw,18px); }}
+@media(max-width:340px){.ka-header h1.neon-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }}

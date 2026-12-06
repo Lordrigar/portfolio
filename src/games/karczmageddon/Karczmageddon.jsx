@@ -1,3 +1,4 @@
+import { SynthwaveScene } from '../../SynthwaveLanding.jsx';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PCFShadowMap } from 'three';
@@ -23,7 +24,7 @@ export default function Karczmageddon() {
   const player = useRef({ ...SPAWNS[0] });
   const room = network.room;
   const ownRef = room ? network.entities.get(network.playerId) ?? player : player;
-  const guide = <Link className="ka-guide-link" to="/games/karczmageddon/characters/" target="_blank" rel="noopener noreferrer">Characters &amp; skills ↗</Link>;
+  const guide = <div className="ka-page-links"><Link className="ka-guide-link" to="/games/karczmageddon/about/" target="_blank" rel="noopener noreferrer">About the game</Link><Link className="ka-guide-link" to="/games/karczmageddon/characters/" target="_blank" rel="noopener noreferrer">Characters &amp; skills</Link></div>;
   const pick = <label>Character<select aria-label="Character" value={room?.practice ? room.players[0]?.character ?? character : character} disabled={network.busy} onChange={event => { event.currentTarget.blur(); setCharacter(event.target.value); if (room?.practice) network.request('room:select', { character: event.target.value }); }}>{Object.entries(FIGHTERS).map(([id, fighter]) => <option value={id} key={id}>{fighter.name} · {fighter.role}</option>)}</select></label>;
   const me = room?.players.find(p => p.id === network.playerId);
   useEffect(() => { setViewTeam(me?.team ?? 0); }, [me?.team]);
@@ -35,8 +36,9 @@ export default function Karczmageddon() {
   const resultTitle = room?.winner === null ? 'Match drawn' : room?.winner === me?.team ? 'Victory. Drinks on you!' : `${room ? winnerName(room.winner) : ''} wins`;
 
   return <main className="ka-game" data-aiming={Boolean(controls.aiming)}>
-    <header className="ka-header">{room ? <button disabled={network.busy} onClick={() => network.request('room:leave')}>{room.practice ? 'Menu' : 'Leave room'}</button> : <Link to="/games/">All games</Link>}<h1>Karczmageddon</h1><button aria-pressed={touch} onClick={() => setTouch(value => !value)}>Touch controls</button></header>
-    <div className="ka-world"><Canvas orthographic shadows={{ type: PCFShadowMap }} dpr={[1, 1.5]} camera={{ position: [0, 27, 19], near: 0.1, far: 100 }}><PerformanceSampler telemetry={network.telemetry}/><Arena playerRef={ownRef} team={viewTeam} /><MouseAim controls={controls} playerRef={ownRef} /><Suspense fallback={null}>{me && room?.phase==='playing' && <TargetPreview controls={controls} playerRef={ownRef} character={me.character} />}<WorldEffects localPlayerId={network.playerId} snapshot={room} receivedAt={network.latest.current?.at ?? performance.now()} />{room ? room.players.filter(p => p.visible !== false && network.entities.has(p.id)).map(p => <Combatant key={`${p.id}-${p.character}`} characterId={p.character} entityRef={network.entities.get(p.id)} team={p.team} allied={p.team === me?.team} local={p.id === network.playerId} />) : null}</Suspense></Canvas></div>
+    <header className="ka-header">{room ? <button disabled={network.busy} onClick={() => network.request('room:leave')}>{room.practice ? 'Menu' : 'Leave room'}</button> : <Link to="/games/">All games</Link>}<h1 className="neon-title">Karczmageddon</h1><button aria-pressed={touch} onClick={() => setTouch(value => !value)}>Touch controls</button></header>
+    {(!room||room.phase==='lobby'||room.phase==='results')&&<div className="ka-synth-backdrop"><SynthwaveScene/></div>}
+    <div className="ka-world"><Canvas frameloop={!room||room.phase==='lobby'||room.phase==='results'?'demand':'always'} orthographic shadows={{ type: PCFShadowMap }} dpr={[1, 1.5]} camera={{ position: [0, 27, 19], near: 0.1, far: 100 }}><PerformanceSampler telemetry={network.telemetry}/><Arena playerRef={ownRef} team={viewTeam} /><MouseAim controls={controls} playerRef={ownRef} /><Suspense fallback={null}>{me && room?.phase==='playing' && <TargetPreview controls={controls} playerRef={ownRef} character={me.character} />}<WorldEffects localPlayerId={network.playerId} snapshot={room} receivedAt={network.latest.current?.at ?? performance.now()} />{room ? room.players.filter(p => p.visible !== false && network.entities.has(p.id)).map(p => <Combatant key={`${p.id}-${p.character}`} characterId={p.character} entityRef={network.entities.get(p.id)} team={p.team} allied={p.team === me?.team} local={p.id === network.playerId} />) : null}</Suspense></Canvas></div>
     {!room && <PlayMenu network={network} nickname={nickname} setNickname={setNickname} character={character} setCharacter={setCharacter} code={code} setCode={setCode} guide={guide}/>}
     {room?.phase==='lobby' && <RoomLobby network={network} room={room} me={me} guide={guide}/>}
     {inMatch && <div className="ka-match-label">Round {room.round} · {room.scores.join(' : ')}<span>{room.phase === 'playing' ? `${clock(room.roundEndsAt)} · First to 3` : 'First to 3 round wins'}</span></div>}

@@ -296,3 +296,29 @@ Shield absorption and poison ticks count; fully prevented/zero damage does not.
 The reveal follows that actor, does not expose nearby teammates, and clears on
 round/practice reset. The server owns the timer; clients cannot request it.
 Action-triggered area reveals and neutral enemy HUDs remain as specified above.
+
+## Portfolio synthwave UI — 2026-12-06
+
+Games are stacked vertically, with a matching illustrated card for each title.
+Karczmageddon now has a game overview at `/games/karczmageddon/about/`, linked to
+play, character skills and the model lab. All game screens share the portfolio's
+chrome display headings, dark violet surfaces, pink/cyan accents and synthwave
+scene: menu, discovery, lobby, results, in-game HUD, guide and model lab.
+
+Four transparent PNG portraits were rendered from the existing character/weapon
+GLBs and prepared Idle clips, not new character designs. The small static images
+avoid loading 3D models for the game library and guide. To regenerate, run the
+Vite dev server, open `/scripts/render-karczmageddon-portraits.html`, and save each
+Download portrait link into `public/games/karczmageddon/portraits/`. The utility is
+not part of the production site. Camera framing keeps the melee weapons from
+covering character faces in the artwork.
+
+Gameplay, balance and server authority are unchanged. Menus/lobbies/results hide
+the 3D world behind the synthwave scene; the Canvas uses demand rendering there
+and switches back to continuous rendering for rounds. Navigation restores page
+position and character deep links scroll after the guide mounts.
+
+Validation: 78 tests and the production build pass. Browser review covers desktop
+and 381px layouts, images, navigation, guide anchors, model tools, and two-client
+ready/start/game/results transitions. Production route and portrait responses were
+checked independently. Real-phone touch/device checks remain in the playtest list.

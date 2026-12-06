@@ -1,5 +1,6 @@
+import { SynthwaveScene } from '../../SynthwaveLanding.jsx';
+import { GameNav, portraitUrl } from './NeonPage.jsx';
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { AnimationMixer, LoopOnce, LoopRepeat, PCFShadowMap, SkeletonHelper } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -158,15 +159,15 @@ function Asset({ asset, clip, playing, speed, repeat, seek, wireframe, skeleton,
 function Studio(props) {
   const groundY = audit.models.find(model => model.id === props.asset).bounds.min[1] - 0.025;
   return <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 1.75]} camera={{ position: [3.4, 2.5, 4.8], fov: 36, near: 0.01, far: 60 }} fallback={<p role="alert">WebGL is unavailable in this browser.</p>}>
-    <color attach="background" args={['#111722']} />
+    <color attach="background" args={['#10091d']} />
     <ambientLight intensity={0.8} />
-    <hemisphereLight args={['#dce8ff', '#55503a', 1.2]} />
+    <hemisphereLight args={['#ebddff', '#332440', 1.2]} />
     <directionalLight position={[3, 6, 4]} intensity={3} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={4} shadow-camera-bottom={-4} shadow-bias={-0.0004} />
-    <directionalLight position={[-3, 3, -3]} intensity={1.7} color="#a6c4ff" />
+    <directionalLight position={[-3, 3, -3]} intensity={1.7} color="#c37fff" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, groundY, 0]} receiveShadow>
-      <planeGeometry args={[80, 80]} /><meshStandardMaterial color="#202b3a" roughness={1} />
+      <planeGeometry args={[80, 80]} /><meshStandardMaterial color="#190d29" roughness={1} />
     </mesh>
-    {props.grid && <gridHelper args={[12, 24, '#627180', '#303f50']} position={[0, groundY + 0.005, 0]} />}
+    {props.grid && <gridHelper args={[12, 24, '#a45ab0', '#40234f']} position={[0, groundY + 0.005, 0]} />}
     <CameraRig view={props.view} asset={props.asset} rotate={props.rotate} reset={props.reset} />
     <Suspense fallback={null}><Asset {...props} /></Suspense>
   </Canvas>;
@@ -212,12 +213,12 @@ export default function ModelPreview() {
   };
   const toggle = (label, checked, setter) => <label className="kp-check"><input type="checkbox" checked={checked} onChange={event => setter(event.target.checked)} />{label}</label>;
 
-  return <main className="kp-page">
+  return <main className="kp-page neon-page"><SynthwaveScene/><GameNav current="models"/>
     <header className="kp-header">
-      <div><Link to="/games/">Portfolio / Games</Link><p className="kp-eyebrow">KARCZMAGEDDON · ASSET REVIEW</p><h1>Meet the roster.</h1></div>
+      <div><p className="kp-eyebrow">KARCZMAGEDDON · ASSET REVIEW</p><h1 className="neon-title">The character lab.</h1></div>
       <span className="kp-badge">{characters.length} characters · {TOTAL_CLIPS} clips</span>
     </header>
-    <nav className="kp-roster" aria-label="Character selection">{characters.map(item => <button key={item.id} aria-pressed={owner === item.id} onClick={() => chooseCharacter(item.id)}>{item.label}<small>{item.role}</small></button>)}</nav>
+    <nav className="kp-roster" aria-label="Character selection">{characters.map(item => <button key={item.id} aria-pressed={owner === item.id} onClick={() => chooseCharacter(item.id)}><img src={portraitUrl(item.id)} alt="" width="512" height="512"/><span>{item.label}<small>{item.role}</small></span></button>)}</nav>
     <div className="kp-layout">
       <section className="kp-viewer" aria-label="Interactive model preview">
         <div className="kp-toolbar">
@@ -243,7 +244,7 @@ export default function ModelPreview() {
         </section>
         <section><h2>Animation clips</h2><div className="kp-clips"><button disabled={!isCharacter} aria-pressed={clip === 'RestPose'} onClick={() => changeClip('RestPose')}>Rest pose</button>{characterAudit.clips.map(item => <button key={item.name} disabled={!isCharacter} aria-pressed={clip === item.name} onClick={() => changeClip(item.name)}>{item.name}<small>{item.duration.toFixed(2)}s</small></button>)}</div></section>
         <section><h2>Inspection tools</h2><div className="kp-checks">{toggle('Wireframe', wireframe, setWireframe)}{toggle('Show skeleton', skeleton, setSkeleton)}{toggle('Hold matching weapon', heldWeapon, setHeldWeapon)}{toggle('Repeat clip', repeat, setRepeat)}{toggle('Show ground grid', grid, setGrid)}{toggle('Auto orbit', rotate, setRotate)}</div><p className="kp-note">Krecik and Janosik use adjusted forward grips and two-arm poses. Unarmed Janosik clips hide the axe; Rest pose shows the original unarmed bind pose. Projectile release and gameplay effects are not simulated. Grid squares are 0.5 units.</p></section>
-        <section className="kp-findings"><h2>Review notes</h2><ul><li>Blended weights are present; inspect joints, weapon grips and foot contact in motion.</li><li>Check each silhouette from Arena and Top views.</li><li>These are asset clips, not working skills. Leap arcs, projectiles and effects still need runtime integration.</li></ul><details><summary>Clip completeness</summary><p>{characterAudit.missingClips.length ? `Missing: ${characterAudit.missingClips.join(' · ')}` : `All ${characterAudit.requiredClips.length} required ${character.label} clips are present.`}</p></details><details><summary>File validation</summary>{audit.models.filter(item => [owner, ...character.props].includes(item.id)).map(item => <p key={item.id}>{assets.find(entry => entry.id === item.id).label}: {item.validation.errors} errors, {item.validation.warnings} warnings.</p>)}<p>Empty hand socket and secondary-grip markers are intentional.</p></details></section>
+        <section className="kp-findings"><h2>Review notes</h2><ul><li>Blended weights are present; inspect joints, weapon grips and foot contact in motion.</li><li>Check each silhouette from Arena and Top views.</li><li>This lab previews asset clips. Use arena practice to test working skills, leap arcs, projectiles and effects.</li></ul><details><summary>Clip completeness</summary><p>{characterAudit.missingClips.length ? `Missing: ${characterAudit.missingClips.join(' · ')}` : `All ${characterAudit.requiredClips.length} required ${character.label} clips are present.`}</p></details><details><summary>File validation</summary>{audit.models.filter(item => [owner, ...character.props].includes(item.id)).map(item => <p key={item.id}>{assets.find(entry => entry.id === item.id).label}: {item.validation.errors} errors, {item.validation.warnings} warnings.</p>)}<p>Empty hand socket and secondary-grip markers are intentional.</p></details></section>
       </aside>
     </div>
   </main>;

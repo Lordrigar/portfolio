@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import './synthwave.css';
+import './neon-ui.css';
 
 function Palm() {
   return <svg viewBox="0 0 240 320" aria-hidden="true" focusable="false">

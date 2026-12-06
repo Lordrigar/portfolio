@@ -126,3 +126,11 @@ see TELEMETRY.md for operation and measurement definitions.
 - [ ] Review the new indicators and bush spotting on real phones during playtesting.
 
 - [x] Enemy damage briefly reveals the struck character in bushes; repeated hits and poison refresh it.
+
+## 8. Portfolio neon synthwave UI
+
+- [x] Stack game-library entries and add matching Karczmageddon artwork.
+- [x] Add an illustrated game overview and redesign character/skill pages.
+- [x] Apply shared synthwave styling to menu, discovery, lobby, results and HUD.
+- [x] Restyle the model lab and use actual character portraits in selection.
+- [x] Review desktop/narrow layouts, navigation, character anchors and match flow.

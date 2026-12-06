@@ -621,3 +621,13 @@ Shield absorption and poison ticks count; fully prevented/zero damage does not.
 The reveal follows that actor, does not expose nearby teammates, and clears on
 round/practice reset. The server owns the timer; clients cannot request it.
 Action-triggered area reveals and neutral enemy HUDs remain as specified above.
+
+## Portfolio UI direction — 2026-12-06
+
+Use the portfolio's existing neon synthwave style across all game-related pages
+and new screens: dark violet panels, chrome italic display typography, pink/cyan
+borders and accents, and the existing stars/sun/grid scene. Stack game-library
+cards and give both games small character artwork. Include a game overview,
+illustrated character/skill guide, and matching model-lab/menu/lobby/results/HUD
+styling. Character thumbnails use the existing models. Preserve gameplay rules,
+readable combat/team cues, responsive layouts, keyboard focus and reduced motion.

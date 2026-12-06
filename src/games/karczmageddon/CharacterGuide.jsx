@@ -1,4 +1,7 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { SynthwaveScene } from '../../SynthwaveLanding.jsx';
+import { GameNav, GameFooter, portraitUrl } from './NeonPage.jsx';
 import { FIGHTERS, KITS } from './shared/fighters.mjs';
 import './character-guide.css';
 const descriptions = {
@@ -8,14 +11,16 @@ const descriptions = {
   'gypsy-king': { icon:'♛', intro:'The tavern’s self-appointed monarch. Control a fight with gold coins, a poisonous royal presence and an unexpectedly effective lecture.', basic:'Throw a gold coin straight ahead. Coins stop at an enemy or cover.', skill:'Leave a poisonous mist trail for a short duration. Repeated exposure from your trail does not stack damage; lingering in it builds up a brief slow.', ultimate:'Telegraph a cone ahead, then deliver a History Lecture. Enemies caught in the cone are stunned for two seconds. Damage does not wake them, and walls block the lecture.', tip:'Use your trail to discourage pursuit, then turn and lecture enemies who commit to following.' },
 };
 export default function CharacterGuide(){
-  return <main className="ka-guide">
-    <header><Link to="/games/karczmageddon/">← Back to arena</Link><span>THE TAVERN FIELD GUIDE</span></header>
-    <section className="ka-guide-intro"><p>Karczmageddon</p><h1>Know your troublemakers.</h1><p>Four characters. A basic attack, one skill and one ultimate each. These are the current playtest kits; balance may change.</p><nav aria-label="Characters">{Object.entries(FIGHTERS).map(([id,f])=><a href={`#${id}`} key={id}>{f.name}</a>)}</nav></section>
-    <div className="ka-guide-roster">{Object.entries(FIGHTERS).map(([id,f])=>{const info=descriptions[id],kit=KITS[id];return <article id={id} key={id} style={{'--fighter-color':{fox:'#dfb56a',krecik:'#9dc5a3',janosik:'#85c9df','gypsy-king':'#c3a2dd'}[id]}}>
-      <div className="ka-guide-identity"><span aria-hidden="true">{info.icon}</span><div><p>{f.role} · {f.maxHp} health</p><h2>{f.name}</h2></div></div><p>{info.intro}</p>
+  const {hash}=useLocation();
+  useEffect(()=>{if(hash)document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();},[hash]);
+  return <main className="ka-guide neon-page"><SynthwaveScene/>
+    <GameNav current="characters"/><div className="neon-content">
+    <section className="ka-guide-intro"><p className="neon-eyebrow">Karczmageddon / Character field guide</p><h1 className="neon-title">Know your troublemakers.</h1><p>Four characters. A basic attack, one skill and one ultimate each. These are the current playtest kits; balance may change.</p><nav aria-label="Characters">{Object.entries(FIGHTERS).map(([id,f])=><a href={`#${id}`} key={id}>{f.name}</a>)}</nav></section>
+    <div className="ka-guide-roster">{Object.entries(FIGHTERS).map(([id,f])=>{const info=descriptions[id],kit=KITS[id];return <article id={id} key={id} style={{'--fighter-color':{fox:'#f497c8',krecik:'#a5a2ed',janosik:'#87dbe9','gypsy-king':'#edb6ff'}[id]}}>
+      <div className="ka-guide-profile"><div className="ka-guide-portrait"><img src={portraitUrl(id)} alt={`${f.name} with their signature weapon`} width="512" height="512" loading="lazy"/></div><div className="ka-guide-identity"><div><p>{f.role} · {f.maxHp} health</p><h2>{f.name}</h2></div><p>{info.intro}</p></div></div>
       <dl><dt><b>ATTACK</b> Basic attack</dt><dd>{info.basic}</dd><dt><b>E</b> {kit.skill} <small>{kit.cooldown/1000}s cooldown</small></dt><dd>{info.skill}</dd><dt><b>Q</b> {kit.ultimate}</dt><dd>{info.ultimate}</dd></dl><aside>{info.tip}</aside>
     </article>;})}</div>
     <section className="ka-guide-rules"><h2>A few rules of the tavern.</h2><p><strong>Desktop:</strong> WASD or arrows move, mouse aims. Hold left click to preview an attack and release to fire once; holding does not repeat fire. Hold E/Q to preview reach and the affected area, release to cast; Escape cancels. Charge shows its lane and stopping stomp; self abilities show their footprint.</p><p><strong>Touch:</strong> left stick moves. The right stick rotates and aims while inside the rim; pull it to the edge to fire. Drag an ability button to target and release to cast. Drag far away to cancel.</p><p><strong>Ultimates:</strong> earn charge from enemy health damage and time alive in combat. Unused charge carries between rounds and resets each match. Practice offers a refill button.</p><p><strong>Bushes:</strong> conceal you from distant enemies. A living enemy within a short distance in the same bush can spot you, with clear line of sight. Attacking or using an ability exposes a small surrounding area, including a teammate hiding beside you. Taking enemy damage reveals the struck character for 1.5 seconds; further hits, including poison ticks, refresh it.</p><p><strong>Current matches:</strong> public or private 1v1 and 2v2, first to three round wins, no respawns within a round. Everyone readies up, then the host starts. In 2v2, eliminate the entire enemy team to win a round.</p></section>
-    <footer><Link to="/games/karczmageddon/">Back to the arena →</Link></footer>
+    </div><GameFooter/>
   </main>;
 }

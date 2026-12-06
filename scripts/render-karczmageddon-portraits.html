@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Karczmageddon portrait renderer</title>
+<style>body{margin:0;padding:24px;background:#10091d;color:#fcecff;font:16px system-ui}main{display:flex;flex-wrap:wrap;gap:20px}figure{margin:0}canvas{display:block;width:320px;height:320px;background:radial-gradient(#382047,#10091d)}figcaption{padding:10px}</style>
+<h1>Roster portrait rendering</h1><p>Transparent PNG renders from the existing GLB models and prepared Idle clips.</p><main id="portraits"></main>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {characters,assets,defaultProp} from '/src/games/karczmageddon/asset-catalog.mjs';
+import {prepareWeaponAnimations,fitWeaponToGrip} from '/src/games/karczmageddon/weapon-poses.mjs';
+const loader=new GLTFLoader();
+for(const character of characters){
+ const figure=document.createElement('figure'),canvas=document.createElement('canvas'),caption=document.createElement('figcaption');
+ canvas.id=character.id;caption.textContent=`${character.label} — rendering`;figure.append(canvas,caption);document.querySelector('#portraits').append(figure);
+ const source=await loader.loadAsync(character.url),model=clone(source.scene),clips=prepareWeaponAnimations(source,character.id);
+ const mixer=new THREE.AnimationMixer(model);mixer.clipAction(clips.find(c=>c.name==='Idle')).play();mixer.update(.18);
+ const prop=assets.find(a=>a.id===defaultProp(character.id,'Idle')),weapon=(await loader.loadAsync(prop.url)).scene;
+ fitWeaponToGrip(weapon,character.id);model.getObjectByName('Socket_Hand_R').add(weapon);model.updateMatrixWorld(true);
+ const scene=new THREE.Scene();scene.add(model,new THREE.AmbientLight('#e5d7ff',1.6),new THREE.HemisphereLight('#ffffff','#302342',1.4));
+ for(const [color,intensity,position]of [['#ffffff',3,[3,5,5]],['#6be8ff',2,[-4,3,1]],['#ed57d4',2.4,[2,3,-4]]]){const light=new THREE.DirectionalLight(color,intensity);light.position.set(...position);scene.add(light);}
+ const bounds=new THREE.Box3().setFromObject(model,true),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+ const camera=new THREE.PerspectiveCamera(30,1,.01,100),distance=Math.max(size.y,size.x)*1.12/(2*Math.tan(Math.PI/12));
+ camera.position.copy(center).add(new THREE.Vector3(1.8,['krecik','janosik'].includes(character.id)?4.3:.85,5).normalize().multiplyScalar(distance));camera.lookAt(center);
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(512,512);renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.render(scene,camera);
+ const download=document.createElement('a');download.href=canvas.toDataURL('image/png');download.download=character.id+'.png';download.textContent=`Download ${character.label} portrait`;download.style.color='#87dbe9';figure.append(download);
+ caption.textContent=`${character.label} — ready`;
+}
+</script></html>
