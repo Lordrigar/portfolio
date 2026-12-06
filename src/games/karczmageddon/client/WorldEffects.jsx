@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { AbilityArea, AbilityTrail, ActorAbility, MistParticles } from './AbilityEffects.jsx';
 import { EchoTrail, EchoReady, LectureArea } from './UltimateEffects.jsx';
 import { FIGHTERS } from '../shared/fighters.mjs';
 const urls = {bottle:'/games/karczmageddon/models/weapons/fox/fox-bottle.glb',restorative:'/games/karczmageddon/models/weapons/fox/fox-restorative-bottle.glb',coin:'/games/karczmageddon/models/weapons/gypsy-king/king-coin.glb',axe:'/games/karczmageddon/models/weapons/janosik/janosik-ciupaga.glb'};
@@ -14,7 +15,8 @@ function Projectile({ shot, receivedAt, serverNow }) {
     art.current.rotation.x += dt * 13;
     art.current.rotation.z += dt * 7;
   });
-  return <group ref={group} position={[shot.x, 0.95, shot.z]}>{shot.kind==='echo'&&<EchoTrail shot={shot} serverNow={serverNow} receivedAt={receivedAt}/>}<group ref={art}>{shot.kind==='echo'?<mesh><torusGeometry args={[.55,.09,6,16,Math.PI]}/><meshBasicMaterial color="#8ce9fb"/></mesh>:<primitive object={model} dispose={null} />}</group><mesh><sphereGeometry args={[0.14, 6, 4]} /><meshBasicMaterial color={shot.kind === 'bottle' ? '#b5e56b' : '#ffe37d'} transparent opacity={0.35} /></mesh></group>;
+  return <group ref={group} position={[shot.x, 0.95, shot.z]}>{['restorative','axe'].includes(shot.kind)&&shot.phase!=='pause'&&<AbilityTrail kind={shot.kind==='axe'?(shot.phase==='return'?'axe-return':'axe'):shot.kind} aimX={shot.trailAimX??shot.vx} aimZ={shot.trailAimZ??shot.vz} serverNow={serverNow} receivedAt={receivedAt}/>}
+    {shot.kind==='echo'&&<EchoTrail shot={shot} serverNow={serverNow} receivedAt={receivedAt}/>}<group ref={art}>{shot.kind==='echo'?<mesh><torusGeometry args={[.55,.09,6,16,Math.PI]}/><meshBasicMaterial color="#8ce9fb"/></mesh>:<primitive object={model} dispose={null} />}</group><mesh><sphereGeometry args={[0.14, 6, 4]} /><meshBasicMaterial color={shot.kind === 'bottle' ? '#b5e56b' : '#ffe37d'} transparent opacity={0.35} /></mesh></group>;
 }
 export default function WorldEffects({ snapshot, receivedAt, localPlayerId }) {
   if (!snapshot) return null;
@@ -22,8 +24,14 @@ export default function WorldEffects({ snapshot, receivedAt, localPlayerId }) {
     {(snapshot.projectiles ?? []).map(shot => <Projectile key={shot.id} shot={shot} receivedAt={receivedAt} serverNow={snapshot.now} />)}
     {(snapshot.players??[]).filter(p=>p.visible!==false&&p.character==='janosik'&&p.echoSwings>0&&p.ultimateUntil>snapshot.now).map(p=><EchoReady key={`echo-ready-${p.id}`} player={p} local={p.id===localPlayerId} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
     {(snapshot.effects??[]).filter(e=>e.kind.startsWith('lecture')&&e.expiresAt>snapshot.now).map(effect=><LectureArea key={`lecture-${effect.id}`} effect={effect} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
-    {(snapshot.axeThrows ?? []).map(axe=><Projectile key={`axe-${axe.id}`} shot={{...axe,kind:'axe'}} receivedAt={receivedAt}/>)}
-    {(snapshot.effects ?? []).filter(effect=>!effect.kind.startsWith('lecture')&&effect.expiresAt>snapshot.now).map(effect=><group key={`effect-${effect.id}`} position={[effect.x,.95,effect.z]} rotation={[0,Math.atan2(effect.aimX??0,effect.aimZ??1),0]}><mesh rotation={[-Math.PI/2,0,0]}><ringGeometry args={[effect.kind==='landing'?effect.radius-.08:.1,effect.radius,36]}/><meshBasicMaterial color={effect.kind==='heal'?'#99f3b8':effect.kind==='shield'?'#9ce4f2':'#ffe19d'} transparent opacity={effect.kind==='landing'?.65:.3} depthWrite={false}/></mesh></group>)}
+    {(snapshot.players??[]).filter(p=>p.visible!==false&&p.alive).map(p=><ActorAbility key={`ability-${p.id}`} player={p} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
+    <MistParticles zones={snapshot.zones??[]} serverNow={snapshot.now} receivedAt={receivedAt}/>
+    {(snapshot.axeThrows ?? []).map(axe=>{
+      const owner=snapshot.players.find(p=>p.id===axe.ownerId&&p.visible!==false);
+      const x=axe.phase==='return'?owner?.x:axe.targetX,z=axe.phase==='return'?owner?.z:axe.targetZ;
+      return <Projectile key={`axe-${axe.id}`} shot={{...axe,kind:'axe',trailAimX:(x??axe.x)-axe.x,trailAimZ:(z??axe.z)-axe.z}} receivedAt={receivedAt} serverNow={snapshot.now}/>;
+    })}
+    {(snapshot.effects ?? []).filter(effect=>!effect.kind.startsWith('lecture')&&effect.expiresAt>snapshot.now).slice(-12).map(effect=><AbilityArea key={`effect-${effect.id}`} effect={effect} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
     {(snapshot.reveals ?? []).filter(area => area.expiresAt > snapshot.now).map(area => <mesh key={`reveal-${area.id}`} position={[area.x, 0.95, area.z]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[area.radius - 0.06, area.radius, 36]} /><meshBasicMaterial color="#ffdb8a" transparent opacity={0.65} depthWrite={false} /></mesh>)}
     {(snapshot.zones ?? []).map(zone => <group key={zone.id} position={[zone.x, 0.065, zone.z]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[zone.radius, 24]} /><meshBasicMaterial color={zone.kind==='mist'?'#9b66b2':'#749c32'} transparent opacity={0.7} depthWrite={false} /></mesh>

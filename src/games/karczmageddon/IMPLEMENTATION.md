@@ -193,3 +193,15 @@ Krecik/Janosik primary and empowered swings use an 88-degree weapon yaw sweep
 Throw and other skill poses retain their previous amplitude. Combat range, arcs,
 damage and collision are unchanged. Sampled grip/weapon-head clearance checks and
 stationary/moving/recovery pose regressions pass. Imported GLBs remain unchanged.
+
+## Batch update 2026-12-06 — item 4
+
+Heal impacts show mint crosses and rising motes, restorative bottles carry a mint
+trail, and shields/transformation have blue orbiting particles and expiry wisps.
+Charge produces ground dust; landing has a persistent warning perimeter, followed
+by an expanding impact pulse and debris. Axes distinguish outward and return
+trails, impact and catch. King mist uses one bounded batch for recent patches.
+Actor-attached effects require visible player state; transient effects use server
+event lifetimes and clear with rounds. No damage/timing/range changes. Rules and
+visibility regressions, build and browser cast checks pass; real-phone performance
+remains part of device playtesting.

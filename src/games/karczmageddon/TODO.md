@@ -40,12 +40,13 @@ The existing private 1v1 prototype provides a starting point for this work.
 
 ## 4. Effects for the other abilities
 
-- [ ] Extend readable particles and area indicators to Fox's heal/transformation,
+- [x] Extend readable particles and area indicators to Fox's heal/transformation,
   Krecik's charge/stomp/leap and Janosik's throw/return, alongside the existing
   Janosik/King ultimate effects.
-- [ ] Distinguish targeting, activation, impact and lingering effect states.
-- [ ] Match effect areas/timing to server-owned gameplay and preserve bush privacy.
-- [ ] Check clarity and particle cost on desktop and real phones.
+- [x] Distinguish targeting, activation, impact and lingering effect states.
+- [x] Match effect areas/timing to server-owned gameplay and preserve bush privacy.
+- [x] Review desktop/browser clarity; cap transient bursts and batch mist particles.
+- [ ] Validate sustained particle cost and clarity on real phones during playtesting.
 
 ## 5. Health bars and character framing
 

@@ -31,7 +31,7 @@ export default function TargetPreview({controls,playerRef,character}){
     }
     const dx=(input.targetX??p.x+p.aimX*kit.range)-p.x,dz=(input.targetZ??p.z+p.aimZ*kit.range)-p.z,d=Math.hypot(dx,dz),scale=d>kit.range?kit.range/d:1;
     const target=resolvePosition(p.x+dx*scale,p.z+dz*scale);
-    ring.current.material.color.set(character==='janosik'&&kind==='skill'&&!lineOfSight(p,target)?'#ff806b':'#9ce4f2');
+    ring.current.material.color.set(character==='janosik'&&kind==='skill'&&!lineOfSight(p,target)?'#ff806b':character==='fox'&&kind==='skill'?'#8affbd':character==='krecik'&&kind==='ult'?'#ffbb72':'#9ce4f2');
     const self=(character==='fox'&&kind==='ult')||(character==='krecik'&&kind==='skill')||(character==='gypsy-king'&&kind==='skill')||(character==='janosik'&&kind==='ult');
     ring.current.position.set(self?p.x:target.x,.98,self?p.z:target.z);
     ring.current.scale.setScalar(character==='krecik'&&kind==='ult'?kit.slamRadius:character==='fox'?(kind==='skill'?kit.healRadius:kit.allyRange):1);

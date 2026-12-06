@@ -144,7 +144,7 @@ export function stepAbilities(world, dt, now, hits) {
     const end={x:axe.x+(distance?dx/distance*step:0),z:axe.z+(distance?dz/distance*step:0)};
     for (const enemy of world.players) if (enemy.alive&&enemy.team!==axe.team&&!axe.hitIds.includes(enemy.id)&&segmentCircle(axe,end,enemy,ARENA.playerRadius+0.25)!==null&&lineOfSight(axe,enemy)) { axe.hitIds.push(enemy.id);hits.push([enemy,axe.phase==='out'?KITS.janosik.throwDamage:KITS.janosik.returnDamage,owner.id]); }
     Object.assign(axe,end);
-    if(distance<=step+0.001){ if(axe.phase==='out'){axe.phase='pause';axe.pauseUntil=now+250;addEffect(world,'axe-impact',axe,1,now);radial(world,{...axe,id:owner.id},1,8,hits);} else {owner.axeAway=false;animate(owner,'CatchAxe',now);continue;} }
+    if(distance<=step+0.001){ if(axe.phase==='out'){axe.phase='pause';axe.pauseUntil=now+250;addEffect(world,'axe-impact',axe,1,now);radial(world,{...axe,id:owner.id},1,8,hits);} else {owner.axeAway=false;animate(owner,'CatchAxe',now);addEffect(world,'axe-catch',owner,.6,now,350);continue;} }
     throws.push(axe);
   }
   world.axeThrows=throws;
