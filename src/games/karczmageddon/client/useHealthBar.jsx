@@ -31,10 +31,10 @@ export function useHealthBar({ color, local, allied }) {
     if(stamp===last.current)return;last.current=stamp;
     n.root.style.setProperty('--health-team',color);
     n.root.classList.toggle('ka-low-health',hp/max<=.25);n.root.classList.toggle('ka-is-enemy',!allied);
-    n.tag.textContent=p.alive===false?'KNOCKED OUT':`${relation}${p.concealed?' · CONCEALED':''}`;
+    n.tag.textContent=p.alive===false?'KNOCKED OUT':`${relation}${allied&&p.concealed?' · BUSH COVER':''}`;
     n.fill.style.width=`${Math.max(0,Math.min(100,p.hp/p.maxHp*100))}%`;
     n.numbers.textContent=`${hp} / ${max}`;
     n.shield.hidden=shield===0;n.shield.textContent=`+${shield} SHIELD`;
-    n.root.setAttribute('aria-label',`${p.nickname??p.character}: ${hp} of ${max} health${shield?`, ${shield} shield`:''}${p.concealed?', concealed':''}`);
+    n.root.setAttribute('aria-label',`${p.nickname??p.character}: ${hp} of ${max} health${shield?`, ${shield} shield`:''}${allied&&p.concealed?', in bush cover':''}`);
   };
 }

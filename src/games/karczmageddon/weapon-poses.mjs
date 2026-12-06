@@ -9,8 +9,12 @@ export const weaponGrip = {
 };
 const armNames = ['UpperArm_R', 'Forearm_R', 'Hand_R', 'UpperArm_L', 'Forearm_L', 'Hand_L'];
 const rad = Math.PI / 180;
+// Hidden actors remount when spotted. Reuse their immutable prepared clips rather
+// than rebaking both-hand IK on every visibility transition.
+const preparedCache = new WeakMap();
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = t => t * t * (3 - 2 * t);
+const swingSweep = t => interpolate([[0,0],[.22,-1],[.32,-1],[.52,1],[.62,1],[1,0]],t);
 const swings = new Set(['AttackHammer', 'AttackAxeA', 'AttackAxeB', 'AttackEcho']);
 const excluded = name => name === 'Knockout' || name === 'AttackFist' || name.startsWith('Unarmed');
 
@@ -25,13 +29,13 @@ function weaponPose(name, t) {
   let yaw = 0, pitch = 45, roll = -12, x = 0, y = 0, z = 0;
   if (swings.has(name) || name === 'SkillThrow') {
     const side = name === 'AttackAxeB' ? -1 : 1;
-    const sweep = interpolate([[0, 0], [0.24, -1], [0.64, 1], [1, 0]], t) * side;
+    const sweep = (swings.has(name)?swingSweep(t):interpolate([[0,0],[.24,-1],[.64,1],[1,0]],t))*side;
     const bigSwing = swings.has(name);
-    yaw = (bigSwing ? 44 : 26) * sweep;
-    pitch = 45 + (bigSwing ? 22 : 12) * Math.sin(Math.PI * t);
-    roll = -12 + (bigSwing ? 24 : 15) * sweep;
-    x = (bigSwing ? 0.065 : 0.025) * sweep;
-    z = (bigSwing ? 0.065 : 0.025) * Math.sin(Math.PI * t);
+    yaw = (bigSwing ? (name==='AttackHammer'?56:60) : 26) * sweep;
+    pitch = 45 + (bigSwing ? 30 : 12) * Math.sin(Math.PI * t);
+    roll = -12 + (bigSwing ? 32 : 15) * sweep;
+    x = (bigSwing ? 0.10 : 0.025) * sweep;
+    z = (bigSwing ? 0.10 : 0.025) * Math.sin(Math.PI * t);
   } else if (name.startsWith('Charge')) {
     pitch = 62; roll = -8;
     y = -0.03;
@@ -91,6 +95,7 @@ function projectIntoReach(point, center, reach) {
 export function prepareWeaponAnimations(source, owner) {
   const config = weaponGrip[owner];
   if (!config) return source.animations;
+  const cached=preparedCache.get(source)?.get(owner);if(cached)return cached;
   const model = clone(source.scene);
   const right = armRig(model, 'R'), left = armRig(model, 'L');
   const chest = model.getObjectByName('Chest');
@@ -104,7 +109,7 @@ export function prepareWeaponAnimations(source, owner) {
     const action = mixer.clipAction(original).reset().setLoop(LoopOnce, 1);
     action.clampWhenFinished = true;
     action.play();
-    const count = Math.ceil(original.duration * 30);
+    const count = Math.ceil(original.duration * (swings.has(original.name)?90:30));
     const times = Array.from({ length: count + 1 }, (_, i) => original.duration * i / count);
     const values = new Map([...armNames, 'Spine'].map(name => [name, []]));
     const modifiesSpine = swings.has(original.name) || original.name === 'SkillThrow';
@@ -112,8 +117,9 @@ export function prepareWeaponAnimations(source, owner) {
       mixer.setTime(time);
       if (modifiesSpine) {
         const side = original.name === 'AttackAxeB' ? -1 : 1;
-        const sweep = interpolate([[0, 0], [0.24, -1], [0.64, 1], [1, 0]], time / original.duration) * side;
-        spine.quaternion.setFromEuler(new Euler(5 * Math.sin(Math.PI * time / original.duration) * rad, sweep * (swings.has(original.name) ? 16 : 9) * rad, 0, 'YXZ'));
+        const t=time/original.duration;
+        const sweep=(swings.has(original.name)?swingSweep(t):interpolate([[0,0],[.24,-1],[.64,1],[1,0]],t))*side;
+        spine.quaternion.setFromEuler(new Euler(5 * Math.sin(Math.PI * time / original.duration) * rad, sweep * (swings.has(original.name) ? 23 : 9) * rad, 0, 'YXZ'));
       }
       model.updateMatrixWorld(true);
       const pose = weaponPose(original.name, time / original.duration);
@@ -146,6 +152,8 @@ export function prepareWeaponAnimations(source, owner) {
   });
   mixer.stopAllAction();
   mixer.uncacheRoot(model);
+  if(!preparedCache.has(source))preparedCache.set(source,new Map());
+  preparedCache.get(source).set(owner,clips);
   return clips;
 }
 

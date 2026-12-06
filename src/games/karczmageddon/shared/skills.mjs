@@ -1,3 +1,4 @@
+import { abilityTarget } from './ability-aim.mjs';
 import { KITS, ULTIMATE } from './fighters.mjs';
 import { ARENA } from './map.mjs';
 import { resolvePosition } from './movement.mjs';
@@ -26,13 +27,7 @@ export function healArea(world, target, owner, now) {
   }
   addEffect(world, 'heal', target, kit.healRadius, now);
 }
-function targetFor(p, range) {
-  const input = p.input ?? {};
-  let dx = Number.isFinite(input.targetX) ? input.targetX - p.x : p.aimX * range;
-  let dz = Number.isFinite(input.targetZ) ? input.targetZ - p.z : p.aimZ * range;
-  const length = Math.hypot(dx, dz), scale = length > range ? range / length : 1;
-  return resolvePosition(p.x + dx * scale, p.z + dz * scale);
-}
+const targetFor=(p,range)=>abilityTarget(p,p.input??{},range);
 function radial(world, p, radius, damage, hits, ultimate = false) {
   for (const enemy of world.players) if (enemy.alive && enemy.team !== p.team && Math.hypot(enemy.x - p.x, enemy.z - p.z) <= radius + ARENA.playerRadius && lineOfSight(p, enemy)) hits.push([enemy, damage, p.id, ultimate]);
 }

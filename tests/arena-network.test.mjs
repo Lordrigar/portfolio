@@ -202,3 +202,15 @@ test('real ability commands enforce charge, deduplicate casts, replicate stun an
   assert.equal(snapshot.players[1].stunUntil,enemy.stunUntil);assert.equal(snapshot.players[0].actionName,'UltimateLecture');
   const actionSeq=p.actionSeq;f.advance(3000);p.ultCharge=100;await input(3,2);assert.equal(p.actionSeq,actionSeq);assert.equal(p.ultCharge,100);
 });
+
+test('nearby bush vision replicates only local enemies and never labels enemy concealment',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client();
+ const created=await command(a,'room:create',{character:'fox'});await command(b,'room:join',{code:created.room.code,character:'janosik'});
+ await command(a,'room:ready');await command(b,'room:ready');await command(a,'room:start');f.advance(3001);
+ const room=f.arena.rooms.get(created.room.code),viewer=room.players[0],enemy=room.players[1];
+ Object.assign(viewer,{x:2.2,z:8.2});Object.assign(enemy,{x:4.1,z:8.2,hp:75});
+ const read=async()=>{await command(a,'room:select',{character:'invalid'});const next=once(a,'world:snapshot',{signal:AbortSignal.timeout(2000)});f.arena.sendSnapshots();return (await next)[0];};
+ const near=await read();assert.equal(near.players[1].visible,true);assert.equal(near.players[1].hp,75);assert.equal(near.players[1].concealed,false);assert.equal(near.reveals.length,0);
+ enemy.x=6.4;const far=(await read()).players[1];assert.equal(far.visible,false);assert.equal(Object.hasOwn(far,'hp'),false);assert.equal(Object.hasOwn(far,'x'),false);
+ enemy.x=4.1;viewer.alive=false;assert.equal((await read()).players[1].visible,false);
+});

@@ -55,6 +55,7 @@ for (const [owner, weaponFile, swings] of [
     const prop = await load(`weapons/${owner}/${weaponFile}`);
     const originalTracks = source.animations.map(clip => clip.tracks.map(track => [...track.values]));
     const corrected = prepareWeaponAnimations(source, owner);
+    assert.equal(prepareWeaponAnimations(source,owner),corrected,'Visibility remounts must reuse prepared IK clips');
     assert.deepEqual(corrected.map(clip => [clip.name, clip.duration]), source.animations.map(clip => [clip.name, clip.duration]));
     for (const clip of corrected) {
       if (clip.name === 'Knockout' || clip.name === 'AttackFist' || clip.name.startsWith('Unarmed')) {
@@ -63,11 +64,11 @@ for (const [owner, weaponFile, swings] of [
       }
       const result = sample(source, prop, clip, owner, true);
       assert.ok(result.maxGripError < 0.004, `${owner}/${clip.name}: second hand drifts ${result.maxGripError} units off the grip`);
-      if (swings.includes(clip.name)) assert.ok(result.yawSpan > 1.2, `${owner}/${clip.name}: swing is too small (${result.yawSpan} radians)`);
+      if (swings.includes(clip.name)) assert.ok(result.yawSpan > 1.8, `${owner}/${clip.name}: swing is too small (${result.yawSpan} radians)`);
       if (clip.name === 'Idle' || swings.includes(clip.name)) {
         // Bodies and muzzles occupy roughly z<=0.3 in these assets. Check every
         // sampled weapon head vertex, not just the weapon's origin or AABB center.
-        assert.ok(result.nearestHeadZ > 0.45, `${owner}/${clip.name}: weapon head enters the body/face region`);
+        assert.ok(result.nearestHeadZ > 0.45, `${owner}/${clip.name}: weapon head enters the body/face region (${result.nearestHeadZ})`);
         const original = sample(source, prop, source.animations.find(item => item.name === clip.name), owner, false);
         assert.ok(result.nearestHeadZ > original.nearestHeadZ + 0.25, `${owner}/${clip.name}: no meaningful clearance improvement`);
       }

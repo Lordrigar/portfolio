@@ -26,7 +26,7 @@ export function useArenaControls(enabled = true, team = 0) {
         const move = normalized(world.x, world.z);
         return { ...input, ...mouse.read(), moveX: move.x, moveZ: move.z, attack: input.attack && !this.aiming && !mouse.aiming };
       },
-      reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; this.aiming = null; mouse.cancel(true); },
+      reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; this.aiming = null; this.touchAiming=false; mouse.cancel(true); },
       resetSession() { this.reset(); mouse.resetSession(); input.skillSeq = input.ultSeq = 0; },
       begin(kind) { mouse.cancel(true); this.aiming = kind; },
       beginMouse() { if (active.current && !document.hidden && !this.aiming) mouse.begin(); },
@@ -118,7 +118,7 @@ function Stick({ label, onChange, edgeFire = false }) {
 export function TouchControls({ controls, visible }) {
   return <div className={`ka-touch-controls ${visible ? 'ka-force-touch' : ''}`}>
     <Stick label="Move" onChange={(x, z) => controls.move(x, z)} />
-    <Stick label="Aim & fire" edgeFire onChange={(x, z, atEdge) => { if (Math.hypot(x, z) > 0.1) controls.aimScreen(x, z); controls.attack(atEdge); }} />
+    <Stick label="Aim & fire" edgeFire onChange={(x, z, atEdge) => { controls.touchAiming=Math.hypot(x,z)>.02; if (Math.hypot(x, z) > 0.1) controls.aimScreen(x, z); controls.attack(atEdge); }} />
   </div>;
 }
 
@@ -143,7 +143,7 @@ export function AbilityControls({ controls, playerRef, me, kit, now, enabled }) 
   const locked=!enabled||!me?.alive||me.stunUntil>now;
   const cooldown=Math.max(0,Math.ceil(((me.skillReadyAt??0)-now)/1000));
   return <div className="ka-abilities" aria-label="Abilities">
-    <AbilityButton kind="skill" controls={controls} playerRef={playerRef} range={kit.range} title={kit.skill} status={me.charge?'Release E to stop + stomp':me.axeAway?'Axe returning':cooldown?`${cooldown}s`:'Ready · hold to aim'} disabled={locked||Boolean(cooldown&&!me.charge)||me.axeAway} />
-    <AbilityButton kind="ult" controls={controls} playerRef={playerRef} range={kit.range} title={kit.ultimate} status={me.ultimateUntil>now?`${me.character==='janosik'?`${me.echoSwings} swings`:'Active'} · ${Math.ceil((me.ultimateUntil-now)/1000)}s`:(me.ultCharge??0)>=100?'Ready · hold to aim':`${Math.floor(me.ultCharge??0)}%`} disabled={locked||(me.ultCharge??0)<100||me.ultimateUntil>now} />
+    <AbilityButton kind="skill" controls={controls} playerRef={playerRef} range={kit.range} title={kit.skill} status={controls.aiming==='skill'?'Aim · release to cast':me.charge?'Release E to stop + stomp':me.axeAway?'Axe returning':cooldown?`${cooldown}s`:'Ready · hold to aim'} disabled={locked||Boolean(cooldown&&!me.charge)||me.axeAway} />
+    <AbilityButton kind="ult" controls={controls} playerRef={playerRef} range={kit.range} title={kit.ultimate} status={controls.aiming==='ult'?'Aim · release to cast':me.ultimateUntil>now?`${me.character==='janosik'?`${me.echoSwings} swings`:'Active'} · ${Math.ceil((me.ultimateUntil-now)/1000)}s`:(me.ultCharge??0)>=100?'Ready · hold to aim':`${Math.floor(me.ultCharge??0)}%`} disabled={locked||(me.ultCharge??0)<100||me.ultimateUntil>now} />
   </div>;
 }

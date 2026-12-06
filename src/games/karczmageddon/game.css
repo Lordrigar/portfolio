@@ -131,3 +131,6 @@
 @media (min-height:551px) { .ka-dialog.ka-hub,.ka-dialog.ka-lobby { top:calc(50% + 24px); } }
 @media (max-width:420px) { .ka-header { gap:6px; }.ka-header h1 { font-size:18px; }.ka-header a,.ka-header>button { padding:9px 7px; font-size:12px; } }
 .ka-room-code button { flex-shrink:0; }
+
+/* Keep practice controls from covering held ability reach/landing previews. */
+.ka-game[data-aiming="true"] .ka-practice { opacity:.1; pointer-events:none; }

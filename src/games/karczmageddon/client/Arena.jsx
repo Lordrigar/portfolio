@@ -3,6 +3,7 @@ import { Matrix4, Vector3 } from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { ARENA, COVER, SPAWNS, BUSHES } from '../shared/map.mjs';
 
+import { BUSH_VISION, insideBush } from '../shared/visibility.mjs';
 import { cameraFrame } from './camera-rig.mjs';
 
 export const TEAM_COLORS = ['#55d8ed', '#ff9467'];
@@ -21,18 +22,30 @@ function Tree({ x, z }) {
     {[1.4, 2, 2.5].map((y, i) => <mesh key={y} position={[0, y, 0]} castShadow><coneGeometry args={[1.1 - i * 0.2, 1.5, 5]} /><meshStandardMaterial color={['#3f7664', '#508b6b', '#68a077'][i]} /></mesh>)}
   </group>;
 }
-function Bushes() {
+function Bushes({playerRef}) {
+  const last=useRef({x:Infinity,z:Infinity,alive:null}),matrix=useMemo(()=>new Matrix4(),[]);
   const mesh = useRef();
   const transforms = useMemo(() => BUSHES.flatMap(bush => {
     const result = [];
     for (let x = -bush.w / 2 + 0.35; x < bush.w / 2; x += 0.7) for (let z = -bush.d / 2 + 0.35; z < bush.d / 2; z += 0.7) {
       const matrix = new Matrix4();
       matrix.makeScale(0.65, 0.55 + Math.sin(x * 13 + z * 7) * 0.08, 0.65);
-      matrix.setPosition(bush.x + x, 0.34, bush.z + z); result.push(matrix);
+      matrix.setPosition(bush.x + x, 0.34, bush.z + z); result.push({matrix,x:bush.x+x,z:bush.z+z,bush,height:matrix.elements[5]});
     }
     return result;
   }), []);
-  useLayoutEffect(() => { transforms.forEach((matrix, i) => mesh.current.setMatrixAt(i, matrix)); mesh.current.instanceMatrix.needsUpdate = true; mesh.current.computeBoundingSphere(); }, [transforms]);
+  useLayoutEffect(() => { transforms.forEach((item, i) => mesh.current.setMatrixAt(i, item.matrix)); mesh.current.instanceMatrix.needsUpdate = true; mesh.current.computeBoundingSphere(); }, [transforms]);
+  useFrame(()=>{
+    const p=playerRef?.current;if(!p)return;
+    if(Math.hypot(p.x-last.current.x,p.z-last.current.z)<.04&&p.alive===last.current.alive)return;
+    last.current={x:p.x,z:p.z,alive:p.alive};
+    transforms.forEach((item,i)=>{
+      const d=Math.hypot(item.x-p.x,item.z-p.z);
+      const clear=p.alive&&insideBush(item.bush,p)?Math.max(0,Math.min(1,(BUSH_VISION-d)/.4)):0;
+      matrix.copy(item.matrix);matrix.elements[5]=item.height*(1-clear*.78);matrix.elements[13]=.34*(1-clear*.65);
+      mesh.current.setMatrixAt(i,matrix);
+    });mesh.current.instanceMatrix.needsUpdate=true;
+  });
   return <>
     {BUSHES.map(bush => <Block key={bush.id} position={[bush.x, 0.055, bush.z]} size={[bush.w, 0.02, bush.d]} color="#447845" />)}
     <instancedMesh ref={mesh} args={[null, null, transforms.length]} receiveShadow><icosahedronGeometry args={[0.8, 0]} /><meshStandardMaterial color="#5b994b" roughness={1} flatShading /></instancedMesh>
@@ -62,7 +75,7 @@ export default function Arena({ playerRef, team }) {
     <hemisphereLight args={['#e5f1ff', '#827258', 1.5]} />
     <directionalLight position={[-10, 20, 7]} intensity={2.5} color="#fff0cf" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-25} shadow-camera-right={25} shadow-camera-top={25} shadow-camera-bottom={-25} shadow-bias={-0.0007} />
     <ArenaCamera playerRef={playerRef} team={team} />
-    <Bushes />
+    <Bushes playerRef={playerRef} />
     <Block position={[0, -0.45, 0]} size={[ARENA.width + 6, 0.8, ARENA.depth + 6]} color="#5f9478" />
     <Block position={[0, -0.025, 0]} size={[ARENA.width, 0.1, ARENA.depth]} color="#c3b38b" />
     <Block position={[0, 0.03, 0]} size={[ARENA.width - 0.2, 0.015, 3]} color="#d9c9a7" />

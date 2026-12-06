@@ -3,7 +3,8 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { AbilityArea, AbilityTrail, ActorAbility, MistParticles } from './AbilityEffects.jsx';
 import { EchoTrail, EchoReady, LectureArea } from './UltimateEffects.jsx';
-import { FIGHTERS } from '../shared/fighters.mjs';
+import { primaryStats } from '../shared/primary-aim.mjs';
+import { ARENA } from '../shared/map.mjs';
 const urls = {bottle:'/games/karczmageddon/models/weapons/fox/fox-bottle.glb',restorative:'/games/karczmageddon/models/weapons/fox/fox-restorative-bottle.glb',coin:'/games/karczmageddon/models/weapons/gypsy-king/king-coin.glb',axe:'/games/karczmageddon/models/weapons/janosik/janosik-ciupaga.glb'};
 function Projectile({ shot, receivedAt, serverNow }) {
   const source = useLoader(GLTFLoader, urls[shot.kind] ?? urls.coin);
@@ -32,12 +33,11 @@ export default function WorldEffects({ snapshot, receivedAt, localPlayerId }) {
       return <Projectile key={`axe-${axe.id}`} shot={{...axe,kind:'axe',trailAimX:(x??axe.x)-axe.x,trailAimZ:(z??axe.z)-axe.z}} receivedAt={receivedAt} serverNow={snapshot.now}/>;
     })}
     {(snapshot.effects ?? []).filter(effect=>!effect.kind.startsWith('lecture')&&effect.expiresAt>snapshot.now).slice(-12).map(effect=><AbilityArea key={`effect-${effect.id}`} effect={effect} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
-    {(snapshot.reveals ?? []).filter(area => area.expiresAt > snapshot.now).map(area => <mesh key={`reveal-${area.id}`} position={[area.x, 0.95, area.z]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[area.radius - 0.06, area.radius, 36]} /><meshBasicMaterial color="#ffdb8a" transparent opacity={0.65} depthWrite={false} /></mesh>)}
     {(snapshot.zones ?? []).map(zone => <group key={zone.id} position={[zone.x, 0.065, zone.z]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[zone.radius, 24]} /><meshBasicMaterial color={zone.kind==='mist'?'#9b66b2':'#749c32'} transparent opacity={0.7} depthWrite={false} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}><ringGeometry args={[zone.radius - 0.045, zone.radius, 24]} /><meshBasicMaterial color="#d2ea7f" transparent opacity={0.8} /></mesh>
       {[-1, 0, 1].map((n, i) => <mesh key={n} position={[n * 0.55, 0.08, (i % 2 - 0.5) * 0.65]}><sphereGeometry args={[0.09, 6, 4]} /><meshBasicMaterial color="#c9dc71" /></mesh>)}
     </group>)}
-    {(snapshot.players ?? []).filter(p => p.visible !== false && FIGHTERS[p.character].attack.kind === 'melee' && snapshot.now - (p.attackAt || 0) < 240).map(p => <group key={p.id} position={[p.x, 0.09, p.z]} rotation={[0, Math.atan2(p.attackAimX??p.aimX, p.attackAimZ??p.aimZ), 0]}><mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.7, FIGHTERS[p.character].attack.range, 20, 1, -Math.PI / 2 - FIGHTERS[p.character].attack.arc * Math.PI / 360, FIGHTERS[p.character].attack.arc * Math.PI / 180]} /><meshBasicMaterial color="#fff0ad" transparent opacity={0.35} depthWrite={false} /></mesh></group>)}
+    {(snapshot.players ?? []).filter(p => p.visible !== false && primaryStats(p).kind === 'melee' && snapshot.now - (p.attackAt || 0) < 240).map(p => <group key={p.id} position={[p.x, 0.09, p.z]} rotation={[0, Math.atan2(p.attackAimX??p.aimX, p.attackAimZ??p.aimZ), 0]}><mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.04, primaryStats(p).range+ARENA.playerRadius, 20, 1, -Math.PI / 2 - primaryStats(p).arc * Math.PI / 360, primaryStats(p).arc * Math.PI / 180]} /><meshBasicMaterial color="#fff0ad" transparent opacity={0.35} depthWrite={false} /></mesh></group>)}
   </>;
 }

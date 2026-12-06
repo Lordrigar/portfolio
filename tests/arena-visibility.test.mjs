@@ -47,3 +47,18 @@ test('both team cameras put the player low in frame and screen-up points at the 
     assert.notEqual(cameraFrame({ x: 0,z: 0 },team,width,height).z,cameraFrame({ x: 0,z: 2 },team,width,height).z);
   }
 });
+
+test('bush vision is local to a living connected viewer, bounded by distance and shared patch', async()=>{
+  const { BUSH_VISION }=await import('../src/games/karczmageddon/shared/visibility.mjs');
+  const { COVER }=await import('../src/games/karczmageddon/shared/map.mjs');
+  const viewer=player('viewer',2.2,0),near=player('near',3.9,1),far=player('far',6.4,1),outside=player('outside',.9,0);
+  const world={players:[viewer,near,far,outside],reveals:[]};
+  assert.ok(Math.hypot(viewer.x-near.x,viewer.z-near.z)<BUSH_VISION);
+  assert.equal(canSee(world,viewer,near,1000),true);assert.equal(concealed(world,near,1000),true);
+  assert.equal(canSee(world,viewer,far,1000),false);assert.equal(canSee(world,outside,near,1000),false);
+  assert.equal(world.reveals.length,0,'Proximity must not create a public reveal area');
+  viewer.alive=false;assert.equal(canSee(world,viewer,near,1000),false);viewer.alive=true;
+  viewer.connected=false;assert.equal(canSee(world,viewer,near,1000),false);viewer.connected=true;
+  COVER.push({x:3,z:8.2,w:.3,d:3});
+  try{assert.equal(canSee(world,viewer,near,1000),false,'Nearby vision cannot pass through cover');}finally{COVER.pop();}
+});

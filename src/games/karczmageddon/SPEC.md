@@ -593,3 +593,23 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 | 2026-12-04 | Queue mouse-release attacks, larger melee animation swings with existing range, full lobby/team/ready/host-start UI, remaining ability effects, larger numbered health bars and slightly closer camera | Planned in TODO.md, in the user-requested order |
 | 2026-12-04 | Add centralized client/server performance collection: FPS/frame time, RTT, snapshot/input gaps, prediction corrections, server load and correlated lifecycle events; initially JSONL logs with later session reports | Planned in TODO.md §6; not collecting yet |
 | 2026-12-06 | Implement telemetry first, then full 1v1/2v2 lobbies and host starts, with separate commits | Implemented and reviewed; device playtests remain |
+
+## Playtest feedback — 2026-12-06
+
+- Enemy HUD entries remain a neutral nickname/character roster at all times. Do not
+  display concealment messages or switch their global health/status display when
+  they enter a bush. Enemy HP is shown only above an actually visible character.
+- Local bush vision: a living, connected player can see an enemy within 2.25 units
+  in the same bush patch with clear line of sight. This is viewer-specific, not a
+  whole-patch or team-wide reveal. Nearby foliage lowers cosmetically around the
+  local player. Dead/disconnected viewers do not provide this proximity vision.
+- Successful actions still reveal the existing local area, including nearby allies;
+  remove the cosmetic reveal ring around attacks. Melee aiming shows the hit cone.
+  Bottle landing areas and real ground hazards remain visible.
+- Increase melee motion again: deliberate wind-up, sharper strike and follow-through,
+  preserving grip, forward weapon clearance, recovery, damage and gameplay reach.
+- Every E/Q press previews the relevant reach/footprint: charge lane plus stopping
+  stomp, cast limit and landing area, shield radius, poison footprint, echo lane or
+  lecture cone. Use shared kit/target rules and account for cover. Janosik's basic
+  preview distinguishes fist reach while the axe is away. Practice controls dim
+  while an ability is being aimed so they do not obscure the preview.

@@ -113,3 +113,14 @@ see TELEMETRY.md for operation and measurement definitions.
 - [ ] Finish device playtesting with two browsers and a real phone: normal play, background tab,
   injected delay, disconnect/reconnect, round reset and log rotation. Confirm the
   report identifies those events and collection overhead stays small.
+
+## 7. Playtest feedback — bushes, swings and reach
+
+- [x] Remove enemy concealment announcements and keep the enemy HUD neutral.
+- [x] Add server-owned short-range spotting in the same bush; preserve remote privacy.
+- [x] Make local foliage clearer within the proximity vision area.
+- [x] Enlarge and define hammer/axe swings while retaining grips and body clearance.
+- [x] Remove action reveal circles; retain melee hit cones and actual ground effects.
+- [x] Preview every E/Q reach or footprint, including charge/stomp and echo reach.
+- [x] Support both mouse/key aiming and touch-stick/button targeting previews.
+- [ ] Review the new indicators and bush spotting on real phones during playtesting.

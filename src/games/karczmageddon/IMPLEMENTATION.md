@@ -262,3 +262,29 @@ waited for the host start. Narrow/desktop layouts and in-game framing were
 reviewed. Automated sockets cover permissions, races, host migration, countdown
 cancellation, capacity and team elimination. Real phones and internet latency
 remain device/network playtests; no remote deployment was performed.
+
+## Playtest feedback — 2026-12-06
+
+Enemy team HUDs now remain static nickname/character entries, avoiding a global
+concealment signal. Above-character HP still appears when that enemy is visible;
+concealment labels are restricted to the local team and say Bush cover. The server
+provides 2.25-unit spotting only to a living connected viewer in the same patch
+with clear line of sight. It does not create an action reveal or expose the whole
+bush. Local foliage lowers inside that radius as a cosmetic clarity aid.
+
+Action reveal rings are no longer rendered; server reveal rules still apply.
+Primary melee previews show a cover-clipped hit cone (including server collision
+allowance), and distinguish Janosik's fist reach. E/Q previews show their actual
+cast limits, travel lanes and affected areas, with shared target resolution. Charge
+uses speed × duration and cover-limited movement, plus its stopping stomp. Because
+charge is fixed-step, nominal full distance may vary by a fraction of a tick.
+Echo, lecture, shields, healing and mist each show the relevant reach or footprint.
+Touch aiming now displays primary previews inside the stick rim as well.
+
+Hammer/axe swings now sweep 112/120 degrees respectively, with a held wind-up,
+faster strike, follow-through and stronger body turn. Higher key sampling preserves
+both hand grips through the faster motion. Original GLBs, damage, attack cooldowns
+and gameplay reach are unchanged. Weapon-head clearance and recovery checks pass.
+
+Prepared IK clips are cached by source asset/character, so a hidden actor becoming
+visible does not rebake dense swing keys on every visibility transition.
