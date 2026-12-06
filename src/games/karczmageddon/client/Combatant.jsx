@@ -31,7 +31,13 @@ export default function Combatant({ characterId, entityRef, team = 0, local = fa
     if (!p || !actor.current) return;
     const leapHeight=p.leap?Math.sin(Math.min(1,Math.max(0,((p.now??0)-p.leap.startsAt)/(p.leap.endsAt-p.leap.startsAt)))*Math.PI)*3.2:0;
     target.set(p.x, 0.06+leapHeight, p.z);
-    actor.current.position.lerp(target, 1 - Math.exp(-delta * 25));
+    // Local movement is already smoothed every frame, shared with the camera.
+    if (local) {
+      actor.current.position.x = target.x; actor.current.position.z = target.z;
+      // Leap height still arrives with authoritative ability snapshots.
+      actor.current.position.y += (target.y - actor.current.position.y) * (1 - Math.exp(-delta * 25));
+    }
+    else actor.current.position.lerp(target, 1 - Math.exp(-delta * 25));
     const angle = Math.atan2(p.aimX, p.aimZ);
     const difference = Math.atan2(Math.sin(angle - actor.current.rotation.y), Math.cos(angle - actor.current.rotation.y));
     actor.current.rotation.y += difference * Math.min(1, delta * 24);

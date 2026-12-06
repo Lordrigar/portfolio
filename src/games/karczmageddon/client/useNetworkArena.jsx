@@ -2,7 +2,7 @@ import { createClientTelemetry } from './telemetry.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { DT } from '../shared/fighters.mjs';
-import { movePlayer } from '../shared/movement.mjs';
+import { createLocalMovement } from './local-movement.mjs';
 import { SOCKET_PATH } from '../shared/protocol.mjs';
 const SESSION_KEY = 'karczmageddon-session';
 const readSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; } };
@@ -13,7 +13,8 @@ export function useNetworkArena(controls) {
   const [room, setRoom] = useState(null), [status, setStatus] = useState('offline');
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const roomRef = useRef(null), idRef = useRef(null), socketRef = useRef(null);
-  const entities = useRef(new Map()), buffers = useRef(new Map()), pending = useRef([]);
+  const entities = useRef(new Map()), buffers = useRef(new Map()), localMovement = useRef(null);
+  if (!localMovement.current) localMovement.current = createLocalMovement();
   const sequence = useRef(0), session = useRef(readSession()), acceptRef = useRef(null);
   const latest = useRef(null), telemetryRef=useRef(null);
   if(!telemetryRef.current)telemetryRef.current=createClientTelemetry();
@@ -32,15 +33,17 @@ export function useNetworkArena(controls) {
     let probing=false;
     const probeTimer=setInterval(async()=>{if(!socket.connected||!idRef.current||probing)return;probing=true;const at=performance.now();try{await socket.timeout(3000).emitWithAck('telemetry:ping',{});telemetry.rtt(performance.now()-at);}catch{telemetry.stats.inc('probeTimeouts');}finally{probing=false;}},2000);
     function updateRoster(data) {
-      if (roomRef.current?.phase !== data.phase) {
+      const phaseChanged = roomRef.current?.phase !== data.phase;
+      if (phaseChanged) {
         flushTelemetry('phase',true);telemetry.resetStream();
-        pending.current = []; buffers.current.clear(); controls.reset();
+        localMovement.current.clear(); buffers.current.clear(); controls.reset();
         latest.current = { snapshot: data, at: performance.now() };
       }
       for (const p of data.players) {
         if (p.visible === false) { entities.current.delete(p.id); buffers.current.delete(p.id); continue; }
         if (!entities.current.has(p.id)) entities.current.set(p.id, { current: { ...p } });
         if (data.phase !== 'playing') entities.current.get(p.id).current = { ...p };
+        if (p.id === idRef.current && (data.phase !== 'playing' || phaseChanged)) entities.current.get(p.id).current = localMovement.current.reset(p, performance.now());
       }
       for (const id of entities.current.keys()) if (!data.players.some(p => p.id === id && p.visible !== false)) { entities.current.delete(id); buffers.current.delete(id); }
       roomRef.current = data; setRoom(data);
@@ -48,11 +51,14 @@ export function useNetworkArena(controls) {
     function accept(response) {
       const resumedWindow=telemetry.take('resume',true);telemetry.resetStream();
       idRef.current = response.playerId;
-      pending.current = []; sequence.current = 0; buffers.current.clear();
+      localMovement.current.clear(); sequence.current = 0; buffers.current.clear();
       session.current = { code: response.room.code, token: response.token }; saveSession(session.current);
       controls.resetSession();
       entities.current.clear();
       for (const p of response.room.players) if (p.visible !== false) entities.current.set(p.id, { current: { ...p } });
+      const own = response.room.players.find(p => p.id === response.playerId);
+      sequence.current = own?.ack ?? 0;
+      if (own) localMovement.current.reset(own, performance.now());
       updateRoster(response.room); setStatus('connected'); setError('');
       if(resumedWindow.counts.disconnects)socket.emit('telemetry:summary',{...resumedWindow,reportedPhase:'reconnecting'});
     }
@@ -66,7 +72,7 @@ export function useNetworkArena(controls) {
         else accept(response);
       } catch { setError('Unable to restore the previous room.'); }
     });
-    socket.on('disconnect', () => { telemetry.stats.inc('disconnects');telemetry.resetStream();setStatus('disconnected'); pending.current = []; controls.reset(); });
+    socket.on('disconnect', () => { telemetry.stats.inc('disconnects');telemetry.resetStream();setStatus('disconnected'); localMovement.current.clear(); controls.reset(); });
     socket.on('connect_error', () => setStatus('disconnected'));
     socket.on('room:state', data => {
       updateRoster(data);
@@ -74,17 +80,14 @@ export function useNetworkArena(controls) {
     socket.on('world:snapshot', data => {
       telemetry.snapshot(data.snapshotSeq);
       latest.current = { snapshot: data, at: performance.now() };
-      if (roomRef.current?.phase !== data.phase) { pending.current = []; buffers.current.clear(); controls.reset(); }
+      if (roomRef.current?.phase !== data.phase) { localMovement.current.clear(); buffers.current.clear(); controls.reset(); }
       for (const p of data.players) {
         if (p.visible === false) { entities.current.delete(p.id); buffers.current.delete(p.id); continue; }
         if (!entities.current.has(p.id)) entities.current.set(p.id, { current: { ...p } });
         if (p.id === idRef.current) {
-          pending.current = pending.current.filter(input => input.seq > p.ack);
-          const predicted = { ...p };
-          if (data.phase === 'playing') for (const input of pending.current) movePlayer(predicted, input, DT, data.now);
-          const prior=entities.current.get(p.id).current;
-          if(data.phase==='playing'&&roomRef.current?.phase==='playing')telemetry.correction(Math.hypot(prior.x-predicted.x,prior.z-predicted.z));
-          entities.current.get(p.id).current = predicted;
+          const result = localMovement.current.reconcile(p, performance.now());
+          if(data.phase==='playing'&&roomRef.current?.phase==='playing')telemetry.correction(result.correction);
+          entities.current.get(p.id).current = result.value;
         } else {
           const queue = buffers.current.get(p.id) ?? [];
           queue.push({ ...p, at: data.now }); if (queue.length > 8) queue.shift();
@@ -100,14 +103,16 @@ export function useNetworkArena(controls) {
       const input = { ...controls.read(), seq: ++sequence.current };
       if (!p.alive) { input.moveX = input.moveZ = 0; input.attack = false; }
       telemetry.stats.inc('inputSent');telemetry.stats.inc('inputBytes',new TextEncoder().encode(JSON.stringify(input)).length);
-      telemetry.stats.add('pendingInputs',pending.current.length);
+      telemetry.stats.add('pendingInputs',localMovement.current.pendingCount);
       socket.volatile.emit('player:input', input);
-      pending.current.push(input); if (pending.current.length > 90){pending.current.shift();telemetry.stats.inc('pendingDrops');}
-      movePlayer(p, input, DT, latest.current?.snapshot.now ?? Date.now());
+      if (localMovement.current.sent(input, performance.now())) telemetry.stats.inc('pendingDrops');
     }, DT * 1000);
     let raf;
     const interpolate = () => {
       if (latest.current && roomRef.current?.phase === 'playing') {
+        const own = entities.current.get(idRef.current);
+        const value = localMovement.current.frame(controls.read(), performance.now());
+        if (own && value) own.current = value;
         const time = latest.current.snapshot.now + performance.now() - latest.current.at - 100;
         let extrapolating=false;
         for (const [id, queue] of buffers.current) {
@@ -129,7 +134,7 @@ export function useNetworkArena(controls) {
     };
     raf = requestAnimationFrame(interpolate);
     if (session.current) socket.connect();
-    return () => { flushTelemetry('shutdown',true);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',shutdown);clearInterval(telemetryTimer);clearInterval(probeTimer);clearInterval(send); cancelAnimationFrame(raf); socket.removeAllListeners(); socket.disconnect(); socketRef.current = null; };
+    return () => { flushTelemetry('shutdown',true);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',shutdown);clearInterval(telemetryTimer);clearInterval(probeTimer);clearInterval(send); cancelAnimationFrame(raf); localMovement.current.clear(); socket.removeAllListeners(); socket.disconnect(); socketRef.current = null; };
   }, [controls]);
   async function connect() {
     const socket = socketRef.current;
@@ -158,7 +163,7 @@ export function useNetworkArena(controls) {
       if (response.room) acceptRef.current(response);
       if (event === 'room:leave') {
         session.current = null; saveSession(null); roomRef.current = null; idRef.current = null;
-        setRoom(null); pending.current = []; entities.current.clear(); buffers.current.clear(); controls.reset();
+        setRoom(null); localMovement.current.clear(); entities.current.clear(); buffers.current.clear(); controls.reset();
       }
       return true;
     } catch (reason) { setError(reason.message || 'The request timed out. Please try again.'); return false; }

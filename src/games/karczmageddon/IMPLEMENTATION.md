@@ -336,3 +336,24 @@ damage; conditional combined hits and poison damage per second are identified.
 Values come from shared balance data, also used by server simulation and previews.
 Previously inline contact/impact/fist/mist/echo values were named in KITS without
 changing their values; poison settings now share the same source with movement.
+
+
+## Local movement smoothing
+
+Local movement presentation advances on animation frames rather than the 30 Hz
+input-send timer. Snapshots still rebase it on authoritative server state;
+unacknowledged held commands replay by elapsed time, capped at 250 ms, rather
+than assuming each packet is exactly one server tick. Small positional errors
+blend out over an 80 ms decay time. The character and follow camera consume the
+same displayed position, without a second local character position filter.
+Death, respawn, character changes, long snapshot gaps and corrections over two
+units reset presentation immediately. Prediction freezes after 250 ms without
+snapshots and bounds long frame integration. Resume continues input sequencing
+from the server acknowledgement instead of restarting below accepted commands.
+
+This predicts movement for presentation only. Clients still send commands only;
+server positions, player separation, damage, ability movement and visibility
+remain authoritative. Remote interpolation is unchanged. Regression tests cover
+30/60/120/144 Hz displays, irregular snapshot timing, release convergence,
+packet-rate-independent replay, cover/status locks and lifecycle resets.
+Physical-device/LAN feel still needs the next playtest.
