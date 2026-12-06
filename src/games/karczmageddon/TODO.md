@@ -151,3 +151,31 @@ see TELEMETRY.md for operation and measurement definitions.
   movement, combat and ability rules as human players.
 - [ ] Integrate bots with team slots, exclusive character picks and match readiness;
   clearly distinguish bots from human players in the lobby.
+
+## 11. Ultimate charge pacing and HUD
+
+- [ ] Slow ultimate charge generation; tune passive gain and damage-earned charge
+  through playtesting so ultimates remain meaningful and less frequent.
+- [ ] Redesign the ultimate charge icon and move its display to the bottom center
+  of the screen, with a polished progress bar and clear charging/ready/active states.
+- [ ] Keep the display readable on desktop and mobile, without overlapping touch
+  controls; use authoritative charge values and preserve unavailable-input feedback.
+
+## 12. Map pickups
+
+- [ ] Add healing packs around the map; define spawn locations, healing amounts,
+  respawn timing and clear pickup/respawn visuals.
+- [ ] Explore an optional temporary damage-boost pickup and playtest its strength
+  and duration before deciding whether it belongs in the game.
+- [ ] Resolve pickup collection and effects on the server, including simultaneous
+  collection attempts, round resets and interaction with bush visibility.
+
+## 13. Destructible environment
+
+- [ ] Add destructible map elements with clear damage and destruction feedback.
+- [ ] Define which abilities can destroy which elements, especially Krecik's jump
+  impact and charge; distinguish destructible cover from permanent obstacles.
+- [ ] Make destruction server-authoritative and synchronize collision, line of
+  sight, targeting previews and visibility changes for all players.
+- [ ] Define round-reset restoration and tune destruction so routes remain fair
+  and readable; keep debris/effects within mobile performance limits.
