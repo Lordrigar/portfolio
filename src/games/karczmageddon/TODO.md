@@ -50,13 +50,14 @@ The existing private 1v1 prototype provides a starting point for this work.
 
 ## 5. Health bars and character framing
 
-- [ ] Make above-character health bars larger and easier to see against the map,
+- [x] Make above-character health bars larger and easier to see against the map,
   bushes and effects, with stronger contrast and a clear background/outline.
-- [ ] Show readable numeric health, plus clear temporary-shield feedback.
-- [ ] Keep allies/enemies distinguishable and hide enemy bars/numbers while concealed.
-- [ ] Slightly increase the camera zoom so characters read larger on screen;
+- [x] Show readable numeric health, plus clear temporary-shield feedback.
+- [x] Keep allies/enemies distinguishable and hide enemy bars/numbers while concealed.
+- [x] Slightly increase the camera zoom so characters read larger on screen;
   tune the amount while preserving the low player anchor and scrolling camera.
-- [ ] Check phone/desktop HUD overlap, targeting visibility and combat readability.
+- [x] Check narrow/desktop browser HUD overlap, targeting visibility and combat readability.
+- [ ] Validate actual phone readability and multi-touch during device playtesting.
 
 ## 6. Client/server performance telemetry and playtest reports
 

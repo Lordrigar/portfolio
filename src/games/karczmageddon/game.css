@@ -70,3 +70,14 @@
 @media (max-width:600px) { .ka-abilities { flex-direction:column; } .ka-game .ka-ability { width:92px; min-height:76px; } }
 .ka-game .ka-guide-link { color:#ffe1a3; font-size:13px; text-underline-offset:3px; }
 .ka-game .ka-stick-firing { border-color:#ffda8b; background:#bd7a3d8c; box-shadow:0 0 0 4px #ffda8b33; }
+.ka-world { position:relative; }
+.ka-overhead-health { position:absolute; z-index:3; top:0; left:0; width:124px; padding:3px; border:2px solid var(--health-team); border-radius:8px; background:#0b1c25f2; box-shadow:0 2px 6px #000b,0 0 0 1px #0008; pointer-events:none; text-align:center; font:700 13px/1.2 system-ui,sans-serif; color:#fff; will-change:transform; }
+.ka-overhead-health[hidden],.ka-overhead-shield[hidden] { display:none; }
+.ka-overhead-tag { padding:0 0 3px; color:var(--health-team); font-size:9px; font-weight:800; letter-spacing:.05em; }
+.ka-overhead-track { position:relative; height:22px; background:#08131c; border-radius:4px; overflow:hidden; border:1px solid #fff5; }
+.ka-overhead-fill { position:absolute; inset:0 auto 0 0; background:#36bca9; }
+.ka-is-enemy .ka-overhead-fill { background:#df8954; }
+.ka-low-health .ka-overhead-fill { background:#d94949; }
+.ka-overhead-numbers { position:absolute; inset:0; display:grid; place-items:center; font-size:14px; color:white; text-shadow:0 1px 2px #000,1px 0 2px #000,-1px 0 2px #000; }
+.ka-overhead-shield { margin-top:3px; border-radius:3px; padding:2px 0; background:#225d7c; color:#e4faff; font-size:11px; }
+@media (max-width:600px) { .ka-overhead-health { width:110px; } .ka-practice span { display:none; } }

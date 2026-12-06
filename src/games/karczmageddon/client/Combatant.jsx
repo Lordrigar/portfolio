@@ -6,9 +6,10 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { characters, assets, defaultProp } from '../asset-catalog.mjs';
 import { fitWeaponToGrip, prepareWeaponAnimations } from '../weapon-poses.mjs';
 import { createAnimationController } from './animation.mjs';
+import { useHealthBar } from './useHealthBar.jsx';
 import { TEAM_COLORS } from './Arena.jsx';
 
-export default function Combatant({ characterId, entityRef, team = 0, local = false }) {
+export default function Combatant({ characterId, entityRef, team = 0, local = false, allied = local }) {
   const character = characters.find(item => item.id === characterId);
   const propId = defaultProp(characterId, 'Idle');
   const [source, propSource, extraSource] = useLoader(GLTFLoader, [character.url, assets.find(item => item.id === propId).url, assets.find(item => item.id === (characterId==='fox'?'restorative':propId)).url]);
@@ -23,7 +24,8 @@ export default function Combatant({ characterId, entityRef, team = 0, local = fa
   }, [source, propSource, extraSource, characterId]);
   useEffect(() => () => prepared.controller.stop(), [prepared]);
   const target = useMemo(() => new Vector3(), []);
-  const health = useRef(), concealedMarker = useRef(), shield = useRef(), stun = useRef();
+  const healthHUD = useHealthBar({color:TEAM_COLORS[team],local,allied});
+  const concealedMarker = useRef(), shield = useRef(), stun = useRef();
   useFrame((_, delta) => {
     const p = entityRef?.current;
     if (!p || !actor.current) return;
@@ -34,7 +36,7 @@ export default function Combatant({ characterId, entityRef, team = 0, local = fa
     const difference = Math.atan2(Math.sin(angle - actor.current.rotation.y), Math.cos(angle - actor.current.rotation.y));
     actor.current.rotation.y += difference * Math.min(1, delta * 24);
     if (concealedMarker.current) concealedMarker.current.visible = Boolean(p.concealed);
-    if (health.current) health.current.scale.x = Math.max(0.001, p.hp / p.maxHp);
+    healthHUD(p,actor.current);
     prepared.controller.update(p, delta);
     const restoring=prepared.controller.clipName==='SkillToast';
     prepared.weapon.visible=!p.axeAway&&!restoring;
@@ -51,9 +53,6 @@ export default function Combatant({ characterId, entityRef, team = 0, local = fa
     <group scale={0.9}><primitive object={prepared.model} dispose={null} /></group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}><ringGeometry args={[0.5, 0.62, 24]} /><meshBasicMaterial color={TEAM_COLORS[team]} /></mesh>
     {local && <mesh position={[0, 0.03, 1.05]}><boxGeometry args={[0.06, 0.025, 0.65]} /><meshBasicMaterial color="#fff5c9" /></mesh>}
-    <group position={[0, 2.04, 0]} rotation={[0, -Math.atan2(initial.aimX, initial.aimZ), 0]}>
-      <mesh position={[0, 0, 0]}><boxGeometry args={[1.06, 0.12, 0.06]} /><meshBasicMaterial color="#293c42" /></mesh>
-      <mesh ref={health} position={[0, 0, 0.035]}><boxGeometry args={[1, 0.08, 0.03]} /><meshBasicMaterial color={TEAM_COLORS[team]} /></mesh>
-    </group>
+
   </group>;
 }

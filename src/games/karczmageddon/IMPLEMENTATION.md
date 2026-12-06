@@ -205,3 +205,17 @@ Actor-attached effects require visible player state; transient effects use serve
 event lifetimes and clear with rounds. No damage/timing/range changes. Rules and
 visibility regressions, build and browser cast checks pass; real-phone performance
 remains part of device playtesting.
+
+## Batch update 2026-12-06 — item 5
+
+World-anchored health HUDs now show high-contrast numeric HP, team/relation labels
+and a separate temporary-shield row. DOM text remains crisp at different pixel
+ratios; positions update without per-frame React renders. Concealed enemy HUDs
+unmount with their server-filtered actors. A two-client browser check confirmed
+hide → action reveal → hide removes and restores the bar correctly. Camera zoom
+is 12% closer while retaining the low player anchor and map-edge clamping.
+
+Batch validation: all 63 repository tests pass and the production build succeeds.
+Browser checks covered ability effects, numbered HP/shields, narrow and desktop
+framing, and enemy concealment. Real-phone performance/multi-touch remains a
+device playtest. Items 3 (full lobby) and 6 (telemetry) remain planned.
