@@ -4,9 +4,8 @@ Status: first five playable milestones and the larger arena / concealment extens
 are complete. Remaining proposals are tracked below. See IMPLEMENTATION.md for
 the current playtest. All four E/Q kits now have an initial implementation; public
 rooms, 2v2 and remote deployment remain future work.
-Next work is ordered in [TODO.md](TODO.md). The latest mouse-release attack and
-host-start lobby requirements and centralized performance telemetry are planned
-changes, not implemented behavior.
+Next work is ordered in [TODO.md](TODO.md). Mouse-release attacks are implemented. The host-start lobby flow and centralized
+performance telemetry remain planned.
 Created: 2026-12-04. Update this document as decisions are made.
 
 ## 1. Confirmed brief
@@ -72,7 +71,7 @@ spectator slots. Clear persistent poison and other hazards at round end.
 
 - Desktop: WASD movement, mouse aim, **E skill**, **Q ultimate**. Confirmed next
   change: hold the mouse button to preview the attack, release to fire once; holding
-  does not repeat fire. This supersedes the current hold-to-fire implementation.
+  does not repeat fire. Implemented: releasing sends a single server-validated attack command.
   Escape cancels targeting. Shift remains reserved.
 - Mobile: left movement joystick, right attack/aim joystick, separate skill and
   ultimate controls. Movement and aiming remain independent, including while moving.

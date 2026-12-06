@@ -1,6 +1,7 @@
 import { COVER, ARENA } from './map.mjs';
 import { revealAction } from './visibility.mjs';
-import { FIGHTERS, KITS } from './fighters.mjs';
+import { primaryAim, primaryStats } from './primary-aim.mjs';
+import { KITS } from './fighters.mjs';
 export const POISON = { radius: 1.35, lifetime: 2600, linger: 1100, dps: 8, slow: 0.15 };
 export { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
 import { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
@@ -17,14 +18,19 @@ export function stepCombat(world, dt, now) {
   const hits = [];
   stepAbilities(world, dt, now, hits);
   for (const p of world.players) {
+    const released = (p.input?.fireSeq ?? 0) > (p.lastFireSeq ?? 0);
+    p.lastFireSeq = Math.max(p.lastFireSeq ?? 0,p.input?.fireSeq ?? 0);
     if (!p.alive || p.connected === false || p.stunUntil > now || p.charge || p.leap || p.lecture || p.actionLockUntil > now) continue;
-    const attack = p.character === 'janosik' && p.axeAway ? { ...FIGHTERS.janosik.attack, damage: KITS.janosik.fistDamage, range: 1.35, cooldown: 480 } : FIGHTERS[p.character].attack;
-    if (!p.input?.attack || now < (p.nextAttackAt ?? 0)) continue;
+    const attack = primaryStats(p);
+    if ((!p.input?.attack && !released) || now < (p.nextAttackAt ?? 0)) continue;
+    const intent = released ? { aimX:p.input.fireAimX, aimZ:p.input.fireAimZ, targetX:p.input.fireTargetX, targetZ:p.input.fireTargetZ } : p.input;
+    const aim = primaryAim(p,intent,attack);
+    p.attackAimX = aim.aimX; p.attackAimZ = aim.aimZ;
     const echo = p.character === 'janosik' && !p.axeAway && p.echoSwings > 0;
     p.attackName = p.axeAway ? 'AttackFist' : echo ? 'AttackEcho' : { fox:'AttackBottle', krecik:'AttackHammer', janosik: p.attackSeq % 2 ? 'AttackAxeB' : 'AttackAxeA', 'gypsy-king':'AttackCoin' }[p.character];
     if (echo) {
       p.echoSwings--;
-      world.projectiles.push({ id:++world.counter,ownerId:p.id,team:p.team,kind:'echo',x:p.x,z:p.z,vx:p.aimX*12,vz:p.aimZ*12,remaining:KITS.janosik.echoRange,damage:KITS.janosik.echoDamage,hitIds:[],ultimate:true });
+      world.projectiles.push({ id:++world.counter,ownerId:p.id,team:p.team,kind:'echo',x:p.x,z:p.z,vx:aim.aimX*12,vz:aim.aimZ*12,remaining:KITS.janosik.echoRange,damage:KITS.janosik.echoDamage,hitIds:[],ultimate:true });
     }
     revealAction(world, p, now);
     p.nextAttackAt = now + attack.cooldown; p.attackAt = now; p.attackSeq = (p.attackSeq ?? 0) + 1;
@@ -32,22 +38,10 @@ export function stepCombat(world, dt, now) {
       for (const enemy of world.players) {
         if (enemy.team === p.team || !enemy.alive) continue;
         const dx = enemy.x - p.x, dz = enemy.z - p.z, distance = Math.hypot(dx, dz);
-        if (distance <= attack.range + ARENA.playerRadius && (distance < 1e-8 || (dx * p.aimX + dz * p.aimZ) / distance >= Math.cos(attack.arc / 2 * Math.PI / 180)) && lineOfSight(p, enemy)) hits.push([enemy, attack.damage, p.id, echo]);
+        if (distance <= attack.range + ARENA.playerRadius && (distance < 1e-8 || (dx * aim.aimX + dz * aim.aimZ) / distance >= Math.cos(attack.arc / 2 * Math.PI / 180)) && lineOfSight(p, enemy)) hits.push([enemy, attack.damage, p.id, echo]);
       }
     } else if (world.projectiles.length < 64) {
-      let dx = p.aimX, dz = p.aimZ, range = attack.range;
-      if (attack.kind === 'bottle' && Number.isFinite(p.input.targetX) && Number.isFinite(p.input.targetZ)) {
-        const targetDx = p.input.targetX-p.x, targetDz = p.input.targetZ-p.z;
-        range = Math.min(attack.range,Math.hypot(targetDx,targetDz));
-        // Normalize before multiplying: finite extreme targets must not overflow
-        // into NaN, and range clamping must preserve the cursor's direction.
-        const scale = Math.max(Math.abs(targetDx),Math.abs(targetDz));
-        if (scale > 1e-6) {
-          const length = Math.hypot(targetDx/scale,targetDz/scale);
-          dx=targetDx/scale/length; dz=targetDz/scale/length;
-        }
-      }
-      world.projectiles.push({ id: ++world.counter, ownerId: p.id, team: p.team, kind: attack.kind, x: p.x, z: p.z, vx: dx * attack.speed, vz: dz * attack.speed, remaining: range, damage: attack.damage });
+      world.projectiles.push({ id: ++world.counter, ownerId: p.id, team: p.team, kind: attack.kind, x: p.x, z: p.z, vx: aim.aimX * attack.speed, vz: aim.aimZ * attack.speed, remaining: aim.range, damage: attack.damage });
     }
   }
   const survivors = [];

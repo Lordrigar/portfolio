@@ -1,17 +1,17 @@
 # Karczmageddon — next work
 
-Requested order. These items are planned; the current playtest is unchanged.
+Requested order. Completed items are checked; remaining items are planned.
 
 ## 1. Mouse attack: aim while held, fire on release
 
-- [ ] Holding the mouse button shows a character-appropriate attack preview:
+- [x] Holding the mouse button shows a character-appropriate attack preview:
   melee cone/swing area, Fox bottle landing area, or a ranged direction indicator.
-- [ ] Holding does not fire or repeat attacks. Releasing requests exactly one
+- [x] Holding does not fire or repeat attacks. Releasing requests exactly one
   attack; the server validates cooldown, character state, direction and target.
-- [ ] Cancel aiming on Escape, focus loss or round transition without firing.
-- [ ] Preserve Fox's cursor-distance targeting and maximum-range clamp.
-- [ ] Keep touch's accepted inner-aim / rim-fire behavior.
-- [ ] Update the character guide and control hints to match the new mouse behavior.
+- [x] Cancel aiming on Escape, focus loss or round transition without firing.
+- [x] Preserve Fox's cursor-distance targeting and maximum-range clamp.
+- [x] Keep touch's accepted inner-aim / rim-fire behavior.
+- [x] Update the character guide and control hints to match the new mouse behavior.
 
 ## 2. Bigger melee swings
 

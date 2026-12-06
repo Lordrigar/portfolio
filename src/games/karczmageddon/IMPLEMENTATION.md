@@ -81,7 +81,7 @@ the model preview remains at `/games/karczmageddon/model-preview/`.
    different character and Join. For a phone on the same Wi-Fi, use Vite's printed
    Network URL instead of localhost; copy invites from that address too.
 3. Both players choose Ready up. A 3-second countdown starts each round.
-4. Desktop: WASD/arrows move, mouse aims, hold left click to repeat attacks.
+4. Desktop: WASD/arrows move, mouse aims, hold left click to preview, release to attack once.
    Mobile: left stick moves, right stick aims and fires while dragged. The
    Touch controls button also exposes sticks on desktop. Landscape is recommended.
 5. Check cover collision, ranged impacts and poison, melee range, HP and knockouts.
@@ -176,3 +176,12 @@ and attack poses. No new browser runtime errors during the final checks.
 Validation for these refinements: all 61 repository tests pass; browser checks
 covered inner/rim stick input, nearby cursor landing, melee playback, ultimate
 particles and guide navigation. Physical-phone multi-touch remains a device check.
+
+## Batch update 2026-12-06 — item 1
+
+Mouse hold previews the primary attack; release sends one sequenced command with
+its aim/target captured at release. The server deduplicates it, validates state
+and cooldown, and consumes rejected requests instead of queuing them. Escape,
+blur, cancellation and round transitions clear mouse aiming. Touch rim-fire and
+Fox cursor-distance targeting remain available. Primary previews distinguish
+melee cones, bottle landing areas and ranged lanes.

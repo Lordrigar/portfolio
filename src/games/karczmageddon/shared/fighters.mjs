@@ -14,7 +14,7 @@ export const KITS = {
 export const ULTIMATE = { max: 100, passivePerSecond: 3, perHealthDamage: 0.8 };
 export const TICK_RATE = 30;
 export const DT = 1 / TICK_RATE;
-export function neutralInput() { return { moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: false, skillSeq: 0, ultSeq: 0 }; }
+export function neutralInput() { return { moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, attack: false, fireSeq: 0, skillSeq: 0, ultSeq: 0 }; }
 export function normalized(x, z) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return { x: 0, z: 0 };
   const length = Math.hypot(x, z);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { createMouseAttack } from './mouse-attack.mjs';
 import { stickInput } from './stick-input.mjs';
 import { screenToWorld } from './camera-rig.mjs';
 import { neutralInput, normalized } from '../shared/fighters.mjs';
@@ -11,23 +12,26 @@ export function useArenaControls(enabled = true, team = 0) {
   const store = useRef(null);
   if (!store.current) {
     const keys = new Set();
-    const input = neutralInput();
+    const input = neutralInput(), mouse = createMouseAttack();
     const joystick = { x: 0, z: 0 };
     store.current = {
-      keys,
+      keys, get mouseAiming() { return mouse.aiming; },
       read() {
-        if (!active.current || document.hidden) return { ...input, moveX: 0, moveZ: 0, attack: false };
+        if (!active.current || document.hidden) return { ...input, moveX: 0, moveZ: 0, attack: false, fireSeq: 0 };
         const vector = Math.hypot(joystick.x, joystick.z) > 0.1 ? joystick : {
           x: Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')),
           z: Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp')),
         };
         const world = screenToWorld(vector.x, vector.z, ownTeam.current);
         const move = normalized(world.x, world.z);
-        return { ...input, moveX: move.x, moveZ: move.z, attack: input.attack && !this.aiming };
+        return { ...input, ...mouse.read(), moveX: move.x, moveZ: move.z, attack: input.attack && !this.aiming && !mouse.aiming };
       },
-      reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; this.aiming = null; },
-      resetSession() { this.reset(); input.skillSeq = input.ultSeq = 0; },
-      begin(kind) { this.aiming = kind; },
+      reset() { keys.clear(); joystick.x = joystick.z = 0; input.attack = false; this.aiming = null; mouse.cancel(true); },
+      resetSession() { this.reset(); mouse.resetSession(); input.skillSeq = input.ultSeq = 0; },
+      begin(kind) { mouse.cancel(true); this.aiming = kind; },
+      beginMouse() { if (active.current && !document.hidden && !this.aiming) mouse.begin(); },
+      releaseMouse() { if (active.current && !document.hidden && !this.aiming) mouse.release(input); else mouse.cancel(true); },
+      cancelMouse(discard = false) { mouse.cancel(discard); },
       finish(kind) { if (this.aiming !== kind) return; input[kind === 'skill' ? 'skillSeq' : 'ultSeq']++; this.aiming = null; },
       target(x,z) { input.targetX=x; input.targetZ=z; },
       targetScreen(x,z,p,range) { const world=screenToWorld(x,z,ownTeam.current); this.mouseAimActive=false; this.target(p.x+world.x*range,p.z+world.z*range); this.aim(world.x,world.z); },
@@ -41,7 +45,7 @@ export function useArenaControls(enabled = true, team = 0) {
     const controlled = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
     const down = event => {
       if (!active.current || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable) return;
-      if (event.code === 'Escape') { store.current.aiming = null; return; }
+      if (event.code === 'Escape') { store.current.aiming = null; store.current.cancelMouse(true); return; }
       if (event.code === 'KeyE' || event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) store.current.begin(event.code === 'KeyE' ? 'skill' : 'ult'); return; }
       if (controlled.has(event.code)) { event.preventDefault(); store.current.keys.add(event.code); }
     };
@@ -73,12 +77,18 @@ export function MouseAim({ controls, playerRef }) {
       pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
       controls.mouseAimActive = true; updateAim.current();
     };
-    const down = event => { if (event.pointerType === 'mouse' && event.button === 0) { move(event); controls.attack(true); } };
-    const up = event => { if (event.pointerType === 'mouse') controls.attack(false); };
+    const down = event => { if (event.pointerType === 'mouse' && event.button === 0) { move(event); controls.beginMouse(); gl.domElement.setPointerCapture(event.pointerId); } };
+    const up = event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      if (document.elementFromPoint(event.clientX,event.clientY) === gl.domElement) { move(event); controls.releaseMouse(); }
+      else controls.cancelMouse(true);
+      if (gl.domElement.hasPointerCapture(event.pointerId)) gl.domElement.releasePointerCapture(event.pointerId);
+    };
+    const cancel = () => controls.cancelMouse();
     gl.domElement.addEventListener('pointerleave', leave);
     gl.domElement.addEventListener('pointermove', move); gl.domElement.addEventListener('pointerdown', down);
-    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    return () => { updateAim.current = () => {}; leave(); gl.domElement.removeEventListener('pointerleave', leave); gl.domElement.removeEventListener('pointermove', move); gl.domElement.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); controls.attack(false); };
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); gl.domElement.addEventListener('lostpointercapture', cancel);
+    return () => { updateAim.current = () => {}; leave(); gl.domElement.removeEventListener('pointerleave', leave); gl.domElement.removeEventListener('pointermove', move); gl.domElement.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); gl.domElement.removeEventListener('lostpointercapture', cancel); controls.cancelMouse(true); };
   }, [camera, gl, controls, playerRef]);
   return null;
 }
