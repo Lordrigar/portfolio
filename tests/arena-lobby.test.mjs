@@ -134,3 +134,34 @@ test('host transfer changes assignment authority; disconnected reservations keep
  assert.equal((await cmd(b,'room:team',{playerId:c.playerId,team:null})).ok,true);assert.equal(room.players[0].team,null);
  assert.equal((await cmd(resumed,'room:team',{team:0})).ok,true);
 });
+
+test('host starts 2v1 with everyone ready, elimination respects whole teams and all three must vote for rematch',async t=>{
+ const f=await fixture(t),clients=await Promise.all(Array.from({length:4},()=>f.client()));
+ const created=await cmd(clients[0],'room:create',{character:'fox',mode:'2v2',settings:{wins:1}});
+ for(const [index,character]of ['krecik','janosik'].entries())await cmd(clients[index+1],'room:join',{code:created.room.code,character});
+ const room=f.arena.rooms.get(created.room.code);
+ for(const [index,client]of clients.slice(0,3).entries())assert.equal((await cmd(client,'room:team',{team:index%2})).ok,true);
+ await cmd(clients[0],'room:ready');await cmd(clients[1],'room:ready');assert.equal((await cmd(clients[0],'room:start')).ok,false);
+ await cmd(clients[2],'room:ready');assert.equal((await cmd(clients[1],'room:start')).ok,false);
+ assert.equal((await cmd(clients[0],'room:start')).ok,true);assert.equal(room.phase,'countdown');assert.deepEqual(room.players.map(p=>p.team),[0,1,0]);
+ assert.equal(new Set(room.players.map(p=>`${p.x},${p.z}`)).size,3);
+ assert.equal((await cmd(clients[3],'room:join',{code:room.code,character:'gypsy-king'})).ok,false);
+ f.advance(3001);room.players[0].alive=false;f.advance(33);assert.equal(room.phase,'playing');
+ room.players[2].alive=false;f.advance(33);assert.equal(room.phase,'results');assert.equal(room.winner,1);
+ f.advance();
+ for(const client of clients.slice(0,2))assert.equal((await cmd(client,'room:rematch')).ok,true);
+ assert.equal((await cmd(clients[0],'room:start')).ok,false);
+ assert.equal((await cmd(clients[2],'room:rematch')).ok,true);assert.equal((await cmd(clients[0],'room:start')).ok,true);
+ assert.equal(room.phase,'countdown');assert.deepEqual(room.players.map(p=>p.team),[0,1,0]);assert.ok(room.players.every(p=>p.alive&&p.ultCharge===0));
+});
+test('2v2 allows one player per team but blocks empty teams and unassigned room members',async t=>{
+ const f=await fixture(t),a=await f.client(),b=await f.client(),c=await f.client();
+ const created=await cmd(a,'room:create',{character:'fox',mode:'2v2'});await cmd(b,'room:join',{code:created.room.code,character:'krecik'});
+ const room=f.arena.rooms.get(created.room.code);
+ await cmd(a,'room:team',{team:0});await cmd(b,'room:team',{team:0});await cmd(a,'room:ready');await cmd(b,'room:ready');
+ assert.equal((await cmd(a,'room:start')).ok,false);assert.equal(room.phase,'lobby');
+ await cmd(b,'room:team',{team:1});await cmd(c,'room:join',{code:room.code,character:'janosik'});
+ await cmd(a,'room:ready');await cmd(b,'room:ready');assert.equal((await cmd(a,'room:start')).ok,false);
+ await cmd(c,'room:leave');f.advance();await cmd(a,'room:ready');await cmd(b,'room:ready');
+ assert.equal((await cmd(a,'room:start')).ok,true);assert.equal(room.players.length,2);
+});

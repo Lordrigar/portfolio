@@ -405,7 +405,8 @@ errors; unit checks also cover pending acknowledgements and cancellation.
 
 All multiplayer arrivals, including the room creator, start with no team. Solo
 practice still starts on Blue. A player must choose a team before readying up;
-start requires balanced, full teams and everyone ready. Changing match format
+start requires everyone assigned and ready, with at least one player per team
+and no more than the chosen format allows (2v2 rooms may start 2v1 or 1v1). Changing match format
 returns everyone to the unassigned lobby. Rematches retain the existing teams.
 
 The host can drag a player card onto Blue, Amber or the unassigned lobby. The
@@ -428,3 +429,13 @@ Browser checks cover mouse drag between teams, click/tap placement on a 381px
 layout without horizontal overflow, unassignment/readiness reset, host transfer
 and starting a two-player match. Real-phone gesture testing remains a device
 playtest item.
+
+
+## Starting partially filled team brawls
+
+A 2v2 lobby can start with 1–2 players on each team, including 2v1 or 1v1.
+The host still starts the match explicitly; all present players must be assigned,
+connected and ready. Empty teams, unassigned players and overfilled teams block
+start. Duel rooms remain exactly 1v1. Late joins during a match remain blocked.
+Rematches use the actual participant count for voting and retain the same teams;
+the server checks that every remaining player has voted before the host restarts.

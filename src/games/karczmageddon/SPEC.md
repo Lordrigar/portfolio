@@ -48,7 +48,7 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Presentation | Confirmed: chunky, colorful low-poly 3D, top-down view, absurd comedy |
 | Camera/rendering | Confirmed direction: elevated angled view, scrolling follow camera, local player toward bottom of screen; R3F/Three.js and DOM HUD |
 | Devices | Confirmed: desktop browser and mobile touch from launch |
-| Players | Accepted playtest baseline: both 1v1 and 2v2, exactly 2 or 4 players per match |
+| Players | 1v1 requires one player per team. 2v2 rooms allow 1–2 players per team, including uneven 2v1 matches; everyone present must be assigned, connected and ready |
 | Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
 | Lobby | Implemented: public/private rooms, unassigned arrivals, host drag/drop or click/tap team placement, player self-selection, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
 | Mode | Confirmed: round-based elimination; no respawn until next round |
