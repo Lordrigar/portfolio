@@ -178,3 +178,29 @@
   0%,35% { border-color:#ff4369; background:#66132c; box-shadow:0 0 22px #ff436999; }
   100% { border-color:#785275; background:#180d29e8; box-shadow:0 0 0 #ff436900; }
 }
+
+/* Team placement uses the same pointer flow for mouse and touch. */
+.ka-team-placement { display:grid; gap:14px; }
+.ka-placement-help { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ka-placement-help p,.ka-placement-notice { margin:0; color:#d5bbdf; font-size:12px; line-height:1.6; }
+.ka-placement-help button { flex-shrink:0; font-size:11px; }
+.ka-game .ka-unassigned { border:1px dashed #a879b0; background:#190e29c9; border-radius:3px; padding:14px; }
+.ka-unassigned h3,.ka-team h3 { margin:0; }
+.ka-team h3>span,.ka-unassigned h3>span { display:block; font-size:11px; font-family:ui-monospace,monospace; color:#c6a9d8; font-weight:400; margin-top:4px; }
+.ka-lobby-pool { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; min-height:40px; }
+.ka-lobby-pool>.ka-muted { grid-column:1/-1; margin:4px 0; }
+.ka-game .ka-player-card { width:100%; min-width:0; text-align:left; color:var(--neon-text); position:relative; }
+.ka-game button.ka-player-card { cursor:grab; touch-action:none; }
+.ka-game .ka-player-selected { border-color:var(--neon-cyan); box-shadow:inset 0 0 18px #65e9fa22,0 0 12px #65e9fa22; background:#203044; }
+.ka-player-dragging { opacity:.45; }
+.ka-drag-grip { margin-left:auto; color:#c5a3d8; font-size:22px; }
+.ka-game .ka-drop-ready { border-color:var(--neon-cyan); background:#183847ed; box-shadow:inset 0 0 24px #65e9fa33; }
+.ka-game .ka-drop-full { border-color:#ff658e; background:#45142c; }
+.ka-team-placement .ka-slot-body>span { display:block; }.ka-slot-body strong { overflow-wrap:anywhere; }
+.ka-team-placement .ka-empty-slot { width:100%; text-align:left; }
+.ka-drag-ghost { position:fixed; z-index:20; pointer-events:none; padding:12px 18px; border:1px solid var(--neon-cyan); background:#190e29f5; box-shadow:0 6px 25px #0008; font-size:14px; }
+.ka-drag-ghost small { display:block; color:#c6a9d8; margin-top:3px; }
+@media (max-width:700px) { .ka-lobby-pool { gap:8px; }.ka-placement-help { align-items:start; }.ka-unassigned .ka-team-heading { flex-direction:row; }.ka-team-placement button { overflow-wrap:anywhere; }.ka-team-placement .ka-slot-body { width:100%; }.ka-drag-grip { position:absolute; right:8px; top:7px; }.ka-lobby-pool .ka-slot { min-height:105px; } }
+.ka-lobby-settings summary { color:var(--neon-cyan); font-family:ui-monospace,monospace; }
+.ka-lobby-settings .ka-settings { padding:12px 0 4px; }
+@media (max-width:700px) { .ka-team-placement .ka-player-card { flex-direction:column; align-items:flex-start; gap:5px; }.ka-team-placement .ka-player-card .ka-portrait { flex:none; }.ka-team-placement .ka-player-card .ka-slot-body strong { font-size:13px; }.ka-team-placement .ka-player-card .ka-slot-body>span { line-height:1.4; } }

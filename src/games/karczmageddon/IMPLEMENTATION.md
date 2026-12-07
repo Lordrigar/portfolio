@@ -399,3 +399,32 @@ with no charge, giving a misleading impression that the ultimate was available.
 The existing 3 charge/second passive gain and between-round carry remain intact.
 Browser checks cover rejected Q, cooldown E, pointer-button feedback and no console
 errors; unit checks also cover pending acknowledgements and cancellation.
+
+
+## Unassigned lobby and host placement
+
+All multiplayer arrivals, including the room creator, start with no team. Solo
+practice still starts on Blue. A player must choose a team before readying up;
+start requires balanced, full teams and everyone ready. Changing match format
+returns everyone to the unassigned lobby. Rematches retain the existing teams.
+
+The host can drag a player card onto Blue, Amber or the unassigned lobby. The
+same pointer flow supports mouse, pen and touch, with drop-target feedback,
+a floating card label and edge scrolling. Selecting a card then clicking/tapping
+a team or empty slot provides a keyboard/mobile alternative. Players can choose
+their own team or return to the lobby without host involvement. Room settings
+collapse to leave more room for team placement on smaller screens.
+
+`room:team` accepts an optional `playerId`; only the current room host may move
+someone else. The server validates room membership, connection state, team
+capacity and lobby phase before updating anything. Successful changes clear all
+readiness; no-op placements preserve it. Full teams never silently eject or swap
+players. Disconnected reservations retain their assignment, and host transfer
+immediately changes assignment permissions.
+
+Validation: network regressions cover permission forgery/cross-room targets,
+capacity races, new arrivals, format changes, ready/start rules and reconnects.
+Browser checks cover mouse drag between teams, click/tap placement on a 381px
+layout without horizontal overflow, unassignment/readiness reset, host transfer
+and starting a two-player match. Real-phone gesture testing remains a device
+playtest item.

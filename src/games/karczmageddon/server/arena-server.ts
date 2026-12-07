@@ -44,7 +44,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
   };
   const metrics = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((sum, room) => sum + room.players.length, 0), capacity: MAX_PLAYERS });
   const resetPlayer = (p: Player, team: Team | null) => { p.team = team; resetCombatant(p); };
-  function createPlayer(character: CharacterId, nickname: unknown, team: Team): Player {
+  function createPlayer(character: CharacterId, nickname: unknown, team: Team | null): Player {
     const player = {
       id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(nickname), character, team,
       ready: false, connected: false, socketId: '', sessionId: '', disconnectedAt: 0,
@@ -120,7 +120,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       if (!settings) return fail('Round length and win target must be whole numbers from 1 to 10.');
       const room: Room = { code, settings, mode:validMode(payload.mode)?payload.mode:'1v1',visibility:practice?'private':validVisibility(payload.visibility)?payload.visibility:'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
-      const player = createPlayer(payload.character, payload.nickname, 0);
+      const player = createPlayer(payload.character, payload.nickname, practice ? 0 : null);
       room.hostId=player.id; room.players.push(player);
       return adopt(socket, room, player);
     }
@@ -135,7 +135,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       if (!validCharacter(payload.character)) return fail('Choose a valid character.');
       if (room.players.some(p => p.character === payload.character)) return fail('That character is taken. Choose another.');
       if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
-      const player = createPlayer(payload.character, payload.nickname, room.players.filter(p=>p.team===0).length<=room.players.filter(p=>p.team===1).length?0:1);
+      const player = createPlayer(payload.character, payload.nickname, null);
       room.players.push(player);
       return adopt(socket, room, player);
     });
@@ -158,8 +158,14 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       const room=roomFor(socket),p=playerFor(socket);
       if(!room||!p||room.phase!=='lobby')return fail('Change teams in the lobby.');
       if(payload.team!==null&&payload.team!==0&&payload.team!==1)return fail('Choose a valid team.');
-      if(payload.team!==null&&room.players.filter(q=>q!==p&&q.team===payload.team).length>=teamSize(room))return fail('That team is full. Free a slot first.');
-      p.team=payload.team;resetCombatant(p);resetReadiness(room);broadcast(room);return {ok:true};
+      if(payload.playerId!==undefined&&typeof payload.playerId!=='string')return fail('Choose a valid player.');
+      const target=payload.playerId===undefined?p:room.players.find(q=>q.id===payload.playerId);
+      if(!target)return fail('That player is no longer in this room.');
+      if(target!==p&&room.hostId!==p.id)return fail('Only the host can move another player.');
+      if(!target.connected)return fail('Wait for that player to reconnect.');
+      if(payload.team!==null&&room.players.filter(q=>q!==target&&q.team===payload.team).length>=teamSize(room))return fail('That team is full. Free a slot first.');
+      if(target.team===payload.team)return {ok:true};
+      target.team=payload.team;resetCombatant(target);resetReadiness(room);broadcast(room);return {ok:true};
     });
     command('room:settings',payload=>{
       const room=roomFor(socket),p=playerFor(socket);
@@ -169,7 +175,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       if (!settings) return fail('Round length and win target must be whole numbers from 1 to 10.');
       if(room.players.length>MODES[payload.mode]*2)return fail('Too many players for 1v1.');
       const changed=room.mode!==payload.mode;room.mode=payload.mode;room.visibility=payload.visibility;room.settings=settings;
-      if(changed)room.players.forEach((q,i)=>{q.team=i%2 as Team;resetCombatant(q);});
+      if(changed)room.players.forEach(q=>{q.team=null;resetCombatant(q);});
       resetReadiness(room);broadcast(room);return {ok:true};
     });
     command('room:start',()=>{

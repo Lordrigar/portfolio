@@ -137,11 +137,11 @@ see TELEMETRY.md for operation and measurement definitions.
 
 ## 9. Unassigned lobby and host team assignment
 
-- [ ] Place newly joining players in an unassigned lobby area instead of assigning
+- [x] Place newly joining players in an unassigned lobby area instead of assigning
   them to a team automatically.
-- [ ] Let the room host drag and drop players from the lobby into team slots.
-- [ ] Let players join a team themselves by clicking its available slot/button.
-- [ ] Keep assignment server-validated: host permissions, team capacity, readiness
+- [x] Let the room host drag and drop players from the lobby into team slots.
+- [x] Let players join a team themselves by clicking its available slot/button.
+- [x] Keep assignment server-validated: host permissions, team capacity, readiness
   resets and balanced teams before starting; support touch alongside mouse input.
 
 ## 10. Bots to fill empty slots

@@ -49,7 +49,7 @@ export interface Room {
 // External payloads remain untrusted. Handlers narrow fields before using them.
 export interface CommandPayload {
   character?: unknown; nickname?: unknown; code?: unknown; token?: unknown;
-  mode?: unknown; visibility?: unknown; team?: unknown; settings?: unknown;
+  mode?: unknown; visibility?: unknown; team?: unknown; playerId?: unknown; settings?: unknown;
 }
 export interface CommandResponse { ok: boolean; error?: string; [key: string]: unknown }
 export interface SocketData { roomCode?: string | null; playerId?: string | null }

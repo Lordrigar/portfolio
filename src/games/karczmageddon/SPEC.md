@@ -50,7 +50,7 @@ from the user; other numeric values and unresolved kit details remain proposals.
 | Devices | Confirmed: desktop browser and mobile touch from launch |
 | Players | Accepted playtest baseline: both 1v1 and 2v2, exactly 2 or 4 players per match |
 | Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
-| Lobby | Implemented: public/private rooms, teams, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
+| Lobby | Implemented: public/private rooms, unassigned arrivals, host drag/drop or click/tap team placement, player self-selection, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
 | Mode | Confirmed: round-based elimination; no respawn until next round |
 | Victory | Default: first to 3 round wins, 5-minute rounds. Host chooses 1–10 wins and 1–10 minutes at creation or in the lobby; server validates and enforces both |
 | Round tie | Accepted playtest baseline: simultaneous elimination or time limit is a drawn round; no point awarded |
