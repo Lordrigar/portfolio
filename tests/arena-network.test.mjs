@@ -254,3 +254,36 @@ test('every character starts a new multiplayer match at zero charge in countdown
  const combat=once(clients[0],'world:snapshot',{signal:AbortSignal.timeout(2000)});f.arena.sendSnapshots();
  assert.ok((await combat)[0].players.every(p=>p.ultCharge>=0&&p.ultCharge<1));
 });
+
+test('60 and 144 FPS clients have identical authoritative movement, attacks, cooldowns and ultimate charge',async t=>{
+ const {createLocalMovement}=await import('../src/games/karczmageddon/client/network/local-movement.mjs');
+ const {neutralInput,FIGHTERS}=await import('../src/games/karczmageddon/shared/index.ts');
+ const f=await fixture(t),clients=[];
+ for(const fps of [60,144]){
+  const socket=await f.client(),created=await command(socket,'room:practice',{character:'fox'});
+  assert.equal(created.ok,true);
+  const room=f.arena.rooms.get(created.room.code),player=room.players[0],presentation=createLocalMovement();
+  presentation.reset({...player,now:f.now()},0);
+  clients.push({fps,socket,room,player,presentation,nextFrame:1000/fps,frames:0});
+ }
+ for(let tick=0;tick<90;tick++){
+  const elapsed=tick*DT*1000;
+  for(const client of clients){
+   const input={...neutralInput(),seq:tick+1,moveX:1,fireSeq:tick>=30?2:1,fireAimX:0,fireAimZ:-1,
+    fireTargetX:tick>=30?4.8:0,fireTargetZ:9,skillSeq:tick>=15?1:0,targetX:client.player.x,targetZ:client.player.z};
+   // Rendering can run several times between sends, but cannot move the server actor.
+   const before=client.player.x;
+   while(client.nextFrame<=elapsed+1e-6){client.presentation.frame(input,client.nextFrame);client.frames++;client.nextFrame+=1000/client.fps;}
+   assert.equal(client.player.x,before);
+   const received=once(f.arena.io.sockets.sockets.get(client.socket.id),'player:input');
+   client.socket.emit('player:input',input);await received;
+   client.presentation.sent(input,elapsed);
+  }
+  f.advance(DT*1000);
+  for(const c of clients)c.presentation.reconcile({...c.player,now:f.now()},(tick+1)*DT*1000);
+  const fields=p=>({x:p.x,z:p.z,hp:p.hp,attackSeq:p.attackSeq,nextAttackAt:p.nextAttackAt,skillReadyAt:p.skillReadyAt,ultCharge:p.ultCharge});
+  assert.deepEqual(fields(clients[0].player),fields(clients[1].player));
+ }
+ assert.ok(clients[1].frames>clients[0].frames*2);
+ for(const c of clients){assert.ok(Math.abs(c.player.x-FIGHTERS.fox.speed*3)<1e-8);assert.equal(c.player.attackSeq,2);assert.ok(Math.abs(c.player.ultCharge-9)<1e-8);}
+});

@@ -138,3 +138,27 @@ prevents dependency cycles as new definitions are composed.
 Validation includes the combat/input/visibility/room regressions, all eight
 abilities borrowed by another identity, inherited movement/reset, isolated actor
 state, custom subclass lifecycle/damage hooks and compiled plain-Node imports.
+
+## Time and client frame rate
+
+Client render FPS must never control gameplay speed. The server advances movement,
+combat, projectiles and ability updates at `DT` (30 simulation ticks/second).
+Cooldowns, charge duration and round deadlines use server timestamps. Receiving
+input stores a held command; receiving more packets does not advance simulation.
+The client sends input on a separate 30 Hz timer and receives snapshots at 20 Hz.
+Attack/ability commands use sequence counters, not frames held.
+
+Client rendering only interpolates snapshots and predicts presentation. Local
+movement integrates elapsed milliseconds through shared movement rules; replay
+uses command durations instead of counting packets. Animations/particles use
+elapsed time and do not determine hit timing. A 144 FPS display can look smoother
+and respond visually sooner than 60 FPS, but cannot increase authoritative speed,
+attack frequency, damage, cooldown recovery or ultimate generation. Stalled tabs
+and lost connections intentionally stop extrapolation until fresh state arrives.
+
+Regression checks compare all characters' straight-line presentation movement at
+15, 30, 60, 90, 120, 144 and 240 FPS, with and without slow. A socket integration
+test interleaves 60/144 FPS presentation with the same timed commands and server
+ticks, comparing authoritative position, HP, attack count, next attack time,
+skill cooldown and ultimate charge after every tick. Presentation must never
+mutate authoritative state.

@@ -94,3 +94,17 @@ test('steady walking remains continuous across irregular snapshots and settles a
  }
  assert.ok(Math.abs(shown.x-4.32)<.01,'release converges to the authoritative resting position');
 });
+
+test('15–240 FPS presentation covers the same elapsed distance without mutating authoritative state',()=>{
+ for(const character of Object.keys(FIGHTERS))for(const hz of [15,30,60,90,120,144,240])for(const slow of [false,true]){
+  const snapshot=Object.freeze(player({character,slowUntil:slow?5000:0}));
+  const prediction=createLocalMovement();prediction.reset(snapshot,0);
+  let value;
+  // Exactly 200ms for every refresh rate, including a final partial frame.
+  for(let frame=1;frame*1000/hz<200;frame++)value=prediction.frame(move,frame*1000/hz);
+  value=prediction.frame(move,200);
+  const expected=FIGHTERS[character].speed*.2*(slow?.85:1);
+  assert.ok(Math.abs(value.x-expected)<1e-8,`${character}, ${hz} FPS, slow=${slow}`);
+  assert.equal(snapshot.x,0);assert.equal(snapshot.vx,0);assert.equal(snapshot.now,1000);
+ }
+});
