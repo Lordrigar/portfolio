@@ -1,3 +1,7 @@
+import {
+  AimResponse,
+  touchAimResponse,
+} from '../src/games/karczmageddon/client/input/aim-response.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -14,7 +18,9 @@ import { parseInput } from '../src/games/karczmageddon/shared/network/protocol.m
 
 test('analog touch targeting previews and lands Fox bottles at the selected distance for either team', () => {
   for (const team of [0, 1])
-    for (const pull of [0.25, 0.5, 1, 2]) {
+    for (const drag of [20, 30, 45, 60, 90]) {
+      const sample = touchAimResponse.sample(drag, 0);
+      const pull = sample.x;
       const p = {
         id: 'fox',
         character: 'fox',
@@ -58,6 +64,30 @@ test('analog touch targeting previews and lands Fox bottles at the selected dist
       assert.equal(p.attackSeq, 1);
       assert.ok(Math.abs(world.zones[0].x - expected) < 1e-6);
     }
+});
+test('aim response gives short throws more thumb travel, preserves direction and still reaches full range in every direction', () => {
+  const half = touchAimResponse.sample(30, 0);
+  assert.ok(half.x > 0.25 && half.x < 0.4);
+  assert.equal(half.atEdge, false);
+  assert.deepEqual(touchAimResponse.sample(8, 0), { x: 0, z: 0, atEdge: false });
+  assert.equal(touchAimResponse.sample(60, 0).x, 1);
+  assert.equal(touchAimResponse.sample(100, 0).x, 1);
+  let previous = 0;
+  for (let pixels = 9; pixels <= 60; pixels++) {
+    const pull = touchAimResponse.sample(pixels, 0).x;
+    assert.ok(pull > previous);
+    previous = pull;
+  }
+  for (const angle of [0, Math.PI / 4, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+    const result = touchAimResponse.sample(Math.cos(angle) * 60, Math.sin(angle) * 60);
+    assert.ok(Math.abs(Math.hypot(result.x, result.z) - 1) < 1e-10);
+    assert.ok(Math.abs(result.x - Math.cos(angle)) < 1e-10);
+    assert.ok(Math.abs(result.z - Math.sin(angle)) < 1e-10);
+  }
+  const custom = new AimResponse({ maxTravel: 100, deadZone: 0, exponent: 2 });
+  assert.equal(custom.sample(50, 0).x, 0.25);
+  // Movement keeps its original full-range physical knob response.
+  assert.equal(stickInput(30, 0, 30).x, 1);
 });
 test('analog touch distance does not shorten melee or coin attack reach', () => {
   for (const character of ['krecik', 'janosik', 'gypsy-king']) {

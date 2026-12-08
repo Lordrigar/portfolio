@@ -649,3 +649,11 @@ Per-client connection metrics exclude bots; server telemetry includes bot load.
 Validation: full regression suite (142 tests), production build, desktop bot lobby
 and a live three-round match, result voting counts and mobile lobby review.
 Starter AI difficulty and physical-device controls still need human playtesting.
+
+## Gentler touch targeting (2026-12-08)
+
+Shared AimResponse now uses 60 px for full range, an 8 px center dead zone and a
+1.35 radial exponent. Attack and ability aiming share this response; movement
+retains physical knob travel. Tests cover progressive precision, every aiming
+direction, max range, release commands and actual bottle landing after simulated
+thumb drags. All 143 tests and build pass; compact browser gestures reviewed.

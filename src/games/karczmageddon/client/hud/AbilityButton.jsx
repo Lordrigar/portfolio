@@ -1,3 +1,4 @@
+import { touchAimResponse } from '../input/aim-response.ts';
 import { useEffect, useRef } from 'react';
 import { AbilityIcon } from './HudIcon.jsx';
 
@@ -74,8 +75,8 @@ export default function AbilityButton({
           dz = event.clientY - origin.current.y,
           length = Math.hypot(dx, dz);
         canceled.current = length > 180;
-        const scale = Math.max(60, length);
-        controls.targetScreen(dx / scale, dz / scale, playerRef.current, range);
+        const aim = touchAimResponse.sample(dx, dz);
+        controls.targetScreen(aim.x, aim.z, playerRef.current, range);
       }}
       onPointerUp={(event) => {
         if (pointer.current !== event.pointerId) return;

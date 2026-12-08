@@ -700,3 +700,11 @@ keep a room alive after all humans and reconnect reservations leave/expire.
 The server's 10-actor budget includes bots to bound simulation load. Lobby and
 match HUD label bots. Per-client FPS/network metrics exclude them; server load
 metrics include total actors plus a separate bot count.
+
+## Touch aiming response (2026-12-08)
+
+Attack-stick and ability drags share a gentler radial response: 8-pixel dead zone,
+60-pixel full-range drag and exponent 1.35 for finer short-range targeting. A
+30-pixel drag selects about 31% range. Direction is preserved, max range remains
+reachable on compact phones, and the knob shows selected pull strength. Movement
+keeps its existing response. Fire-on-release and cancel behavior remain unchanged.

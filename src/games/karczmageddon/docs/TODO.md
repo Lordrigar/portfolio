@@ -13,6 +13,8 @@ Requested order. Completed items are checked; remaining items are planned.
 - [x] Touch attack stick aims while held and fires once on release; center or cancel
       the gesture to discard it (supersedes the original rim-fire behavior).
 - [x] Update the character guide and control hints to match the new mouse behavior.
+- [x] Gentler touch aiming shared by attacks/abilities: 60 px full-range drag,
+      fine short-range curve and center dead zone; movement response unchanged.
 
 ## 2. Bigger melee swings
 

@@ -240,3 +240,12 @@ availability and exclusive picks. Bot flags are server-created, serialized for U
 and excluded from session adoption/host transfer/socket snapshots. Readiness and
 rematch rules distinguish bots from humans. Rooms without humans/reservations are
 deleted, and bots have no per-client telemetry streams.
+
+### Touch aim response
+
+`client/input/aim-response.ts` exposes a configurable AimResponse class and a shared
+instance for attack-stick and ability drags. It maps raw pixel displacement to a
+normalized radial vector without temporal smoothing or direction changes. Keeping
+physical aiming travel separate from visual knob travel avoids saturating range
+on small phone controls. Movement continues through stickInput unchanged. Neither
+response changes authoritative attack/ability ranges.

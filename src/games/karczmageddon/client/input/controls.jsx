@@ -1,3 +1,4 @@
+import { touchAimResponse } from './aim-response.ts';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
@@ -281,11 +282,9 @@ function Stick({ label, onChange, onBegin, onRelease, onCancel, releaseAttack = 
     if (pointer.current !== event.pointerId) return;
     const bounds = button.current.getBoundingClientRect();
     const travel = (bounds.width - 46) / 2 - 3;
-    const value = stickInput(
-      event.clientX - bounds.left - bounds.width / 2,
-      event.clientY - bounds.top - bounds.height / 2,
-      travel,
-    );
+    const dx = event.clientX - bounds.left - bounds.width / 2,
+      dz = event.clientY - bounds.top - bounds.height / 2;
+    const value = releaseAttack ? touchAimResponse.sample(dx, dz) : stickInput(dx, dz, travel);
     knob.current.style.transform = `translate(${value.x * travel}px, ${value.z * travel}px)`;
     button.current.classList.toggle(
       'ka-stick-aiming',
