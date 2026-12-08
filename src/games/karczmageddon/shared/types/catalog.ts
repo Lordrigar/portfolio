@@ -1,3 +1,4 @@
+import type { PickupSpawn } from './pickups.ts';
 import type { UltimateEconomy } from './ultimate.ts';
 import type { FIGHTERS } from '../characters/registry.ts';
 export type CharacterId = keyof typeof FIGHTERS;
@@ -13,6 +14,7 @@ export interface MapDefinition {
   arena: { width: number; depth: number; playerRadius: number };
   spawns: { x: number; z: number; aimX: number; aimZ: number }[];
   cover: { id: string; x: number; z: number; w: number; d: number; h: number; kind: string }[];
+  pickups?: PickupSpawn[];
   bushes: { id: string; x: number; z: number; w: number; d: number }[];
 }
 export interface CharacterInfo {

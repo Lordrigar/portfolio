@@ -1,3 +1,4 @@
+import { pickupSystem } from '../pickups/PickupSystem.ts';
 import { awardUltimatePoints } from './ultimate-points.ts';
 import { characterFor } from '../characters/catalog.ts';
 import type { AbilityContext, CombatWorld, Player } from '../types/contracts.ts';
@@ -11,6 +12,8 @@ export function hitPlayer(
   ultimate = false,
 ) {
   if (!p.alive || p.leap || !Number.isFinite(amount) || amount <= 0) return;
+  const attacker = world.players.find((item) => item.id === ownerId);
+  if (attacker) amount *= pickupSystem.damageMultiplier(attacker, now);
   const incoming = amount,
     healthBefore = p.hp,
     shieldBefore = p.shield ?? 0;
@@ -35,6 +38,7 @@ export function hitPlayer(
   }
   if (p.hp <= 0) {
     p.alive = false;
+    p.pickupEffects = [];
     p.vx = p.vz = 0;
     const ctx: AbilityContext = { world, actor: p, now, dt: 0, hits: [], interrupt: () => {} };
     for (const ability of Object.values(characterFor(p.character).abilities)) ability.onDeath(ctx);

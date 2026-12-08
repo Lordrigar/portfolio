@@ -632,3 +632,51 @@ test('60 and 144 FPS clients have identical authoritative movement, attacks, coo
     assert.ok(Math.abs(c.player.ultCharge - 30) < 1e-8);
   }
 });
+
+test('pickup state and timed buffs replicate from the server; forged collection/buff inputs cannot grant them', async (t) => {
+  const f = await fixture(t),
+    a = await f.client(),
+    b = await f.client();
+  const made = await command(a, 'room:create', { character: 'fox' });
+  await command(b, 'room:join', { code: made.room.code, character: 'krecik' });
+  await chooseTeams(a, b);
+  await command(a, 'room:ready');
+  await command(b, 'room:ready');
+  await command(a, 'room:start');
+  f.advance(3001);
+  const room = f.arena.rooms.get(made.room.code),
+    p = room.players[0];
+  assert.equal(room.pickups.length, 2);
+  const received = once(f.arena.io.sockets.sockets.get(a.id), 'player:input');
+  a.emit('player:input', {
+    seq: 1,
+    moveX: 0,
+    moveZ: 0,
+    aimX: 1,
+    aimZ: 0,
+    attack: false,
+    pickupId: 'center-damage',
+    pickupEffects: [{ type: 'damage-boost', magnitude: 100, expiresAt: 999999 }],
+    hp: 999,
+  });
+  await received;
+  f.advance(33);
+  assert.equal(p.pickupEffects.length, 0);
+  assert.equal(p.hp, 100);
+  assert.ok(room.pickups.every((p) => p.available));
+  Object.assign(p, { x: room.pickups[1].x, z: room.pickups[1].z });
+  f.advance(33);
+  const snap = once(a, 'world:snapshot', { signal: AbortSignal.timeout(2000) });
+  f.arena.sendSnapshots();
+  const [state] = await snap;
+  assert.equal(state.pickups[1].available, false);
+  assert.equal(state.pickups[1].respawnAt, null);
+  const effect = state.players.find((q) => q.id === p.id).pickupEffects[0];
+  assert.equal(effect.type, 'damage-boost');
+  assert.equal(effect.magnitude, 1.3);
+  assert.equal(effect.expiresAt - effect.startedAt, 15000);
+  Object.assign(p, { x: 0, z: 12 });
+  f.advance(15001);
+  assert.equal(p.pickupEffects.length, 0);
+  assert.equal(room.pickups[1].available, false);
+});

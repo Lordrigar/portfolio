@@ -1,3 +1,4 @@
+import { pickupSystem } from '../shared/pickups/PickupSystem.ts';
 import { GameCatalogService } from './catalog/GameCatalog.ts';
 import { characterFor } from '../shared/characters/catalog.ts';
 import { capacity, teamSize, startProblem, resetReadiness } from '../shared/match/lobby.mjs';
@@ -110,6 +111,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     shieldUntil: p.shieldUntil ?? 0,
     ultCharge: p.ultCharge ?? 0,
     ultCost: characterFor(p.character).ultimate.cost,
+    pickupEffects: p.pickupEffects ?? [],
     skillReadyAt: p.skillReadyAt ?? 0,
     stunUntil: p.stunUntil ?? 0,
     mistExposure: p.mistExposure ?? 0,
@@ -158,6 +160,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     roundEndsAt: room.roundEndsAt ?? 0,
     matchEndsAt: room.matchEndsAt ?? 0,
     rematchVotes: room.rematchVotes ?? [],
+    pickups: room.pickups ?? [],
   });
   const broadcast = (room: Room) => {
     transition(room);
@@ -378,6 +381,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
         players: [],
         createdAt: clock(),
       };
+      if (practice) pickupSystem.reset(room);
       rooms.set(code, room);
       const player = createPlayer(
         payload.character,
@@ -480,6 +484,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       )
         return fail('That character is unavailable.');
       if (room.practice) {
+        pickupSystem.reset(room);
         room.projectiles = [];
         room.zones = [];
         room.reveals = [];

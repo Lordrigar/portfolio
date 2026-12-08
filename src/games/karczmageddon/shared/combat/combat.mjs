@@ -1,3 +1,4 @@
+import { pickupSystem } from '../pickups/PickupSystem.ts';
 import { applyProjectileImpact } from './projectile-impact.mjs';
 import { mapFor } from '../world/map.mjs';
 import { revealAction } from '../world/visibility.mjs';
@@ -16,6 +17,7 @@ export function stepCombat(world, dt, now) {
   world.counter ??= 0;
   world.zones = world.zones.filter((zone) => zone.expiresAt > now);
   world.reveals = (world.reveals ?? []).filter((area) => area.expiresAt > now);
+  pickupSystem.step(world, now);
   expireAbilities(world, now);
   const hits = [];
   stepAbilities(world, dt, now, hits);

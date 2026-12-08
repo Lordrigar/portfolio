@@ -610,3 +610,22 @@ The server owns awards, caps, spending and resets. The shared typed character
 configuration supports partial rate overrides. Snapshots expose points/cost;
 the HUD and field guide show them without a local charge timer. Existing round
 carryover and match reset behavior remain covered by integration tests.
+
+## Center pickups (2026-12-08)
+
+Added the green 40 HP cross and red +30%/15s damage sword beside the central well.
+Reusable class-based pickups/effects share a server PickupSystem. Contact, range,
+line of sight, eligibility and contention are authoritative. Healing clamps to
+missing HP and full-health actors do not consume packs. Boost refreshes without
+stacking, applies to all outgoing damage at hit time, expires on server time and
+clears on death/round reset. It never trusts a submitted pickup ID or effect list.
+
+Pickups are single-use per round in the current map. Each spawn supports optional
+respawnMs and a replicated respawnAt deadline; tests exercise timed respawn at the
+same spot. New rounds/rematches/practice resets restore spawns. HUD pills show
+availability and timed buffs, with instant healing feedback. World icons use R3F
+primitives with emissive materials and lightweight glow halos.
+
+Validation: full combat/network suite (135 tests), production build, desktop
+collection/expiry/full-health browser checks and compact mobile layout review.
+Human balance and physical-device playtesting remain outstanding.

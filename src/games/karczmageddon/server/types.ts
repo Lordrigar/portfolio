@@ -1,3 +1,4 @@
+import type { PickupState } from '../shared/types/pickups.ts';
 import type {
   CatalogPolicy,
   GameCatalog,
@@ -56,6 +57,7 @@ export interface Room {
   roundEndsAt?: number;
   matchEndsAt?: number;
   rematchVotes?: string[];
+  pickups?: PickupState[];
   projectiles?: Projectile[];
   zones?: Zone[];
   reveals?: Reveal[];

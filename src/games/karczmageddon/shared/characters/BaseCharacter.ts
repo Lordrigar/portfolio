@@ -62,6 +62,7 @@ export abstract class BaseCharacter implements CharacterBehavior {
       vx: 0,
       vz: 0,
       ultCost: this.ultimate.cost,
+      pickupEffects: [],
       hp: this.maxHp,
       maxHp: this.maxHp,
       alive: true,

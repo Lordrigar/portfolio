@@ -28,6 +28,10 @@ export const DEFAULT_MAP = {
   spawns: SPAWNS,
   cover: COVER,
   bushes: BUSHES,
+  pickups: [
+    { id: 'center-health', type: 'health', x: -3.3, z: 0, respawnMs: null },
+    { id: 'center-damage', type: 'damage-boost', x: 3.3, z: 0, respawnMs: null },
+  ],
 };
 export const MAPS = { [DEFAULT_MAP.id]: DEFAULT_MAP };
 export const mapFor = (...sources) => sources.find((source) => source?.map)?.map ?? DEFAULT_MAP;

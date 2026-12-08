@@ -1,3 +1,4 @@
+import type { PickupState } from './pickups.ts';
 import type { MapDefinition } from './catalog.ts';
 import type {
   ActorState as Player,
@@ -40,6 +41,7 @@ export type Hits = [Player, number, string, boolean?][];
 export interface CombatWorld {
   map?: MapDefinition;
   players: Player[];
+  pickups?: PickupState[];
   projectiles: Projectile[];
   zones: Zone[];
   counter: number;

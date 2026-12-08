@@ -190,3 +190,28 @@ reduction of a real threat. Awards stop during the recipient's own ultimate.
 The server catalog exposes each character's complete economy to the guide.
 Unused points carry between rounds; a new match resets them, and a cast spends
 all points once. Client input cannot set either points or cost.
+
+### Pickups and temporary effects
+
+`shared/pickups/` contains BasePickup, HealthPickup and DamageBoostPickup plus
+BasePickupEffect implementations. Definitions are registered once in registry.ts;
+PickupSystem owns per-world state initialization, eligibility, deterministic
+collection, optional respawn scheduling and the shared outgoing-damage multiplier.
+Plain PickupState/PickupEffectState interfaces are the snapshot boundary. No
+behavior/class instances or client collection commands cross the wire.
+
+Map definitions declare pickup spawns. Set a spawn's respawnMs to a positive
+millisecond interval to enable future timed respawning, or null/omit it for the
+current one-use-per-round behavior. Reset initializes independent state without
+mutating map definitions. Round preparation and practice character changes reset
+spawns; BaseCharacter.reset clears actor effects. A server tick expires effects
+and collects before combat, so a newly collected boost affects that tick's attacks.
+The damage handler applies boosts to all incoming damage sources at resolution
+before shields/reduction. Pending projectiles/poison use the owner's active boost
+at hit time rather than baking a multiplier into projectile damage.
+
+To add a pickup: implement/compose an effect, extend BasePickup, register it, and
+add a map spawn. To add its art, extend the client symbol/icon registry. The client
+renders authoritative availability, labels and effect deadlines only; visual
+bobbing/rotation is independent of collection/damage simulation. Global availability
+is public; actor buffs remain subject to the existing bush visibility filter.

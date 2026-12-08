@@ -1,3 +1,4 @@
+import { pickupSystem } from '../pickups/PickupSystem.ts';
 import { FIGHTERS, neutralInput } from '../index.ts';
 export const DEFAULT_SETTINGS = { roundMinutes: 5, wins: 3 };
 export const SETTING_VALUES = Array.from({ length: 10 }, (_, i) => i + 1);
@@ -44,11 +45,13 @@ function clearHazards(room) {
       p.echoSwings =
       p.ultimateUntil =
         0;
+    p.pickupEffects = [];
     FIGHTERS[p.character].clearAbilities(p);
   }
 }
 function prepareRound(room, now, rules) {
   clearHazards(room);
+  pickupSystem.reset(room);
   room.players.forEach((p) => {
     const team = room.players.filter((q) => q.team === p.team);
     p.spawnOffset = team.length > 1 ? (team.indexOf(p) === 0 ? -1.4 : 1.4) : 0;

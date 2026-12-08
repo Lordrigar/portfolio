@@ -1,0 +1,82 @@
+.ka-pickup-hud {
+  position: absolute;
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+  color: #f4eaff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ka-pickup-availability {
+  display: flex;
+  gap: 7px;
+}
+.ka-pickup-pill,
+.ka-pickup-active {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--pickup-color) 55%, transparent);
+  border-radius: 8px;
+  background: #1b1028ed;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pickup-color) 15%, transparent);
+  white-space: nowrap;
+}
+.ka-pickup-hud svg {
+  width: 17px;
+  height: 17px;
+  color: var(--pickup-color);
+  filter: drop-shadow(0 0 4px var(--pickup-color));
+  flex-shrink: 0;
+}
+.ka-pickup-pill[data-available='false'] {
+  opacity: 0.55;
+  box-shadow: none;
+  border-color: #897a94;
+}
+.ka-pickup-pill[data-available='false'] svg {
+  filter: none;
+}
+.ka-pickup-active {
+  position: relative;
+  overflow: hidden;
+  padding: 7px 12px;
+}
+.ka-pickup-active strong {
+  color: var(--pickup-color);
+  min-width: 23px;
+  text-align: right;
+}
+.ka-pickup-timer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--pickup-color);
+}
+@media (max-width: 1000px) {
+  .ka-pickup-hud {
+    top: 126px;
+    font-size: 10px;
+    gap: 4px;
+  }
+  .ka-pickup-pill,
+  .ka-pickup-active {
+    padding: 4px 7px;
+    gap: 4px;
+  }
+  .ka-pickup-hud svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-height: 500px) {
+  .ka-pickup-hud {
+    top: 106px;
+  }
+}

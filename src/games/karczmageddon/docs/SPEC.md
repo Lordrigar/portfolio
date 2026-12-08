@@ -645,3 +645,30 @@ cards and give both games small character artwork. Include a game overview,
 illustrated character/skill guide, and matching model-lab/menu/lobby/results/HUD
 styling. Character thumbnails use the existing models. Preserve gameplay rules,
 readable combat/team cues, responsive layouts, keyboard focus and reduced motion.
+
+## Map pickups — implemented playtest baseline (2026-12-08)
+
+Each round starts with two server-owned pickups beside the central well:
+
+| Pickup            | Location (x, z) | Effect                              | HUD                                                          |
+| ----------------- | --------------- | ----------------------------------- | ------------------------------------------------------------ |
+| Neon green cross  | (-3.3, 0)       | Restore up to 40 HP instantly       | Availability and a brief actual-healing confirmation         |
+| Glowing red sword | (3.3, 0)        | +30% outgoing damage for 15 seconds | Availability, remaining seconds and a shrinking duration bar |
+
+Walk within collection reach to collect automatically, with clear line of sight.
+Only living, connected, grounded players qualify. Full-health players cannot
+consume healing. The closest eligible player wins contention; stable actor ID
+breaks exact ties. Pickup collection alone does not reveal someone in a bush.
+Availability is a public map objective; snapshots never identify a hidden collector.
+
+Boost applies to all outgoing damage at impact/tick time, including abilities and
+poison, before defender shields/reduction. It refreshes rather than stacks, expires
+at an authoritative deadline and is removed on death or round reset. Environmental
+healing from packs does not award ultimate points. Health has no lingering buff;
+the HUD confirmation lasts three seconds. Boost duration advances on server time,
+independently of rendering FPS.
+
+Pickups do **not** respawn within the current round. Fresh rounds, rematches and
+practice character resets restore both. Definitions use reusable BasePickup and
+BasePickupEffect classes. A positive per-spawn respawnMs enables timed reuse at
+the same coordinates for a future mode; null/omitted disables it.

@@ -1,3 +1,6 @@
+import WorldPickups from './client/pickups/WorldPickups.jsx';
+import PickupHud from './client/pickups/PickupHud.jsx';
+import './styles/pickups.css';
 import AbilityControls from './client/hud/AbilityHud.jsx';
 import { SynthwaveScene } from '../../SynthwaveLanding.jsx';
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -161,6 +164,9 @@ export default function Karczmageddon() {
         >
           <PerformanceSampler telemetry={network.telemetry} />
           <Arena playerRef={ownRef} team={viewTeam} map={room?.map} />
+          <WorldPickups
+            pickups={room?.phase === 'playing' || room?.phase === 'countdown' ? room.pickups : []}
+          />
           <MouseAim controls={controls} playerRef={ownRef} />
           <Suspense fallback={null}>
             {me && room?.phase === 'playing' && (
@@ -366,6 +372,9 @@ export default function Karczmageddon() {
           now={room.now}
           enabled={network.status === 'connected'}
         />
+      )}
+      {me && room?.phase === 'playing' && (
+        <PickupHud pickups={room.pickups} player={me} now={room.now} />
       )}
       {room?.phase === 'playing' && <TouchControls controls={controls} visible={touch} />}
     </main>

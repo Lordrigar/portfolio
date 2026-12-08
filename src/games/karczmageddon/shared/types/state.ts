@@ -1,3 +1,4 @@
+import type { PickupEffectState } from './pickups.ts';
 import type { MapDefinition } from './catalog.ts';
 export type Team = 0 | 1;
 export interface Input {
@@ -41,6 +42,7 @@ export interface ActorState {
   alive: boolean;
   /** Authoritative charge points, not a percentage. */
   ultCharge: number;
+  pickupEffects?: PickupEffectState[];
   ultCost?: number;
   input: Input;
   activeInput: Input;
