@@ -672,3 +672,31 @@ Pickups do **not** respawn within the current round. Fresh rounds, rematches and
 practice character resets restore both. Definitions use reusable BasePickup and
 BasePickupEffect classes. A positive per-spawn respawnMs enables timed reuse at
 the same coordinates for a future mode; null/omitted disables it.
+
+## Server bots — implemented playtest baseline (2026-12-08)
+
+The host can add bots to either team's free slots in a 1v1/2v2 lobby, choose an
+unused enabled character or let the server choose, and remove or reassign bots.
+Bots reserve seats and character picks; remove one before a friend joins a full
+room. Bots are always ready. Humans must still ready up and the host starts the
+match. Rematches require only human votes. Team/roster changes reset human
+readiness. Bot management is unavailable during combat and in solo practice.
+
+Bots have the same health, speed, attacks, cooldowns, ultimate point costs,
+visibility rules and pickup rules as humans. Server-only controllers decide at
+10 Hz and submit ordinary movement/fire/ability intents to the existing 30 Hz
+simulation. They navigate around cover, approach targets, keep basic ranged
+spacing, use attacks/skills/ultimates and seek nearby pickups. Ability tactics
+are reusable by ability type rather than character identity. Unknown ability
+types safely opt out until a tactic is registered.
+
+Bots can target only currently visible enemies under the shared bush/reveal
+rules. Without visible enemies they explore public terrain, not hidden actor
+positions. Starter bots have no difficulty selector, aim-leading or coordinated
+team tactics yet. Human playtesting will guide difficulty/balance refinements.
+
+Bots never become room host, cannot be resumed/adopted by a socket, and do not
+keep a room alive after all humans and reconnect reservations leave/expire.
+The server's 10-actor budget includes bots to bound simulation load. Lobby and
+match HUD label bots. Per-client FPS/network metrics exclude them; server load
+metrics include total actors plus a separate bot count.

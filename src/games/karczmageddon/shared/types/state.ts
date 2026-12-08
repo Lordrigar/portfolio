@@ -21,6 +21,7 @@ export interface Input {
 export interface ActorState {
   map?: MapDefinition;
   id: string;
+  bot?: boolean;
   token: string;
   nickname: string;
   character: string;

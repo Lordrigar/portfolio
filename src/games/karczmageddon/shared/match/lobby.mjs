@@ -15,7 +15,7 @@ export function startProblem(room, { rematch = false } = {}) {
     return 'Each character can only be picked once.';
   if (
     rematch
-      ? room.players.some((p) => !room.rematchVotes?.includes(p.id))
+      ? room.players.some((p) => !p.bot && !room.rematchVotes?.includes(p.id))
       : room.players.some((p) => !p.ready)
   )
     return rematch ? 'Everyone must vote for a rematch.' : 'Everyone must ready up.';
@@ -23,7 +23,7 @@ export function startProblem(room, { rematch = false } = {}) {
 }
 export function resetReadiness(room) {
   room.players.forEach((p) => {
-    p.ready = false;
+    p.ready = Boolean(p.bot);
   });
   room.rematchVotes = [];
 }

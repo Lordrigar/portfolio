@@ -680,3 +680,86 @@ test('pickup state and timed buffs replicate from the server; forged collection/
   assert.equal(p.pickupEffects.length, 0);
   assert.equal(room.pickups[1].available, false);
 });
+
+test('host adds/removes team bots with exclusive picks, auto readiness, movement and safe rematches', async (t) => {
+  const f = await fixture(t),
+    host = await f.client(),
+    guest = await f.client(),
+    intruder = await f.client();
+  const made = await command(host, 'room:create', { character: 'fox', mode: '2v2' });
+  await command(guest, 'room:join', { code: made.room.code, character: 'janosik' });
+  await chooseTeams(host, guest);
+  assert.equal((await command(guest, 'room:bot:add', { team: 0 })).ok, false);
+  assert.equal((await command(host, 'room:bot:add', { team: 0, character: 'fox' })).ok, false);
+  assert.equal((await command(host, 'room:bot:add', { team: 0, character: 'krecik' })).ok, true);
+  const room = f.arena.rooms.get(made.room.code),
+    bot = room.players.find((p) => p.bot);
+  assert.equal(bot.ready, true);
+  assert.equal(room.players.find((p) => p.id === made.playerId).ready, false);
+  assert.equal((await command(host, 'room:bot:add', { team: 0 })).ok, false);
+  assert.equal((await command(intruder, 'room:resume', { code: room.code, token: '' })).ok, false);
+  assert.equal((await command(guest, 'room:bot:remove', { playerId: bot.id })).ok, false);
+  assert.equal(
+    (await command(host, 'room:bot:remove', { playerId: room.players[1].id })).ok,
+    false,
+  );
+  assert.equal((await command(host, 'room:bot:remove', { playerId: bot.id })).ok, true);
+  assert.equal((await command(host, 'room:bot:add', { team: 0 })).ok, true);
+  assert.equal((await command(host, 'room:bot:add', { team: 1 })).ok, true);
+  assert.equal(room.players.length, 4);
+  assert.equal(new Set(room.players.map((p) => p.character)).size, 4);
+  await command(host, 'room:ready');
+  assert.equal((await command(host, 'room:start')).ok, false);
+  await command(guest, 'room:ready');
+  assert.equal((await command(host, 'room:start')).ok, true);
+  assert.equal(
+    (await command(host, 'room:bot:remove', { playerId: room.players.find((p) => p.bot).id })).ok,
+    false,
+  );
+  f.advance(3001);
+  const positions = room.players.filter((p) => p.bot).map((p) => ({ x: p.x, z: p.z }));
+  for (let i = 0; i < 30; i++) f.advance(1000 / 30);
+  assert.ok(
+    room.players
+      .filter((p) => p.bot)
+      .some((p, i) => Math.hypot(p.x - positions[i].x, p.z - positions[i].z) > 1),
+  );
+  await command(host, 'telemetry:ping');
+  const next = once(host, 'world:snapshot', { signal: AbortSignal.timeout(2000) });
+  f.arena.sendSnapshots();
+  const [snapshot] = await next;
+  assert.equal(snapshot.players.filter((p) => p.bot).length, 2);
+  room.players.filter((p) => p.team === 1).forEach((p) => (p.alive = false));
+  room.scores[0] = room.settings.wins - 1;
+  f.advance(33);
+  assert.equal(room.phase, 'results');
+  await command(host, 'room:rematch');
+  await command(guest, 'room:rematch');
+  assert.equal((await command(host, 'room:start')).ok, true);
+});
+
+test('a human can duel a bot; bots never become host, consume client sessions or keep abandoned rooms alive', async (t) => {
+  const f = await fixture(t),
+    host = await f.client(),
+    guest = await f.client();
+  const made = await command(host, 'room:create', { character: 'fox' });
+  await command(host, 'room:team', { team: 0 });
+  assert.equal((await command(host, 'room:bot:add', { team: 1 })).ok, true);
+  const room = f.arena.rooms.get(made.room.code),
+    bot = room.players.find((p) => p.bot);
+  assert.equal(room.hostId, made.playerId);
+  assert.equal(bot.socketId, '');
+  await command(host, 'room:ready');
+  assert.equal((await command(host, 'room:start')).ok, true);
+  f.advance(3001);
+  await command(host, 'room:leave');
+  assert.equal(f.arena.rooms.has(room.code), false);
+  const second = await command(host, 'room:create', { character: 'fox', mode: '2v2' });
+  await command(guest, 'room:join', { code: second.room.code, character: 'janosik' });
+  await command(host, 'room:bot:add', { team: 0 });
+  const r = f.arena.rooms.get(second.room.code);
+  await command(host, 'room:leave');
+  assert.equal(r.hostId, r.players.find((p) => !p.bot).id);
+  await command(guest, 'room:leave');
+  assert.equal(f.arena.rooms.has(r.code), false);
+});

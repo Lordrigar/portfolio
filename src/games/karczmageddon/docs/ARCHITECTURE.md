@@ -215,3 +215,28 @@ add a map spawn. To add its art, extend the client symbol/icon registry. The cli
 renders authoritative availability, labels and effect deadlines only; visual
 bobbing/rotation is independent of collection/damage simulation. Global availability
 is public; actor buffs remain subject to the existing bush visibility filter.
+
+### Bot controllers
+
+`server/bots/` keeps decision-making outside the shared combat simulation.
+BaseBotController defines the intent contract; ArenaBotController composes a
+BotNavigator and AbilityTactics. BotManager owns controller lifetimes and shares
+one static radius-aware navigation grid per map object. Map changes replace
+controllers/navigation; removed bots/rooms are pruned. A* routes are cached for
+600 ms, with direct-path smoothing; decisions run at 10 Hz and inputs are held
+between decisions. Physics/combat remain fixed at 30 Hz, independent of client FPS.
+
+BotAbilityTactic subclasses (healing, shield, offensive, charge) are registered by
+ability type. Add a new tactic or controller without branching on character IDs.
+Controllers only produce Input objects: movement, one-shot fire counters, skill/
+ultimate counters and aim/target coordinates. They never assign final positions,
+HP, damage, cooldowns or charge. The existing engine validates and resolves casts.
+Target selection calls canSee; hidden actors cannot influence pursuit or targeting.
+Exploration uses public map points. Static navigation is intentionally separate
+from future destructible-map updates, which must invalidate the navigation cache.
+
+Server lobby handlers validate host, phase, team/room/global capacity, room-catalog
+availability and exclusive picks. Bot flags are server-created, serialized for UI,
+and excluded from session adoption/host transfer/socket snapshots. Readiness and
+rematch rules distinguish bots from humans. Rooms without humans/reservations are
+deleted, and bots have no per-client telemetry streams.

@@ -479,8 +479,9 @@ export function RoomLobby({ network, room, me, guide }) {
         <p>
           New arrivals wait in the lobby until they choose a team or the host assigns one. Team
           brawls can start with 1–2 players per team, including 2v1, once everyone present is ready.
-          To swap full teams, return a player to the lobby first. If the host leaves, a connected
-          player becomes host.
+          The host can add bots to free team slots; bots are always ready. Remove a bot to make room
+          for a friend. To swap full teams, return a player to the lobby first. If the host leaves,
+          a connected player becomes host.
         </p>
       </details>
       {network.error && (

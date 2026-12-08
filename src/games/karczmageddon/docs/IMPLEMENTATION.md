@@ -629,3 +629,23 @@ primitives with emissive materials and lightweight glow halos.
 Validation: full combat/network suite (135 tests), production build, desktop
 collection/expiry/full-health browser checks and compact mobile layout review.
 Human balance and physical-device playtesting remain outstanding.
+
+## Server bots (2026-12-08)
+
+Host-only lobby controls add/remove bots per team, optionally selecting an unused
+enabled character. Bot cards support existing host assignment, auto readiness,
+clear BOT badges, and human-only rematch votes. Mobile teams stack to keep bot
+cards and removal controls readable. Full rooms require bot removal before a
+human joins. Bots count toward the small server's actor capacity, never become
+host or a resumable socket session, and abandoned bot rooms are cleaned up.
+
+Server controllers think at 10 Hz, using radius-aware A* navigation, public-terrain
+exploration, visible-enemy pursuit, basic range management and pickup seeking.
+Reusable ability-type tactics cover healing, shielding and offensive casts.
+Controllers submit ordinary intents through fixed-step movement/combat; they have
+no stat/rule advantages. Bush concealment and action/damage reveals remain shared.
+Per-client connection metrics exclude bots; server telemetry includes bot load.
+
+Validation: full regression suite (142 tests), production build, desktop bot lobby
+and a live three-round match, result voting counts and mobile lobby review.
+Starter AI difficulty and physical-device controls still need human playtesting.

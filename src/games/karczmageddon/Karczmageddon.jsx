@@ -237,7 +237,10 @@ export default function Karczmageddon() {
                       width="26"
                       height="32"
                     />
-                    <strong>{p.nickname}</strong>
+                    <strong>
+                      {p.nickname}
+                      {p.bot ? ' · BOT' : ''}
+                    </strong>
                     <span className="ka-roster-detail">
                       {team !== me?.team ? (
                         fighterInfo(p.character)?.name
@@ -309,7 +312,7 @@ export default function Karczmageddon() {
           >
             {room.rematchVotes.includes(network.playerId)
               ? 'Ready for rematch'
-              : `Ready for rematch (${room.rematchVotes.length}/${room.players.length})`}
+              : `Ready for rematch (${room.rematchVotes.length}/${room.players.filter((p) => !p.bot).length})`}
           </button>
           {room.hostId === network.playerId ? (
             <>

@@ -1,0 +1,58 @@
+.ka-bot-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.ka-bot-controls select {
+  flex: 1;
+  min-width: 0;
+}
+.ka-bot-controls button {
+  white-space: nowrap;
+}
+.ka-bot-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: stretch;
+}
+.ka-bot-slot > .ka-player-card {
+  width: 100%;
+}
+.ka-bot-remove {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.ka-bot-badge {
+  color: #b4edff;
+  border-color: #76d6ef;
+}
+@media (max-width: 400px) {
+  .ka-bot-controls {
+    flex-wrap: wrap;
+  }
+  .ka-bot-controls select {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+.ka-team-placement .ka-bot-remove {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.ka-team-placement .ka-bot-badge {
+  color: #b4edff;
+  background: #174257;
+  border-color: #76d6ef;
+  margin-left: 4px;
+}
+@media (max-width: 600px) {
+  .ka-team-placement .ka-teams {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ka-team-placement .ka-bot-slot > .ka-player-card {
+    flex-direction: row;
+    align-items: center;
+  }
+}

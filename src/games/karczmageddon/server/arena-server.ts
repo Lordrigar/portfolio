@@ -1,3 +1,4 @@
+import { BotManager } from './bots/BotManager.ts';
 import { pickupSystem } from '../shared/pickups/PickupSystem.ts';
 import { GameCatalogService } from './catalog/GameCatalog.ts';
 import { characterFor } from '../shared/characters/catalog.ts';
@@ -92,6 +93,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     alive: p.alive,
     ready: p.ready,
     connected: p.connected,
+    bot: Boolean(p.bot),
     ack: p.ack,
     skillAck: p.lastSkillSeq,
     ultAck: p.lastUltSeq,
@@ -133,6 +135,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
           team: p.team,
           ready: p.ready,
           connected: p.connected,
+          bot: Boolean(p.bot),
           visible: false,
         };
   const state = (room: Room, viewer: Player, includeCatalog = true) => ({
@@ -165,7 +168,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
   const broadcast = (room: Room) => {
     transition(room);
     for (const viewer of room.players)
-      if (viewer.connected)
+      if (viewer.connected && !viewer.bot)
         io.sockets.sockets.get(viewer.socketId)?.emit('room:state', state(room, viewer));
   };
   const metrics = () => ({
@@ -212,8 +215,8 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
   const playerFor = (socket: ArenaSocket) =>
     roomFor(socket)?.players.find((p) => p.id === socket.data.playerId && p.socketId === socket.id);
   function transferHost(room: Room) {
-    if (room.players.some((p) => p.id === room.hostId && p.connected)) return;
-    const next = room.players.find((p) => p.connected);
+    if (room.players.some((p) => p.id === room.hostId && p.connected && !p.bot)) return;
+    const next = room.players.find((p) => p.connected && !p.bot);
     if (next && room.hostId !== next.id) {
       room.hostId = next.id;
       resetReadiness(room);
@@ -261,7 +264,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       resetReadiness(room);
     }
     transferHost(room);
-    if (!room.players.length) rooms.delete(room.code);
+    if (!room.players.some((p) => !p.bot)) rooms.delete(room.code);
     else broadcast(room);
   }
   function adopt(socket: ArenaSocket, room: Room, player: Player) {
@@ -460,7 +463,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     command('room:resume', (payload) => {
       const room = typeof payload.code === 'string' ? rooms.get(payload.code) : undefined;
       const player = room?.players.find(
-        (p) => typeof payload.token === 'string' && p.token === payload.token,
+        (p) => !p.bot && typeof payload.token === 'string' && p.token === payload.token,
       );
       if (
         !room ||
@@ -504,6 +507,50 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       if (!room?.practice || !p) return fail('Only available in solo practice.');
       p.ultCharge = characterFor(p.character).ultimate.cost;
       p.skillReadyAt = 0;
+      broadcast(room);
+      return { ok: true };
+    });
+    command('room:bot:add', (payload) => {
+      const room = roomFor(socket),
+        host = playerFor(socket);
+      if (!room || !host || room.phase !== 'lobby' || room.practice || room.hostId !== host.id)
+        return fail('Only the lobby host can add bots.');
+      if (payload.team !== 0 && payload.team !== 1) return fail('Choose a team for the bot.');
+      if (
+        room.players.length >= capacity(room) ||
+        room.players.filter((p) => p.team === payload.team).length >= teamSize(room)
+      )
+        return fail('That team or room is full.');
+      if (metrics().players >= MAX_PLAYERS) return fail('The server is full.');
+      const available = room.catalog.characters.filter(
+        (c) => !room.players.some((p) => p.character === c.id),
+      );
+      const character =
+        payload.character === undefined
+          ? available[0]
+          : available.find((c) => c.id === payload.character);
+      if (!character) return fail('Choose an available character for the bot.');
+      const bot = createPlayer(character.id, `Bot ${character.name}`, payload.team, room.map);
+      bot.bot = true;
+      bot.connected = true;
+      bot.token = '';
+      bot.sessionId = '';
+      room.players.push(bot);
+      resetReadiness(room);
+      event('bot-added', room, bot);
+      broadcast(room);
+      return { ok: true };
+    });
+    command('room:bot:remove', (payload) => {
+      const room = roomFor(socket),
+        host = playerFor(socket);
+      if (!room || !host || room.phase !== 'lobby' || room.practice || room.hostId !== host.id)
+        return fail('Only the lobby host can remove bots.');
+      const bot = room.players.find((p) => p.bot && p.id === payload.playerId);
+      if (!bot) return fail('Choose a bot in this room.');
+      room.players = room.players.filter((p) => p !== bot);
+      resetReadiness(room);
+      event('bot-removed', room, bot);
       broadcast(room);
       return { ok: true };
     });
@@ -617,7 +664,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       room.effects = [];
       room.axeThrows = [];
       room.players.forEach((p) => {
-        p.ready = false;
+        p.ready = Boolean(p.bot);
         resetCombatant(p);
       });
       broadcast(room);
@@ -678,7 +725,9 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     });
     socket.on('disconnect', () => leave(socket, true));
   });
+  const bots = new BotManager();
   function step(now = clock()) {
+    bots.synchronize(rooms.values());
     const started = performance.now();
     telemetry?.totals.add('tickIntervalMs', started - tickAt);
     tickAt = started;
@@ -699,15 +748,16 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
           broadcast(room);
         }
       }
-      if (!room.players.length) {
+      if (!room.players.some((p) => !p.bot)) {
         rooms.delete(room.code);
         continue;
       }
       const previousPhase = room.phase;
       if (!room.practice) updateRounds(room, now);
+      bots.update(room, now);
       for (const p of room.players) {
-        const input = p.connected && now - p.inputAt < 250 ? p.input : neutralInput();
-        if (room.phase === 'playing' && p.connected) {
+        const input = p.connected && (p.bot || now - p.inputAt < 250) ? p.input : neutralInput();
+        if (room.phase === 'playing' && p.connected && !p.bot) {
           const stats = telemetry?.peer(p, room);
           if (p.inputAt) stats?.add('inputAgeMs', Math.max(0, now - p.inputAt));
           if (p.inputAt && now - p.inputAt >= 250 && !p.telemetryStale) {
@@ -747,7 +797,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     for (const room of rooms.values()) room.snapshotSeq = (room.snapshotSeq ?? 0) + 1;
     for (const room of rooms.values())
       for (const viewer of room.players) {
-        if (!viewer.connected) continue;
+        if (!viewer.connected || viewer.bot) continue;
         // Projectiles/zones/reveal rings are public world effects, not hidden actor tracking.
         const snapshot = {
           ...state(room, viewer, false),

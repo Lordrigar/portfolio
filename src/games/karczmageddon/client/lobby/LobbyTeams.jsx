@@ -1,3 +1,5 @@
+import '../../styles/lobby.css';
+import BotControls from './BotControls.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { teamSize } from '../../shared/match/lobby.mjs';
@@ -125,6 +127,7 @@ export default function LobbyTeams({ network, room, me }) {
               {p.id === me?.id ? ' (you)' : ''}
             </strong>
             {p.id === room.hostId && <span className="ka-badge">HOST</span>}
+            {p.bot && <span className="ka-badge ka-bot-badge">BOT</span>}
           </span>
           <span>
             {fighter(p.character)?.name} · {fighter(p.character)?.role}
@@ -140,7 +143,7 @@ export default function LobbyTeams({ network, room, me }) {
         )}
       </>
     );
-    return canSelect ? (
+    const result = canSelect ? (
       <button
         key={p.id}
         type="button"
@@ -167,6 +170,22 @@ export default function LobbyTeams({ network, room, me }) {
       <div key={p.id} className={className}>
         {content}
       </div>
+    );
+    return p.bot && isHost ? (
+      <div key={p.id} className="ka-bot-slot">
+        {result}
+        <button
+          className="ka-bot-remove"
+          type="button"
+          aria-label={`Remove ${p.nickname}`}
+          disabled={!interactive}
+          onClick={() => network.request('room:bot:remove', { playerId: p.id })}
+        >
+          Remove
+        </button>
+      </div>
+    ) : (
+      result
     );
   }
   const dropClass = (team) =>
@@ -278,6 +297,16 @@ export default function LobbyTeams({ network, room, me }) {
                   </span>
                 </button>
               ))}
+              {isHost && (
+                <BotControls
+                  network={network}
+                  room={room}
+                  team={team}
+                  disabled={
+                    !interactive || players.length >= size || room.players.length >= size * 2
+                  }
+                />
+              )}
             </section>
           );
         })}

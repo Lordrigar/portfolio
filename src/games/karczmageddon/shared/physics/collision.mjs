@@ -1,5 +1,6 @@
 import { DEFAULT_MAP } from '../world/map.mjs';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+/** @param {import('../types/catalog.ts').MapDefinition} [map] */
 export function resolvePosition(x, z, radius, map = DEFAULT_MAP) {
   const { arena: ARENA, cover: COVER } = map;
   radius ??= ARENA.playerRadius;

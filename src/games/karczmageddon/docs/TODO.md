@@ -147,11 +147,21 @@ see TELEMETRY.md for operation and measurement definitions.
 
 ## 10. Bots to fill empty slots
 
-- [ ] Add bots to fill vacant team slots so matches can start without a full group.
-- [ ] Run bot decisions and gameplay on the authoritative server, using the same
-      movement, combat and ability rules as human players.
-- [ ] Integrate bots with team slots, exclusive character picks and match readiness;
-      clearly distinguish bots from human players in the lobby.
+- [x] Host can add/remove bots in free team slots, choose an unused enabled character
+      or auto-pick, and move bots through the existing team-placement controls.
+- [x] Run decisions on the authoritative server at 10 Hz. Bots produce ordinary
+      movement/attack/ability intents; the shared simulation enforces all rules.
+- [x] Radius-aware pathfinding around cover, basic ranged spacing/melee pursuit,
+      pickup seeking and reusable tactics by ability type (including allied healing).
+- [x] Respect bush concealment/reveals and line of sight; explore public terrain
+      rather than reading hidden opponent coordinates.
+- [x] Bots are labeled in lobby/HUD, always ready, auto-accept rematches, and never
+      become host or expose a resumable session. Human readiness is still required.
+      Remove bots to free seats/characters for friends. Global actor capacity applies.
+- [x] Delete rooms when no humans/reservations remain; exclude bots from per-client
+      connection metrics while including them in server actor/bot load counts.
+- [ ] Human playtest and tune starter AI. Difficulty levels and advanced tactics
+      remain future work; no claim of human-level strategy.
 
 ## 11. Ultimate charge pacing and HUD
 

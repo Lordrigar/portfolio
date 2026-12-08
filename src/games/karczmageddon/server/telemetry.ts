@@ -175,12 +175,14 @@ export function createTelemetry(options: TelemetryOptions = {}) {
       memory: process.memoryUsage(),
       rooms: rooms.size,
       players: [...rooms.values()].reduce((s, r) => s + r.players.length, 0),
+      bots: [...rooms.values()].reduce((s, r) => s + r.players.filter((p) => p.bot).length, 0),
       logger: { ...sink.health },
     });
     lastCpuAt = now;
     loop.reset();
     for (const r of rooms.values())
       for (const p of r.players) {
+        if (p.bot) continue;
         peer(p, r);
         drainPeer(peers.get(p.id)!);
       }
