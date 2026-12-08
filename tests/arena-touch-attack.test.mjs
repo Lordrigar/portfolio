@@ -1,11 +1,39 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTouchAttack } from '../src/games/karczmageddon/client/touch-attack.mjs';
+import { createTouchAttack, touchPrimaryAim } from '../src/games/karczmageddon/client/touch-attack.mjs';
+import { attackPreview } from '../src/games/karczmageddon/shared/ability-aim.mjs';
+import { primaryAim } from '../src/games/karczmageddon/shared/primary-aim.mjs';
 import { createMouseAttack } from '../src/games/karczmageddon/client/mouse-attack.mjs';
 import { stickInput } from '../src/games/karczmageddon/client/stick-input.mjs';
 import { neutralInput } from '../src/games/karczmageddon/shared/fighters.mjs';
 import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
 import { parseInput } from '../src/games/karczmageddon/shared/protocol.mjs';
+
+test('analog touch targeting previews and lands Fox bottles at the selected distance for either team',()=>{
+ for(const team of [0,1]) for(const pull of [.25,.5,1,2]){
+  const p={id:'fox',character:'fox',team,connected:true,alive:true,hp:100,maxHp:100,x:0,z:-11,aimX:1,aimZ:0};
+  const input=neutralInput(),command=createMouseAttack();
+  const aim=(x,z)=>Object.assign(input,touchPrimaryAim(p,x,z,team));
+  const stick=createTouchAttack({canUse:()=>true,aim,release:(x,z)=>{aim(x,z);command.begin();command.release(input);}});
+  stick.begin();stick.update(pull,0);
+  const expected=(team===1?-1:1)*8.5*Math.min(1,pull);
+  assert.ok(Math.abs(attackPreview(p,input).area.x-expected)<1e-6);
+  assert.equal(command.read().fireSeq,0);
+  p.z=-10.5;stick.refresh();assert.equal(input.targetZ,-10.5);
+  stick.finish();
+  assert.equal(command.read().fireTargetX,expected);assert.equal(command.read().fireTargetZ,-10.5);
+  p.input=parseInput({...input,...command.read(),seq:1});const world={players:[p]};
+  stepCombat(world,1/30,1000);
+  for(let i=1;i<40;i++)stepCombat(world,1/30,1000+i*1000/30);
+  assert.equal(p.attackSeq,1);assert.ok(Math.abs(world.zones[0].x-expected)<1e-6);
+ }
+});
+test('analog touch distance does not shorten melee or coin attack reach',()=>{
+ for(const character of ['krecik','janosik','gypsy-king']){
+  const p={character,x:0,z:0,aimX:1,aimZ:0};
+  assert.equal(primaryAim(p,touchPrimaryAim(p,.25,0,0)).range,primaryAim(p,touchPrimaryAim(p,1,0,0)).range);
+ }
+});
 
 test('all characters can hold and rotate the attack stick beyond multiple cooldowns without firing; release fires only once',()=>{
  for(const character of ['fox','krecik','janosik','gypsy-king']){

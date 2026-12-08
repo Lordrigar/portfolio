@@ -4,7 +4,7 @@ import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { AbilityIcon } from './HudIcon.jsx';
 import { abilityReady, createAbilityInput } from './ability-input.mjs';
 import { createMouseAttack } from './mouse-attack.mjs';
-import { createTouchAttack } from './touch-attack.mjs';
+import { createTouchAttack, touchPrimaryAim } from './touch-attack.mjs';
 import { stickInput } from './stick-input.mjs';
 import { screenToWorld } from './camera-rig.mjs';
 import { neutralInput, normalized } from '../shared/fighters.mjs';
@@ -16,16 +16,21 @@ export function useArenaControls(enabled = true, team = 0) {
   if (!store.current) {
     const keys = new Set();
     const input = neutralInput(), mouse = createMouseAttack();
+    let player = null;
     const abilities = createAbilityInput(input, () => active.current && !document.hidden);
+    const aimTouch = (x,z) => {
+      store.current.mouseAimActive = false;
+      if (player) Object.assign(input, touchPrimaryAim(player,x,z,ownTeam.current));
+    };
     const touchAttack = createTouchAttack({
-      canUse: () => active.current && !document.hidden && !abilities.aiming,
-      aim: (x, z) => store.current.aimScreen(x, z),
-      release: (x, z) => { store.current.aimScreen(x, z); mouse.begin(); mouse.release(input); },
+      canUse: () => active.current && Boolean(player) && !document.hidden && !abilities.aiming,
+      aim: aimTouch,
+      release: (x, z) => { aimTouch(x,z); mouse.begin(); mouse.release(input); },
     });
     const joystick = { x: 0, z: 0 };
     store.current = {
       keys, get aiming() { return abilities.aiming; }, set aiming(value) { if (value === null) abilities.cancel(); },
-      syncAbilities: (...args) => abilities.sync(...args),
+      syncAbilities: (...args) => { player = args[0]; abilities.sync(...args); touchAttack.refresh(); },
       onAbilityRejected: listener => abilities.subscribeRejected(listener),
       isAbilityPending: kind => abilities.isPending(kind),
       get mouseAiming() { return mouse.aiming; },

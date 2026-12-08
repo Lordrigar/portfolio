@@ -1,4 +1,13 @@
 import { normalized } from '../shared/fighters.mjs';
+import { primaryStats } from '../shared/primary-aim.mjs';
+import { screenToWorld } from './camera-rig.mjs';
+
+export function touchPrimaryAim(player, x, z, team) {
+  const vector = normalized(x, z), world = screenToWorld(vector.x, vector.z, team);
+  const length = Math.hypot(world.x, world.z), range = primaryStats(player).range;
+  return { aimX: length ? world.x / length : player.aimX, aimZ: length ? world.z / length : player.aimZ,
+    targetX: player.x + world.x * range, targetZ: player.z + world.z * range };
+}
 
 // The stick only previews while held. Release shares the mouse command counter,
 // so retransmitted inputs cannot turn one gesture into repeated attacks.
@@ -8,6 +17,7 @@ export function createTouchAttack({ canUse, aim, release }) {
   return {
     get holding() { return held; },
     get aiming() { return held && Math.hypot(vector.x, vector.z) > .1; },
+    refresh() { if (this.aiming && canUse()) aim(vector.x, vector.z); },
     begin() {
       cancel(); if (!canUse()) return false;
       held = true; return true;

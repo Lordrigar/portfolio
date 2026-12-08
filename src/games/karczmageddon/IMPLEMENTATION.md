@@ -478,3 +478,15 @@ work remains in TODO item 11.
 Browser review covers practice expansion, cooldown display, all character icons,
 multiplayer roster, desktop labels, 320×568 and 390×844 portrait, and 568×320 and
 844×390 landscape. Checked for viewport overflow and local health/control overlap.
+
+## Mobile primary attack distance
+
+The attack stick now preserves analog distance as well as direction. Fox's
+landing-area preview moves from near to maximum bottle range as the stick is
+pulled outward; releasing freezes that target in the deduplicated attack command.
+The target follows the player while aiming and respects either team's camera
+orientation. The server still clamps range and resolves projectile collisions.
+Melee and coin attacks retain their fixed reach. Centering/cancelling discards
+the gesture, and holding never fires repeatedly. Regression tests cover partial,
+full and oversized pulls, both teams, movement while aiming, preview/landing
+agreement and unchanged melee/coin reach.
