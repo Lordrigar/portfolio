@@ -1,3 +1,4 @@
+import AbilityControls from './client/hud/AbilityHud.jsx';
 import { SynthwaveScene } from '../../SynthwaveLanding.jsx';
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
@@ -11,17 +12,13 @@ import Arena from './client/scene/Arena.jsx';
 import TargetPreview from './client/scene/TargetPreview.jsx';
 import WorldEffects from './client/effects/WorldEffects.jsx';
 import Combatant from './client/actors/Combatant.jsx';
-import {
-  MouseAim,
-  TouchControls,
-  AbilityControls,
-  useArenaControls,
-} from './client/input/controls.jsx';
+import { MouseAim, TouchControls, useArenaControls } from './client/input/controls.jsx';
 import { useNetworkArena } from './client/network/useNetworkArena.jsx';
 import { startProblem } from './shared/match/lobby.mjs';
 import { SPAWNS } from './shared/world/map.mjs';
 import './styles/game.css';
 import './styles/mobile-hud.css';
+import './styles/ability-hud.css';
 export default function Karczmageddon() {
   const [character, setCharacter] = useState('fox'),
     [touch, setTouch] = useState(false);

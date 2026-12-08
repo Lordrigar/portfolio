@@ -25,8 +25,8 @@ Created: 2026-12-04. Update this document as decisions are made.
 - Chunky, colorful low-poly 3D with absurd comedy.
 - Audience: friends in Europe, up to 10 concurrent players total on a small droplet.
 - Krecik's single skill is Charge; Burrow is a backlog alternative.
-- Ultimate charge carries between rounds and resets each match. Earning formula
-  remains proposed below.
+- Ultimate charge carries between rounds and resets each match. The initial earning baseline
+  is 1 passive charge/s plus 0.4 charge per actual enemy HP damage, as detailed below.
 - Fox's transformation grants a temporary shield only, not additional actual health.
 - Compare self-hosted Socket.IO, geckos.io and Playroom; self-hosting is the direction.
 - Character models and their dedicated preview are imported. The user authorized
@@ -174,11 +174,17 @@ control duration are proposals. Keep all values configurable in shared data.
 - Status effects are authoritative. Reapplying one source refreshes duration; slows
   do not add together, use the strongest. Distinct Fox/King poison sources may each
   deal damage. Cap active zones/projectiles and apply poison on simulation ticks.
-- Proposed ultimate earning: effective enemy health damage plus small passive gain
-  while alive and in an active round; no charge from friendly fire, overkill,
-  countdown, or damage dealt during one's own ultimate. Values and shield-damage
-  contribution TBD. Charge caps at 100%; cast consumes it once. Death does not erase
-  charge; round transition retains charge but removes ongoing ultimate effects.
+- Initial ultimate earning baseline: **1 charge/second** while alive, connected
+  and in an active round, plus **0.4 charge per point of actual enemy HP damage**.
+  Passive-only charging takes 100 seconds. No charge from shields, friendly fire,
+  overkill, countdown, ultimate damage, or while one's own ultimate is active.
+  Charge caps at 100%; cast consumes it once. Death does not erase charge; round
+  transitions retain unused charge and remove ongoing effects. Human playtesting
+  may tune these values further.
+- Ability HUD uses the same icons across input devices: larger desktop buttons
+  with E/Q badges, compact touch buttons, and the ultimate icon/charge bar at the
+  bottom center. Charging/ready/active states use authoritative snapshots only.
+  Short-phone and landscape layouts keep the local character and sticks clear.
 
 Fox's existing bottle throwing/drinking art supplies continuity references; adapt
 those to 3D instead of reusing Phaser gameplay code. Krecik must read as muscular,
@@ -551,8 +557,8 @@ Highest priority before implementation:
    transformation bonus is currently agreed.
 2. Confirm Krecik charge ending details: E/button recast to stop, and whether range
    end/wall collision also stomp. Proposed forced stun/death does not trigger a stomp.
-3. Approve the ultimate earning formula (enemy health damage plus passive gain),
-   attack cadence versus ammo/reloading, and whether any health regeneration exists.
+3. Playtest the slower ultimate earning baseline; review attack cadence versus
+   ammo/reloading and whether any passive health regeneration belongs in the game.
 4. Mobile: landscape-only acceptable? Do we want tap-to-auto-aim, and which reference
    phones should set the quality budget? Camera tilt and map theme remain proposed.
 5. Droplet CPU/RAM/region and reverse proxy; no exact capacity claim until tested.

@@ -5,9 +5,6 @@
 }
 .ka-header .ka-hud-icon,
 .ka-practice-toggle,
-.ka-ability-icon,
-.ka-ability-ring,
-.ka-ability-counter,
 .ka-roster-avatar,
 .ka-roster-number {
   display: none;
@@ -175,101 +172,6 @@
     color: var(--neon-cyan);
   }
 
-  .ka-game[data-playing='true'] .ka-abilities {
-    flex-direction: row;
-    right: max(14px, env(safe-area-inset-right));
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 136px);
-    gap: 10px;
-    outline: none;
-  }
-  .ka-game .ka-abilities .ka-ability {
-    position: relative;
-    display: grid;
-    place-items: center;
-    justify-items: center;
-    width: 60px;
-    height: 60px;
-    min-height: 60px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    overflow: visible;
-    color: var(--neon-cyan);
-    background: #160c28ed;
-    box-shadow: 0 3px 12px #08031088;
-  }
-  .ka-game .ka-abilities .ka-ult {
-    color: var(--neon-pink);
-  }
-  .ka-ability > .ka-ability-key,
-  .ka-ability > .ka-ability-name,
-  .ka-ability > .ka-ability-status {
-    display: none;
-  }
-  .ka-ability > .ka-ability-icon {
-    display: block;
-    width: 29px;
-    height: 29px;
-    pointer-events: none;
-  }
-  .ka-ability > .ka-ability-ring {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke-width: 3;
-    pointer-events: none;
-  }
-  .ka-ring-track {
-    stroke: #694977;
-    opacity: 0.65;
-  }
-  .ka-ring-progress {
-    stroke: currentColor;
-    stroke-linecap: round;
-    transform: rotate(-90deg);
-    transform-origin: center;
-    transition: stroke-dashoffset 0.12s linear;
-  }
-  .ka-game .ka-ability > .ka-ability-counter:not(:empty) {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: 21px;
-    font-weight: 850;
-    line-height: 1;
-    color: #fff1fc;
-    text-shadow: 0 1px 5px #090211;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-  }
-  .ka-skill:has(.ka-ability-counter:not(:empty)) .ka-ability-icon {
-    opacity: 0.22;
-  }
-  .ka-game .ka-ult > .ka-ability-counter:not(:empty) {
-    inset: auto 0 5px;
-    font-size: 9px;
-  }
-  .ka-ult:has(.ka-ability-counter:not(:empty)) .ka-ability-icon {
-    transform: translateY(-3px);
-  }
-  .ka-game .ka-ability[data-ready='true'] {
-    box-shadow:
-      0 0 15px #65d8ee44,
-      0 3px 12px #08031088;
-  }
-  .ka-game .ka-ult[data-ready='true'] {
-    box-shadow:
-      0 0 19px #ed8bdc66,
-      0 3px 12px #08031088;
-  }
-  .ka-game .ka-ability.ka-ability-rejected {
-    outline: 2px solid #ff4369;
-    outline-offset: 0;
-  }
   .ka-game .ka-stick-label {
     font-size: 11px;
     bottom: -19px;
@@ -281,25 +183,5 @@
     width: 90px;
     height: 90px;
     min-height: 90px;
-  }
-  .ka-game[data-playing='true'] .ka-abilities {
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 110px);
-  }
-  .ka-game .ka-abilities .ka-ability {
-    width: 54px;
-    height: 54px;
-    min-height: 54px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ka-ring-progress {
-    transition: none;
-  }
-}
-/* Keep the local character/health bar clear in short portrait viewports. */
-@media (max-width: 700px) and (orientation: portrait),
-  (pointer: coarse) and (orientation: portrait) {
-  .ka-game[data-playing='true'] .ka-abilities {
-    flex-direction: column;
   }
 }

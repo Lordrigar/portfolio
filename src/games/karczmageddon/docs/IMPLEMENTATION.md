@@ -565,3 +565,33 @@ Fox/King and 1v1 appeared, including the character guide. Invite joining chose t
 free approved King; team selection, readiness, multiplayer start, reconnect,
 shield and mist usage worked. Temporary flags were for verification only.
 See [SERVER_CATALOG.md](SERVER_CATALOG.md) for deployment configuration.
+
+## Shared icon HUD and ultimate pacing
+
+Desktop now uses the same SVG ability icons as mobile, in 86px controls with
+small E/Q badges, progress rings, cooldown numbers and name/status tooltips.
+`client/hud/AbilityButton.jsx` retains the existing shared input handlers;
+`AbilityHud.jsx` composes the skill and centered ultimate display, and
+`UltimateMeter.jsx` renders accessible charge progress. All ability layout rules
+now live in `styles/ability-hud.css`, replacing old desktop/mobile button rules.
+
+Ultimate charge now earns 1 point/second passively and 0.4 per actual enemy HP
+lost (previously 3 and 0.8). Empty-to-full passively takes 100 seconds instead of
+about 33. Shields/overkill/friendly fire/ultimate damage remain excluded, charge
+pauses during active ultimates, unused charge carries rounds and a new match
+starts empty. The meter state helper reads snapshots/server time only and never
+simulates charge locally. The server catalog/character guide exposes the new
+numbers automatically.
+
+The bottom-center ultimate has charging, READY and ACTIVE/countdown states, with
+violet/pink progress and distinct active styling. Compact short-phone badges and
+side-by-side landscape layouts preserve the local character and thumb-stick
+space. Skill buttons remain at the right edge, above the attack stick on touch.
+Cooldown attempts still flash red without aiming; drag-to-target/release-to-cast
+behavior is unchanged. Reduced-motion preferences disable progress transitions.
+
+Browser review covers ready/active/cooldown feedback, desktop 1280×720 and
+1280×600, portrait 390×844 and 320×568, landscape 844×390 and 568×320, all without
+stick intersections or viewport overflow. Pacing tests simulate passive charge,
+actual HP rewards and exclusions; meter tests cover state transitions and no
+client-side generation. These are starting balance values for the next playtest.

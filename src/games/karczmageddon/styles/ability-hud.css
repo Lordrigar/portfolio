@@ -1,0 +1,386 @@
+/* Ability HUD: shared icon controls, with a centered authoritative ultimate meter. */
+.ka-abilities {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.ka-skill-slot,
+.ka-ultimate-slot {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+}
+.ka-skill-slot {
+  right: max(28px, env(safe-area-inset-right));
+}
+.ka-ultimate-slot {
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--neon-pink);
+}
+.ka-game .ka-ability {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  min-height: 86px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: visible;
+  color: var(--neon-cyan);
+  background: #160c28ed;
+  box-shadow: 0 4px 18px #08031099;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+.ka-game .ka-ult {
+  color: var(--neon-pink);
+}
+.ka-ability > .ka-ability-name,
+.ka-ability > .ka-ability-status {
+  display: none;
+}
+.ka-ability > .ka-ability-key {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: -2px;
+  bottom: -1px;
+  width: 25px;
+  height: 25px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: #21112e;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 2px 6px #0006;
+  pointer-events: none;
+}
+.ka-ability > .ka-ability-icon {
+  display: block;
+  width: 43px;
+  height: 43px;
+  pointer-events: none;
+}
+.ka-ability > .ka-ability-ring {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 3;
+  pointer-events: none;
+}
+.ka-ring-track {
+  stroke: #694977;
+  opacity: 0.8;
+}
+.ka-ring-progress {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.15s linear;
+}
+.ka-game .ka-ability > .ka-ability-counter:not(:empty) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff1fc;
+  font-size: 29px;
+  font-weight: 850;
+  line-height: 1;
+  text-shadow: 0 1px 5px #090211;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.ka-ability-counter:empty {
+  display: none;
+}
+.ka-skill:has(.ka-ability-counter:not(:empty)) .ka-ability-icon {
+  opacity: 0.22;
+}
+.ka-game .ka-ult > .ka-ability-counter:not(:empty) {
+  inset: auto 0 9px;
+  font-size: 12px;
+}
+.ka-ult[data-active='true'] .ka-ability-icon {
+  transform: translateY(-4px);
+}
+.ka-game .ka-ult[data-active='true'] > .ka-ability-counter {
+  font-size: 18px;
+}
+.ka-game .ka-ability[data-ready='true'] {
+  box-shadow:
+    0 0 19px #65d8ee44,
+    0 4px 18px #08031099;
+}
+.ka-game .ka-ult[data-ready='true'] {
+  box-shadow:
+    0 0 27px #ed8bdc88,
+    0 0 8px #f4c8ee44 inset;
+}
+.ka-game .ka-ult[data-active='true'] {
+  box-shadow:
+    0 0 25px #a5a2ed88,
+    0 0 8px #b8c2ff66 inset;
+  color: #c5caff;
+}
+.ka-game .ka-ability:disabled,
+.ka-game .ka-ability[aria-disabled='true'] {
+  opacity: 0.78;
+  background: #180d29ed;
+}
+.ka-game .ka-ability:focus-visible {
+  outline: 2px solid #fff3fa;
+  outline-offset: 4px;
+}
+.ka-game .ka-ability.ka-ability-rejected {
+  animation: ka-ability-reject 0.4s ease-out;
+  outline: 2px solid #ff4369;
+}
+@keyframes ka-ability-reject {
+  0%,
+  35% {
+    background: #66132c;
+    box-shadow: 0 0 22px #ff436999;
+  }
+  100% {
+    background: #180d29ed;
+    box-shadow: 0 0 0 #ff436900;
+  }
+}
+.ka-ultimate-meter {
+  width: 232px;
+  padding: 6px 12px 7px;
+  border: 1px solid #98648e88;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #251332ed, #100b21f5);
+  box-shadow: 0 4px 16px #08031066;
+  pointer-events: none;
+}
+.ka-ultimate-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin-bottom: 5px;
+}
+.ka-ultimate-heading > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #dfc5e8;
+  font-size: 11px;
+  font-weight: 650;
+}
+.ka-ultimate-heading > strong {
+  flex: none;
+  color: #ed8bdc;
+  font-size: 11px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.ka-ultimate-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #050514aa;
+  box-shadow: 0 0 0 1px #d4a0db22;
+}
+.ka-ultimate-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8a72e5, #ed8bdc, #ffe1e7);
+  box-shadow: 0 0 12px #ed8bdc88;
+  transition: width 0.15s linear;
+}
+.ka-ultimate-slot[data-state='ready'] .ka-ultimate-meter {
+  border-color: #ed8bdc;
+  box-shadow: 0 0 20px #ed8bdc33;
+}
+.ka-ultimate-slot[data-state='ready'] .ka-ultimate-heading > strong {
+  color: #fff0fb;
+}
+.ka-ultimate-slot[data-state='active'] .ka-ultimate-meter {
+  border-color: #a5a2ed;
+}
+.ka-ultimate-slot[data-state='active'] .ka-ultimate-heading > strong {
+  color: #d3d8ff;
+}
+.ka-ultimate-slot[data-state='active'] .ka-ultimate-track {
+  background: repeating-linear-gradient(110deg, #5b4b9877 0 7px, #29204488 7px 14px);
+}
+.ka-ultimate-slot[data-blocked='true'] .ka-ultimate-heading > strong {
+  color: #d5bbdf;
+}
+.ka-game:has(.ka-force-touch) .ka-skill-slot {
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 136px);
+}
+
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px), (pointer: coarse) {
+  .ka-game .ka-ability {
+    width: 60px;
+    height: 60px;
+    min-height: 60px;
+  }
+  .ka-ability > .ka-ability-icon {
+    width: 29px;
+    height: 29px;
+  }
+  .ka-ability > .ka-ability-key {
+    display: none;
+  }
+  .ka-game .ka-ability > .ka-ability-counter:not(:empty) {
+    font-size: 21px;
+  }
+  .ka-game .ka-ult > .ka-ability-counter:not(:empty) {
+    inset: auto 0 5px;
+    font-size: 9px;
+  }
+  .ka-game .ka-ult[data-active='true'] > .ka-ability-counter {
+    font-size: 13px;
+  }
+  .ka-skill-slot {
+    right: max(20px, env(safe-area-inset-right));
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 136px);
+  }
+  .ka-ultimate-slot {
+    gap: 7px;
+  }
+  .ka-ultimate-meter {
+    width: clamp(88px, calc(100vw - 280px), 160px);
+    padding: 6px 8px 7px;
+    border-radius: 8px;
+  }
+  .ka-ultimate-heading {
+    justify-content: center;
+    margin-bottom: 5px;
+  }
+  .ka-ultimate-heading > span {
+    display: none;
+  }
+  .ka-ultimate-heading > strong {
+    font-size: 10px;
+  }
+  .ka-ultimate-track {
+    height: 6px;
+  }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .ka-ultimate-slot {
+    width: 60px;
+  }
+  .ka-ultimate-meter {
+    position: absolute;
+    left: calc(100% + 12px);
+    bottom: 6px;
+    width: clamp(64px, calc(50vw - 190px), 148px);
+  }
+  .ka-ultimate-heading {
+    justify-content: space-between;
+  }
+  .ka-ultimate-heading > span {
+    display: block;
+    font-size: 9px;
+  }
+}
+@media (max-height: 360px) and (max-width: 1000px) {
+  .ka-game .ka-ability {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+  }
+  .ka-ultimate-slot {
+    width: 54px;
+  }
+  .ka-skill-slot,
+  .ka-game:has(.ka-force-touch) .ka-skill-slot {
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 110px);
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .ka-game .ka-stick {
+    width: 90px;
+    height: 90px;
+    min-height: 90px;
+  }
+  .ka-skill-slot,
+  .ka-game:has(.ka-force-touch) .ka-skill-slot {
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 110px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ka-ring-progress,
+  .ka-ultimate-fill {
+    transition: none;
+  }
+}
+
+.ka-game .ka-ultimate-slot .ka-ult:not([data-active='true']) > .ka-ability-counter {
+  display: none;
+}
+@media (min-width: 1001px) and (max-height: 650px) {
+  .ka-ultimate-slot {
+    width: 86px;
+  }
+  .ka-ultimate-meter {
+    position: absolute;
+    left: calc(100% + 14px);
+    bottom: 14px;
+  }
+}
+
+/* A compact badge keeps the ultimate below the character on short phones. */
+@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+  .ka-ultimate-slot {
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 4px);
+    gap: 0;
+  }
+  .ka-ultimate-meter {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 6px 4px;
+  }
+  .ka-ultimate-heading {
+    margin-bottom: 3px;
+  }
+  .ka-ultimate-heading > strong {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .ka-ultimate-track {
+    height: 4px;
+  }
+  .ka-ult > .ka-ability-icon,
+  .ka-ult[data-active='true'] > .ka-ability-icon {
+    transform: translateY(-10px);
+  }
+  .ka-game .ka-ult[data-active='true'] > .ka-ability-counter {
+    display: none;
+  }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .ka-ultimate-slot {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 1000px) and (max-height: 360px) and (orientation: landscape) {
+  .ka-ultimate-slot {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

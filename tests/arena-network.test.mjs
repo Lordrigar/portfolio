@@ -627,6 +627,6 @@ test('60 and 144 FPS clients have identical authoritative movement, attacks, coo
   for (const c of clients) {
     assert.ok(Math.abs(c.player.x - FIGHTERS.fox.speed * 3) < 1e-8);
     assert.equal(c.player.attackSeq, 2);
-    assert.ok(Math.abs(c.player.ultCharge - 9) < 1e-8);
+    assert.ok(Math.abs(c.player.ultCharge - 3) < 1e-8);
   }
 });

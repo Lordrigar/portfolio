@@ -155,12 +155,18 @@ see TELEMETRY.md for operation and measurement definitions.
 
 ## 11. Ultimate charge pacing and HUD
 
-- [ ] Slow ultimate charge generation; tune passive gain and damage-earned charge
-      through playtesting so ultimates remain meaningful and less frequent.
-- [ ] Redesign the ultimate charge icon and move its display to the bottom center
-      of the screen, with a polished progress bar and clear charging/ready/active states.
-- [ ] Keep the display readable on desktop and mobile, without overlapping touch
-      controls; use authoritative charge values and preserve unavailable-input feedback.
+- [x] Slow ultimate generation: initial playtest baseline is 1 passive charge/s
+      plus 0.4 charge per point of actual enemy HP damage. Passive-only charging
+      takes 100 seconds; shields, overkill and ultimate damage grant no charge.
+- [x] Reuse the mobile ability icons on desktop with larger 86px buttons and E/Q
+      key badges. Center the ultimate icon and polished charge bar at the bottom,
+      with explicit charging, ready and active states.
+- [x] Keep the display clear of touch controls and the local character, including
+      compact short-phone/landscape layouts; show server-owned charge and preserve
+      red unavailable-input feedback, drag aiming and release casting.
+
+Pacing is an initial balance baseline for the next human playtest. Responsive
+browser review is complete; physical-phone checks remain in sections 4–7.
 
 ## 12. Map pickups
 

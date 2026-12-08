@@ -88,7 +88,7 @@ test('Fox transformation grants temporary shields first, not HP; expiry cannot h
   enemy.ultCharge = 0;
   p.hp = 5;
   hitPlayer(w, p, 20, enemy.id, 7100);
-  assert.equal(enemy.ultCharge, 4);
+  assert.equal(enemy.ultCharge, 2);
 });
 test('Krecik charge peels sideways once, reduces damage, can stop early and stomps once', () => {
   const p = player('k', 'krecik'),

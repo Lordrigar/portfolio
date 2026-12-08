@@ -23,7 +23,7 @@ karczmageddon/
 │   ├── actors/            Character rendering, animations and health bars
 │   ├── effects/           Ability/projectile/ultimate visuals and particles
 │   ├── input/             Keyboard, pointer, touch and ability input
-│   ├── hud/               Practice panel and HUD icons
+│   ├── hud/               Icon ability controls, ultimate meter and practice panel
 │   ├── lobby/             Room creation, team assignment and readiness UI
 │   ├── network/           Socket client, snapshots and local movement
 │   ├── scene/             Arena, camera and targeting previews

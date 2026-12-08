@@ -461,77 +461,9 @@
     gap: 3px;
   }
 }
-.ka-abilities {
-  position: absolute;
-  z-index: 5;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(22px, env(safe-area-inset-bottom));
-  display: flex;
-  gap: 10px;
-}
-.ka-game .ka-ability {
-  width: 155px;
-  min-height: 86px;
-  display: grid;
-  gap: 3px;
-  justify-items: start;
-  touch-action: none;
-  user-select: none;
-  background: #243638ee;
-  border: 2px solid #9ed0c3;
-}
-.ka-game .ka-ult {
-  border-color: #efc678;
-}
-.ka-ability b {
-  color: #ffe2a8;
-  font-size: 19px;
-}
-.ka-ability span {
-  font-size: 13px;
-}
-.ka-ability small {
-  color: #c8ddd2;
-  font-size: 11px;
-}
-.ka-abilities:has(button:active) {
-  outline: 2px solid #ffe2a8;
-  border-radius: 12px;
-}
-@media (pointer: coarse) {
-  .ka-abilities {
-    bottom: 160px;
-  }
-  .ka-game .ka-ability {
-    width: 110px;
-    min-height: 76px;
-    padding: 7px;
-  }
-}
 @media (max-width: 600px) {
-  .ka-abilities {
-    bottom: 160px;
-    gap: 7px;
-  }
-  .ka-game .ka-ability {
-    width: 108px;
-    min-height: 80px;
-    padding: 7px;
-  }
   .ka-practice {
     max-width: 310px;
-  }
-}
-.ka-game:has(.ka-force-touch) .ka-abilities {
-  bottom: 160px;
-}
-@media (max-width: 600px) {
-  .ka-abilities {
-    flex-direction: column;
-  }
-  .ka-game .ka-ability {
-    width: 92px;
-    min-height: 76px;
   }
 }
 .ka-game .ka-guide-link {
@@ -1348,29 +1280,6 @@
 .ka-round-banner span {
   color: #d4bce2;
 }
-.ka-game .ka-ability {
-  border-color: #87dbe9;
-  border-radius: 4px;
-  background: #190d2bee;
-  box-shadow: 0 0 12px #5fe0f016;
-}
-.ka-game .ka-ult {
-  border-color: #ed8bdc;
-  box-shadow: 0 0 12px #ed8bdc22;
-}
-.ka-ability b {
-  color: var(--neon-cyan);
-}
-.ka-ult b {
-  color: var(--neon-pink);
-}
-.ka-ability small {
-  color: #d2b9e1;
-}
-.ka-abilities:has(button:active) {
-  outline-color: var(--neon-pink);
-  border-radius: 4px;
-}
 .ka-game .ka-stick {
   border-color: #d4a0dbbb;
   background: #1b0c2b77;
@@ -1454,12 +1363,6 @@
   background: #3c245f;
   color: #d5faff;
 }
-.ka-game .ka-ability:disabled,
-.ka-game .ka-ability[aria-disabled='true'] {
-  opacity: 0.72;
-  background: #180d29e8;
-  border-color: #785275;
-}
 @media (max-width: 420px) {
   .ka-header h1.neon-title {
     font-size: clamp(14px, 4.4vw, 18px);
@@ -1473,23 +1376,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-}
-
-.ka-game .ka-ability.ka-ability-rejected {
-  animation: ka-ability-reject 0.4s ease-out;
-}
-@keyframes ka-ability-reject {
-  0%,
-  35% {
-    border-color: #ff4369;
-    background: #66132c;
-    box-shadow: 0 0 22px #ff436999;
-  }
-  100% {
-    border-color: #785275;
-    background: #180d29e8;
-    box-shadow: 0 0 0 #ff436900;
   }
 }
 
