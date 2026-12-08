@@ -1,29 +1,9 @@
 import { PickupIcon } from './PickupIcons.jsx';
-export default function PickupHud({ pickups, player, now }) {
+export default function PickupHud({ player, now }) {
   const effects = (player?.pickupEffects ?? []).filter((e) => e.expiresAt > now);
+  if (!effects.length) return null;
   return (
-    <section className="ka-pickup-hud" aria-label="Map pickups">
-      <div className="ka-pickup-availability">
-        {(pickups ?? []).map((p) => (
-          <div
-            key={p.id}
-            className="ka-pickup-pill"
-            data-available={p.available}
-            style={{ '--pickup-color': p.color }}
-            title={`${p.label}: ${p.description}. ${p.available ? 'Available near center' : p.respawnAt ? 'Respawning' : 'Collected for this round'}`}
-            aria-label={`${p.label}: ${p.available ? p.description : p.respawnAt ? `respawns in ${Math.max(0, Math.ceil((p.respawnAt - now) / 1000))} seconds` : 'collected, no respawn this round'}`}
-          >
-            <PickupIcon type={p.type} />
-            <span>
-              {p.available
-                ? p.hudLabel
-                : p.respawnAt
-                  ? `${Math.max(0, Math.ceil((p.respawnAt - now) / 1000))}s`
-                  : 'Collected'}
-            </span>
-          </div>
-        ))}
-      </div>
+    <section className="ka-pickup-hud" aria-label="Pickup effects">
       {effects.map((effect) => (
         <div
           key={effect.type}

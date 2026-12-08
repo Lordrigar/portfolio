@@ -650,16 +650,17 @@ readable combat/team cues, responsive layouts, keyboard focus and reduced motion
 
 Each round starts with two server-owned pickups beside the central well:
 
-| Pickup            | Location (x, z) | Effect                              | HUD                                                          |
-| ----------------- | --------------- | ----------------------------------- | ------------------------------------------------------------ |
-| Neon green cross  | (-3.3, 0)       | Restore up to 40 HP instantly       | Availability and a brief actual-healing confirmation         |
-| Glowing red sword | (3.3, 0)        | +30% outgoing damage for 15 seconds | Availability, remaining seconds and a shrinking duration bar |
+| Pickup            | Location (x, z) | Effect                              | HUD                                                             |
+| ----------------- | --------------- | ----------------------------------- | --------------------------------------------------------------- |
+| Neon green cross  | (-3.3, 0)       | Restore up to 40 HP instantly       | Brief actual-healing confirmation after collection              |
+| Glowing red sword | (3.3, 0)        | +30% outgoing damage for 15 seconds | Remaining seconds and a shrinking duration bar after collection |
 
 Walk within collection reach to collect automatically, with clear line of sight.
 Only living, connected, grounded players qualify. Full-health players cannot
 consume healing. The closest eligible player wins contention; stable actor ID
 breaks exact ties. Pickup collection alone does not reveal someone in a bush.
-Availability is a public map objective; snapshots never identify a hidden collector.
+Availability is represented by world icons only; there are no availability, collected
+or respawn indicators on the HUD. Snapshots never identify a hidden collector.
 
 Boost applies to all outgoing damage at impact/tick time, including abilities and
 poison, before defender shields/reduction. It refreshes rather than stacks, expires

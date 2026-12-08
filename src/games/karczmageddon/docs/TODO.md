@@ -189,7 +189,7 @@ browser review is complete; physical-phone checks remain in sections 4–7.
       Damage boost gives +30% outgoing damage for 15 seconds. Initial values need
       human balance testing.
 - [x] Server resolves collection, eligibility, closest-player contention, expiry
-      and damage. HUD shows availability, instant heal confirmation and buff timer.
+      and damage. HUD shows only collected effects: instant heal confirmation and active buff timer.
 - [x] Reusable pickup/effect classes and typed state. Optional per-spawn respawnMs
       enables timed respawning in the same position; disabled in current modes.
       New rounds/rematches reset both pickups; death removes active effects.

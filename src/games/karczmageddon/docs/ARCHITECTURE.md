@@ -212,7 +212,8 @@ at hit time rather than baking a multiplier into projectile damage.
 
 To add a pickup: implement/compose an effect, extend BasePickup, register it, and
 add a map spawn. To add its art, extend the client symbol/icon registry. The client
-renders authoritative availability, labels and effect deadlines only; visual
+renders world availability and collected effect labels/deadlines only; the HUD
+is absent until collection and never reports availability or respawns. Visual
 bobbing/rotation is independent of collection/damage simulation. Global availability
 is public; actor buffs remain subject to the existing bush visibility filter.
 

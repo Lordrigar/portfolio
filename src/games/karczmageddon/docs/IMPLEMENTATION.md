@@ -622,8 +622,8 @@ clears on death/round reset. It never trusts a submitted pickup ID or effect lis
 
 Pickups are single-use per round in the current map. Each spawn supports optional
 respawnMs and a replicated respawnAt deadline; tests exercise timed respawn at the
-same spot. New rounds/rematches/practice resets restore spawns. HUD pills show
-availability and timed buffs, with instant healing feedback. World icons use R3F
+same spot. New rounds/rematches/practice resets restore spawns. HUD shows only collected effects: timed buffs and instant healing feedback.
+Availability and collected/respawn indicators are omitted. World icons use R3F
 primitives with emissive materials and lightweight glow halos.
 
 Validation: full combat/network suite (135 tests), production build, desktop

@@ -376,9 +376,7 @@ export default function Karczmageddon() {
           enabled={network.status === 'connected'}
         />
       )}
-      {me && room?.phase === 'playing' && (
-        <PickupHud pickups={room.pickups} player={me} now={room.now} />
-      )}
+      {me && room?.phase === 'playing' && <PickupHud player={me} now={room.now} />}
       {room?.phase === 'playing' && <TouchControls controls={controls} visible={touch} />}
     </main>
   );
