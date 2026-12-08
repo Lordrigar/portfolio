@@ -10,7 +10,8 @@ Requested order. Completed items are checked; remaining items are planned.
   attack; the server validates cooldown, character state, direction and target.
 - [x] Cancel aiming on Escape, focus loss or round transition without firing.
 - [x] Preserve Fox's cursor-distance targeting and maximum-range clamp.
-- [x] Keep touch's accepted inner-aim / rim-fire behavior.
+- [x] Touch attack stick aims while held and fires once on release; center or cancel
+  the gesture to discard it (supersedes the original rim-fire behavior).
 - [x] Update the character guide and control hints to match the new mouse behavior.
 
 ## 2. Bigger melee swings

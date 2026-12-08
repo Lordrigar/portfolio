@@ -76,9 +76,10 @@ spectator slots. Clear persistent poison and other hazards at round end.
   Escape cancels targeting. Shift remains reserved.
 - Mobile: left movement joystick, right attack/aim joystick, separate skill and
   ultimate controls. Movement and aiming remain independent, including while moving.
-- Confirmed attack-stick behavior: inner stick movement rotates/aims without
-  firing. Pull the knob to its physical rim to repeat basic attacks at the allowed
-  cadence; retracting inside the rim or releasing stops fire. Do not silently add auto-aim; tap-to-auto-aim remains an open choice.
+- Confirmed attack-stick behavior: hold and drag to rotate/aim without firing,
+  including at the physical rim. Release outside the center dead zone to request
+  exactly one basic attack. Returning to center or canceling the gesture discards
+  it. The server validates and deduplicates the release. Do not silently add auto-aim; tap-to-auto-aim remains an open choice.
 - Proposed targeted skill/ultimate behavior: hold E/Q and move the mouse to position
   a ground/cone preview; release to cast. On mobile, drag from that ability's button
   to aim and release to cast, with an explicit cancel region. Instant self-buffs cast

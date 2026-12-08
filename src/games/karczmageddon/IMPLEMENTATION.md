@@ -84,7 +84,7 @@ the model preview remains at `/games/karczmageddon/model-preview/`.
    Network URL instead of localhost; copy invites from that address too.
 3. Both players choose Ready up. A 3-second countdown starts each round.
 4. Desktop: WASD/arrows move, mouse aims, hold left click to preview, release to attack once.
-   Mobile: left stick moves, right stick aims and fires while dragged. The
+   Mobile: left stick moves, right stick aims while held and attacks once on release. The
    Touch controls button also exposes sticks on desktop. Landscape is recommended.
 5. Check cover collision, ranged impacts and poison, melee range, HP and knockouts.
    Enter bushes to conceal; attack to reveal yourself and anyone within 2.5 units
@@ -439,3 +439,19 @@ connected and ready. Empty teams, unassigned players and overfilled teams block
 start. Duel rooms remain exactly 1v1. Late joins during a match remain blocked.
 Rematches use the actual participant count for voting and retain the same teams;
 the server checks that every remaining player has voted before the host restarts.
+
+
+## Mobile primary attack release
+
+The attack stick now aims while held at any pull distance, including the rim;
+it never enables held-fire input. Releasing a directional pull captures that
+final aim and sends one sequenced primary attack, using the same deduplication
+counter as mouse releases. Directional touch throws keep Fox's maximum range;
+mouse throws retain cursor-distance targeting.
+
+Centering before release cancels. Pointer cancellation, lost capture, blur,
+visibility changes, round/session resets, death and switching to an ability
+cancel the held gesture without firing later. The movement stick and ability
+buttons keep their independent input. Stick highlighting now means aiming,
+and the label/guide explicitly say release to fire. This supersedes all earlier
+rim-fire behavior described in the prototype history above.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { stickInput } from '../src/games/karczmageddon/client/stick-input.mjs';
-test('aim stick preserves analog aim and only fires at its physical rim, at both control sizes',()=>{
+test('stick preserves analog direction, dead zone and physical rim measurements at both control sizes',()=>{
   for(const width of [105,116]){
     const travel=(width-46)/2-3;
     assert.deepEqual(stickInput(0,0,travel),{x:0,z:0,atEdge:false});
