@@ -13,12 +13,24 @@ const glyphs = {
 
 export default function PixelText({ text }) {
   const letters = Array.from(text);
-  return <svg className="defeat-title" viewBox={`0 0 ${letters.length * 6 - 1} 7`}
-    role="img" aria-label={text} shapeRendering="crispEdges" fill="currentColor">
-    {letters.flatMap((letter, index) => (glyphs[letter] ?? []).flatMap((row, y) =>
-      Array.from(row).map((bit, x) => bit === '1'
-        ? <rect key={`${index}-${x}-${y}`} x={index * 6 + x} y={y} width="1" height="1" />
-        : null),
-    ))}
-  </svg>;
+  return (
+    <svg
+      className="defeat-title"
+      viewBox={`0 0 ${letters.length * 6 - 1} 7`}
+      role="img"
+      aria-label={text}
+      shapeRendering="crispEdges"
+      fill="currentColor"
+    >
+      {letters.flatMap((letter, index) =>
+        (glyphs[letter] ?? []).flatMap((row, y) =>
+          Array.from(row).map((bit, x) =>
+            bit === '1' ? (
+              <rect key={`${index}-${x}-${y}`} x={index * 6 + x} y={y} width="1" height="1" />
+            ) : null,
+          ),
+        ),
+      )}
+    </svg>
+  );
 }

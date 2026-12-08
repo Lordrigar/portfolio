@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PowerupState, POWER_DURATION, POWER_COOLDOWN } from '../src/games/fox-adventure/powerup.mjs';
+import {
+  PowerupState,
+  POWER_DURATION,
+  POWER_COOLDOWN,
+} from '../src/games/fox-adventure/powerup.mjs';
 
 function activated(at = 1000) {
   const power = new PowerupState();

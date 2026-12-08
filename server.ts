@@ -21,9 +21,26 @@ app.get('/health', (_req, res) => {
 app.use(express.static(dist));
 
 // Explicit app routes support direct links without masking missing assets.
-app.get(['/', '/games', '/games/', '/games/fox-adventure', '/games/fox-adventure/', '/games/karczmageddon', '/games/karczmageddon/', '/games/karczmageddon/about', '/games/karczmageddon/about/', '/games/karczmageddon/characters', '/games/karczmageddon/characters/', '/games/karczmageddon/model-preview', '/games/karczmageddon/model-preview/'], (_req, res) => {
-  res.sendFile(path.join(dist, 'index.html'));
-});
+app.get(
+  [
+    '/',
+    '/games',
+    '/games/',
+    '/games/fox-adventure',
+    '/games/fox-adventure/',
+    '/games/karczmageddon',
+    '/games/karczmageddon/',
+    '/games/karczmageddon/about',
+    '/games/karczmageddon/about/',
+    '/games/karczmageddon/characters',
+    '/games/karczmageddon/characters/',
+    '/games/karczmageddon/model-preview',
+    '/games/karczmageddon/model-preview/',
+  ],
+  (_req, res) => {
+    res.sendFile(path.join(dist, 'index.html'));
+  },
+);
 
 async function start() {
   const { attachArenaServer } = await import('./src/games/karczmageddon/server/arena-server.ts');
@@ -32,6 +49,13 @@ async function start() {
   app.get('/games/karczmageddon/health', (_req, res) => res.json(arena.metrics()));
   app.use((_req, res) => res.status(404).type('text').send('Not found'));
   server.listen(port, '0.0.0.0', () => console.log(`Portfolio listening on port ${port}`));
-  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, async () => { await arena.close(); process.exit(0); });
+  for (const signal of ['SIGTERM', 'SIGINT'])
+    process.once(signal, async () => {
+      await arena.close();
+      process.exit(0);
+    });
 }
-start().catch(error => { console.error(error); process.exit(1); });
+start().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

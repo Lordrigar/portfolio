@@ -337,7 +337,6 @@ Values come from shared balance data, also used by server simulation and preview
 Previously inline contact/impact/fist/mist/echo values were named in KITS without
 changing their values; poison settings now share the same source with movement.
 
-
 ## Local movement smoothing
 
 Local movement presentation advances on animation frames rather than the 30 Hz
@@ -357,7 +356,6 @@ remain authoritative. Remote interpolation is unchanged. Regression tests cover
 30/60/120/144 Hz displays, irregular snapshot timing, release convergence,
 packet-rate-independent replay, cover/status locks and lifecycle resets.
 Physical-device/LAN feel still needs the next playtest.
-
 
 ## TypeScript server
 
@@ -380,7 +378,6 @@ build compiles the server before installing production-only dependencies in the
 runtime stage; production does not load TypeScript or require `tsx`. Node's native
 type-stripping support is not required, preserving the existing Node minimum.
 
-
 ## Unavailable ability feedback
 
 E/Q and ability-button input share the same readiness gate. Cooldowns, empty
@@ -399,7 +396,6 @@ with no charge, giving a misleading impression that the ultimate was available.
 The existing 3 charge/second passive gain and between-round carry remain intact.
 Browser checks cover rejected Q, cooldown E, pointer-button feedback and no console
 errors; unit checks also cover pending acknowledgements and cancellation.
-
 
 ## Unassigned lobby and host placement
 
@@ -430,7 +426,6 @@ layout without horizontal overflow, unassignment/readiness reset, host transfer
 and starting a two-player match. Real-phone gesture testing remains a device
 playtest item.
 
-
 ## Starting partially filled team brawls
 
 A 2v2 lobby can start with 1–2 players on each team, including 2v1 or 1v1.
@@ -439,7 +434,6 @@ connected and ready. Empty teams, unassigned players and overfilled teams block
 start. Duel rooms remain exactly 1v1. Late joins during a match remain blocked.
 Rematches use the actual participant count for voting and retain the same teams;
 the server checks that every remaining player has voted before the host restarts.
-
 
 ## Mobile primary attack release
 
@@ -455,7 +449,6 @@ cancel the held gesture without firing later. The movement stick and ability
 buttons keep their independent input. Stick highlighting now means aiming,
 and the label/guide explicitly say release to fire. This supersedes all earlier
 rim-fire behavior described in the prototype history above.
-
 
 ## Compact mobile HUD
 
@@ -498,10 +491,10 @@ branches to input, targeting, previews or combat. Keep character-specific asset
 keys and balance in `shared/index.ts`. `shared/attacks/factories.mjs` provides the
 `AttackDefinition` contract and these factories:
 
-| Factory | Aim and authoritative hit behavior |
-| --- | --- |
-| `meleeAttack` | Fixed-range cone with cover checks; configurable arc and damage. |
-| `projectileAttack` | Directional projectile travels up to its configured range. |
+| Factory               | Aim and authoritative hit behavior                                                      |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `meleeAttack`         | Fixed-range cone with cover checks; configurable arc and damage.                        |
+| `projectileAttack`    | Directional projectile travels up to its configured range.                              |
 | `targetedThrowAttack` | Mouse position or analog stick distance selects the endpoint, clamped to maximum range. |
 
 `kind` is the projectile artwork key, independent of behavior. A bottle can be a
@@ -517,10 +510,14 @@ For example, another ranged character can reuse existing mechanics:
 
 ```js
 attack: targetedThrowAttack({
-  kind: 'coin', animations: ['AttackCoin'],
-  damage: 15, cooldown: 850, range: 7, speed: 12,
+  kind: 'coin',
+  animations: ['AttackCoin'],
+  damage: 15,
+  cooldown: 850,
+  range: 7,
+  speed: 12,
   impact: { type: 'poisonPuddle', radius: 1.5, lifetime: 2000 },
-})
+});
 ```
 
 Shared aiming drives both previews and authoritative simulation. Input sends
@@ -531,7 +528,6 @@ Adding a whole character still requires roster/protocol/asset registration.
 All E/Q skills now use typed BaseAbility subclasses, with the same configuration-first rule.
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the complete character, attack, ability
 and snapshot extension contracts.
-
 
 ## Feature folders and module entry points
 

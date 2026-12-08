@@ -36,8 +36,12 @@ export class PowerupState {
     return amount - absorbed;
   }
 
-  remaining(now) { return Math.max(0, this.activeUntil - now); }
-  cooldown(now) { return Math.max(0, Math.ceil((this.cooldownUntil - now) / 1000)); }
+  remaining(now) {
+    return Math.max(0, this.activeUntil - now);
+  }
+  cooldown(now) {
+    return Math.max(0, Math.ceil((this.cooldownUntil - now) / 1000));
+  }
 
   cancel() {
     this.phase = 'idle';

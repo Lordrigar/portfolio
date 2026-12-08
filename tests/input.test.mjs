@@ -5,7 +5,12 @@ import { installGameScrollGuard } from '../src/games/fox-adventure/input.mjs';
 
 function press(target, code, modifiers = {}) {
   const event = new Event('keydown', { cancelable: true });
-  Object.defineProperties(event, Object.fromEntries(Object.entries({ code, ...modifiers }).map(([key, value]) => [key, { value }])));
+  Object.defineProperties(
+    event,
+    Object.fromEntries(
+      Object.entries({ code, ...modifiers }).map(([key, value]) => [key, { value }]),
+    ),
+  );
   target.dispatchEvent(event);
   return event;
 }
@@ -15,7 +20,9 @@ test('Space still reaches Phaser after repeated full game destruction and restar
   let attacks = 0;
   for (let run = 0; run < 5; run++) {
     const events = new EventEmitter();
-    const phaserListener = event => { if (!event.defaultPrevented && event.code === 'Space') attacks++; };
+    const phaserListener = (event) => {
+      if (!event.defaultPrevented && event.code === 'Space') attacks++;
+    };
     target.addEventListener('keydown', phaserListener);
     installGameScrollGuard(events, target);
     assert.equal(press(target, 'Space').defaultPrevented, true);

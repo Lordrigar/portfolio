@@ -59,3 +59,8 @@ From the repository root, use `npm run build`, `npm test` and
 `npm run audit:models` for the relevant checks. `npm run dev:game` starts the
 local game servers. The reorganization keeps game URLs and public asset URLs
 unchanged. Asset scripts and tests import the same feature modules as the app.
+
+Project formatting uses the pinned Prettier version and root `.prettierrc.json`.
+Run `npm run format` to format supported source/configuration/docs, or
+`npm run format:check` to verify formatting without changing files. Generated
+builds, public assets and the model audit report are excluded in `.prettierignore`.

@@ -20,14 +20,14 @@ narrow availability; they cannot unlock content.
 
 These server environment variables take comma-separated registered IDs:
 
-| Variable | Effect |
-| --- | --- |
-| `ARENA_DISABLED_CHARACTERS` | Remove characters for all clients. |
-| `ARENA_TEST_CHARACTERS` | Expose characters only to authorized testers. |
-| `ARENA_DISABLED_MODES` / `ARENA_TEST_MODES` | Equivalent mode policy. |
-| `ARENA_DISABLED_MAPS` / `ARENA_TEST_MAPS` | Equivalent map policy. |
-| `ARENA_DEFAULT_MODE` / `ARENA_DEFAULT_MAP` | Preferred defaults, with an enabled fallback for each client view. |
-| `ARENA_TEST_TOKEN` | Server-only secret used to authorize tester clients. |
+| Variable                                    | Effect                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| `ARENA_DISABLED_CHARACTERS`                 | Remove characters for all clients.                                 |
+| `ARENA_TEST_CHARACTERS`                     | Expose characters only to authorized testers.                      |
+| `ARENA_DISABLED_MODES` / `ARENA_TEST_MODES` | Equivalent mode policy.                                            |
+| `ARENA_DISABLED_MAPS` / `ARENA_TEST_MAPS`   | Equivalent map policy.                                             |
+| `ARENA_DEFAULT_MODE` / `ARENA_DEFAULT_MAP`  | Preferred defaults, with an enabled fallback for each client view. |
+| `ARENA_TEST_TOKEN`                          | Server-only secret used to authorize tester clients.               |
 
 Character IDs are `fox`, `krecik`, `janosik`, `gypsy-king`. Mode IDs are `1v1` and
 `2v2`. The current map ID is `tavern-courtyard`. Unknown policy IDs fail startup

@@ -61,11 +61,11 @@ Models, rig/grip corrections and visual assets remain asset-specific.
 normalised aiming and optional alternate/empowered modifiers. Subtypes implement
 hit execution and footprint geometry:
 
-| Subtype | Behavior |
-| --- | --- |
-| `MeleeAttack` | Fixed-range cone with cover checks and simultaneous queued damage. |
-| `ProjectileAttack` | Directional projectile travels up to maximum configured range. |
-| `TargetedThrowAttack extends ProjectileAttack` | Overrides aiming with a clamped mouse/stick-selected endpoint. |
+| Subtype                                        | Behavior                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| `MeleeAttack`                                  | Fixed-range cone with cover checks and simultaneous queued damage. |
+| `ProjectileAttack`                             | Directional projectile travels up to maximum configured range.     |
+| `TargetedThrowAttack extends ProjectileAttack` | Overrides aiming with a clamped mouse/stick-selected endpoint.     |
 
 `kind` selects artwork, independently of the subtype. `primary-aim.mjs` and
 `ability-aim.mjs` delegate to these definitions. Server execution, mouse/touch aim
@@ -84,20 +84,20 @@ healing with another presentation. Its base supplies shared readiness,
 cooldown/ultimate status, progress and optional lifecycle hooks. Required methods
 are `cast(context)` and `preview(actor, input)`.
 
-| Hook | Responsibility |
-| --- | --- |
-| `ready` | Shared local feedback and server readiness; subclass-specific locks. |
-| `canCast` | Additional server validation, such as a clear throwing path. |
-| `cast` | Start the mechanic after server resource/cooldown checks. |
-| `update` | Advance actor-bound effects each simulation tick. |
-| `updateProjectiles` | Advance owned returning objects after actor updates. |
-| `expire` | End timed effects before a simulation tick. |
-| `interrupt` / `onDeath` | Cancel actions without accidental end-of-charge damage. |
-| `reset` | Clear the ability's state for another round/match. |
-| `snapshot` | Explicit plain public fields needed by its client presentation. |
-| `preview` | Cosmetic range/area geometry without consulting enemies. |
-| `damageMultiplier` | Shared damage pipeline modifiers, e.g. charge protection. |
-| `status` / `counter` / `progress` | HUD feedback, inherited or overridden. |
+| Hook                              | Responsibility                                                       |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `ready`                           | Shared local feedback and server readiness; subclass-specific locks. |
+| `canCast`                         | Additional server validation, such as a clear throwing path.         |
+| `cast`                            | Start the mechanic after server resource/cooldown checks.            |
+| `update`                          | Advance actor-bound effects each simulation tick.                    |
+| `updateProjectiles`               | Advance owned returning objects after actor updates.                 |
+| `expire`                          | End timed effects before a simulation tick.                          |
+| `interrupt` / `onDeath`           | Cancel actions without accidental end-of-charge damage.              |
+| `reset`                           | Clear the ability's state for another round/match.                   |
+| `snapshot`                        | Explicit plain public fields needed by its client presentation.      |
+| `preview`                         | Cosmetic range/area geometry without consulting enemies.             |
+| `damageMultiplier`                | Shared damage pipeline modifiers, e.g. charge protection.            |
+| `status` / `counter` / `progress` | HUD feedback, inherited or overridden.                               |
 
 `shared/combat/ability-engine.ts` handles deduplication, passive charge, slot resources,
 readiness, timing and lifecycle dispatch. It never switches on a character ID.
@@ -162,7 +162,6 @@ test interleaves 60/144 FPS presentation with the same timed commands and server
 ticks, comparing authoritative position, HP, attack count, next attack time,
 skill cooldown and ultimate charge after every tick. Presentation must never
 mutate authoritative state.
-
 
 ## Server content and room configuration
 

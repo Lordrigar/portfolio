@@ -28,16 +28,16 @@ stay attached throughout clips; projectile release/flight is not implemented.
 
 ## V2 inventory
 
-| Check | Fox | Normal bottle | Restorative bottle |
-| --- | --- | --- | --- |
-| Format | GLB 2.0 | GLB 2.0 | GLB 2.0 |
-| Bytes | 1,455,000 | 47,232 | 42,460 |
-| Triangles | 6,696 | 384 | 344 |
-| Vertices | 20,088 | 1,152 | 1,032 |
-| Materials | 1 | 1 | 1 |
-| Image textures | None; vertex colors | None; vertex colors | None; vertex colors |
-| Rig | One skin, 20 joints | Rigid prop | Rigid prop |
-| Validator errors / warnings | 0 / 0 | 0 / 0 | 0 / 0 |
+| Check                       | Fox                 | Normal bottle       | Restorative bottle  |
+| --------------------------- | ------------------- | ------------------- | ------------------- |
+| Format                      | GLB 2.0             | GLB 2.0             | GLB 2.0             |
+| Bytes                       | 1,455,000           | 47,232              | 42,460              |
+| Triangles                   | 6,696               | 384                 | 344                 |
+| Vertices                    | 20,088              | 1,152               | 1,032               |
+| Materials                   | 1                   | 1                   | 1                   |
+| Image textures              | None; vertex colors | None; vertex colors | None; vertex colors |
+| Rig                         | One skin, 20 joints | Rigid prop          | Rigid prop          |
+| Validator errors / warnings | 0 / 0               | 0 / 0               | 0 / 0               |
 
 Fox retains `Socket_Hand_L` and `Socket_Hand_R`. The validator's two informational
 empty-node messages describe these intentional sockets. The old skinned-mesh

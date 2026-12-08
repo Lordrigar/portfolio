@@ -8,20 +8,20 @@ and their included audit was not used as independent verification.
 
 ## Inventory and validation
 
-| Character | Triangles | Joints | Required clips | Additional clips |
-| --- | ---: | ---: | ---: | ---: |
-| Fox v2 | 6,696 | 20 | 13 / 13 | 0 |
-| Krecik | 5,580 | 17 | 15 / 15 | 0 |
-| Janosik | 6,896 | 17 | 15 / 15 | 5 unarmed variants |
-| Gypsy King | 6,948 | 19 | 12 / 12 | 0 |
+| Character  | Triangles | Joints | Required clips |   Additional clips |
+| ---------- | --------: | -----: | -------------: | -----------------: |
+| Fox v2     |     6,696 |     20 |        13 / 13 |                  0 |
+| Krecik     |     5,580 |     17 |        15 / 15 |                  0 |
+| Janosik    |     6,896 |     17 |        15 / 15 | 5 unarmed variants |
+| Gypsy King |     6,948 |     19 |        12 / 12 |                  0 |
 
-| Separate prop | Folder | Triangles |
-| --- | --- | ---: |
-| Attack bottle | weapons/fox | 384 |
-| Restorative bottle | weapons/fox | 344 |
-| Barbell hammer | weapons/krecik | 672 |
-| Ciupaga | weapons/janosik | 172 |
-| Gold coin | weapons/gypsy-king | 480 |
+| Separate prop      | Folder             | Triangles |
+| ------------------ | ------------------ | --------: |
+| Attack bottle      | weapons/fox        |       384 |
+| Restorative bottle | weapons/fox        |       344 |
+| Barbell hammer     | weapons/krecik     |       672 |
+| Ciupaga            | weapons/janosik    |       172 |
+| Gold coin          | weapons/gypsy-king |       480 |
 
 All nine GLBs pass Khronos format validation with **zero errors and zero warnings**.
 All 60 animation clips produce finite geometry at 21 sampled times per clip.

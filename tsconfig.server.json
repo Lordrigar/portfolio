@@ -12,15 +12,8 @@
     "noEmitOnError": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": [
-      "node"
-    ],
-    "lib": [
-      "ES2022"
-    ]
+    "types": ["node"],
+    "lib": ["ES2022"]
   },
-  "include": [
-    "server.ts",
-    "src/games/karczmageddon/server/**/*.ts"
-  ]
+  "include": ["server.ts", "src/games/karczmageddon/server/**/*.ts"]
 }

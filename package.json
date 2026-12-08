@@ -13,7 +13,9 @@
     "dev:game": "node scripts/dev-karczmageddon.mjs",
     "report:game": "node scripts/report-karczmageddon.mjs",
     "build:server": "tsc -p tsconfig.server.json",
-    "typecheck": "tsc -p tsconfig.server.json --noEmit"
+    "typecheck": "tsc -p tsconfig.server.json --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=22.12.0"
@@ -34,6 +36,7 @@
     "@types/node": "^22.20.7",
     "@vitejs/plugin-react": "^6.3.0",
     "gltf-validator": "^2.0.0-dev.3.10",
+    "prettier": "3.10.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"

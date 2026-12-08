@@ -43,25 +43,25 @@ public room list and replay immediately. Establish movement and combat before
 polishing models. Confirmed choices and the accepted playtest baseline below come
 from the user; other numeric values and unresolved kit details remain proposals.
 
-| Area | MVP scope / status |
-| --- | --- |
-| Presentation | Confirmed: chunky, colorful low-poly 3D, top-down view, absurd comedy |
-| Camera/rendering | Confirmed direction: elevated angled view, scrolling follow camera, local player toward bottom of screen; R3F/Three.js and DOM HUD |
-| Devices | Confirmed: desktop browser and mobile touch from launch |
-| Players | 1v1 requires one player per team. 2v2 rooms allow 1–2 players per team, including uneven 2v1 matches; everyone present must be assigned, connected and ready |
-| Joining | Confirmed: public rooms and private invites; proposed guest nicknames without accounts |
-| Lobby | Implemented: public/private rooms, unassigned arrivals, host drag/drop or click/tap team placement, player self-selection, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
-| Mode | Confirmed: round-based elimination; no respawn until next round |
-| Victory | Default: first to 3 round wins, 5-minute rounds. Host chooses 1–10 wins and 1–10 minutes at creation or in the lobby; server validates and enforces both |
-| Round tie | Accepted playtest baseline: simultaneous elimination or time limit is a drawn round; no point awarded |
-| Match duration cap | Scales with settings: 2 × win target × (round duration + 3-second countdown + 3-second break). Allows the longest decisive series plus one tied round; highest score wins at the cap, equal scores draw |
-| Combat | Confirmed: aimed basic attack + one cooldown skill + one ultimate |
-| Team rules | Confirmed: no duplicate characters across either team; proposed friendly fire off |
-| Reset | Proposed: reset health, shield, skill cooldowns, status effects, projectiles and ground hazards each round |
-| Ultimate | Confirmed: unused charge carries across rounds and resets for each match |
-| Map | Confirmed direction: larger arena extending beyond the viewport, with concealment bushes; exact dimensions/layout proposed |
-| End flow | Proposed: scoreboard, rematch with same room, or return to lobby |
-| Persistence | Proposed: in-memory rooms/matches; no durable player progression |
+| Area               | MVP scope / status                                                                                                                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Presentation       | Confirmed: chunky, colorful low-poly 3D, top-down view, absurd comedy                                                                                                                                            |
+| Camera/rendering   | Confirmed direction: elevated angled view, scrolling follow camera, local player toward bottom of screen; R3F/Three.js and DOM HUD                                                                               |
+| Devices            | Confirmed: desktop browser and mobile touch from launch                                                                                                                                                          |
+| Players            | 1v1 requires one player per team. 2v2 rooms allow 1–2 players per team, including uneven 2v1 matches; everyone present must be assigned, connected and ready                                                     |
+| Joining            | Confirmed: public rooms and private invites; proposed guest nicknames without accounts                                                                                                                           |
+| Lobby              | Implemented: public/private rooms, unassigned arrivals, host drag/drop or click/tap team placement, player self-selection, exclusive character picks, ready-up, explicit host start, reconnect and host transfer |
+| Mode               | Confirmed: round-based elimination; no respawn until next round                                                                                                                                                  |
+| Victory            | Default: first to 3 round wins, 5-minute rounds. Host chooses 1–10 wins and 1–10 minutes at creation or in the lobby; server validates and enforces both                                                         |
+| Round tie          | Accepted playtest baseline: simultaneous elimination or time limit is a drawn round; no point awarded                                                                                                            |
+| Match duration cap | Scales with settings: 2 × win target × (round duration + 3-second countdown + 3-second break). Allows the longest decisive series plus one tied round; highest score wins at the cap, equal scores draw          |
+| Combat             | Confirmed: aimed basic attack + one cooldown skill + one ultimate                                                                                                                                                |
+| Team rules         | Confirmed: no duplicate characters across either team; proposed friendly fire off                                                                                                                                |
+| Reset              | Proposed: reset health, shield, skill cooldowns, status effects, projectiles and ground hazards each round                                                                                                       |
+| Ultimate           | Confirmed: unused charge carries across rounds and resets for each match                                                                                                                                         |
+| Map                | Confirmed direction: larger arena extending beyond the viewport, with concealment bushes; exact dimensions/layout proposed                                                                                       |
+| End flow           | Proposed: scoreboard, rematch with same room, or return to lobby                                                                                                                                                 |
+| Persistence        | Proposed: in-memory rooms/matches; no durable player progression                                                                                                                                                 |
 
 Round lifecycle: countdown → active round → round result → next countdown;
 match result when the score or duration cap is reached. Eliminated players watch
@@ -124,12 +124,12 @@ User-specified attacks and identities below are requirements. Unspecified abilit
 precise mechanics and all balance numbers other than the requested 15% slow / 2s
 control duration are proposals. Keep all values configurable in shared data.
 
-| Character | Identity / role | Basic attack | Cooldown skill | Ultimate |
-| --- | --- | --- | --- | --- |
-| Fox | Established drunken fox, familiar yellow hat; support | Bottle: small impact damage and sticky poisonous ground AoE, roughly 15% slow plus poison damage | **Accepted:** Na Zdrowie!, a targeted restorative bottle healing an ally or self and clearing poison | **Accepted:** Liquid Courage, transformation granting a personal temporary shield and a smaller shield to the nearby teammate |
-| Krecik | Bodybuilder mole with barbell-shaped hammer; tank | Hammer swing with a weight at each end | **Confirmed:** Bulking Through, charge with sideways knockback and reduced incoming damage; manually stoppable at any time, ending in a small damaging AoE stomp | **Accepted:** Heavy Landing, aimed leap with an expanding impact slam |
-| Janosik | Polish góral with ciupaga; DPS | Ciupaga swing | **Accepted:** aimed ciupaga throw with outward/impact damage, followed by a damaging automatic return; weaker fist basic while the axe is away | **Accepted:** Mountain Echo, next three swings send damaging shockwaves forward |
-| Cygan / Gypsy King | Crown, cape and regal posture; crowd control | Gold coin thrown forward like a shuriken | **Accepted:** Royal Presence, activated poisonous trail; sustained exposure adds a brief non-stacking slow | **Confirmed:** History Lecture, a forward cone causing a hard 2-second stun; damage does not wake enemies |
+| Character          | Identity / role                                       | Basic attack                                                                                     | Cooldown skill                                                                                                                                                   | Ultimate                                                                                                                      |
+| ------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Fox                | Established drunken fox, familiar yellow hat; support | Bottle: small impact damage and sticky poisonous ground AoE, roughly 15% slow plus poison damage | **Accepted:** Na Zdrowie!, a targeted restorative bottle healing an ally or self and clearing poison                                                             | **Accepted:** Liquid Courage, transformation granting a personal temporary shield and a smaller shield to the nearby teammate |
+| Krecik             | Bodybuilder mole with barbell-shaped hammer; tank     | Hammer swing with a weight at each end                                                           | **Confirmed:** Bulking Through, charge with sideways knockback and reduced incoming damage; manually stoppable at any time, ending in a small damaging AoE stomp | **Accepted:** Heavy Landing, aimed leap with an expanding impact slam                                                         |
+| Janosik            | Polish góral with ciupaga; DPS                        | Ciupaga swing                                                                                    | **Accepted:** aimed ciupaga throw with outward/impact damage, followed by a damaging automatic return; weaker fist basic while the axe is away                   | **Accepted:** Mountain Echo, next three swings send damaging shockwaves forward                                               |
+| Cygan / Gypsy King | Crown, cape and regal posture; crowd control          | Gold coin thrown forward like a shuriken                                                         | **Accepted:** Royal Presence, activated poisonous trail; sustained exposure adds a brief non-stacking slow                                                       | **Confirmed:** History Lecture, a forward cone causing a hard 2-second stun; damage does not wake enemies                     |
 
 ### Accepted mechanics and proposed details to settle in playtests
 
@@ -280,11 +280,11 @@ fit-entire-map camera direction. Numeric settings remain tunable playtest defaul
 Research checked 2026-12-04. Pricing and provider limits must be rechecked before
 purchasing or publishing. The judgments below are project-specific assessments.
 
-| Option | R3F fit | Work we own | Hosting/scaling tradeoff | Assessment |
-| --- | --- | --- | --- | --- |
-| Socket.IO, WebSocket transport | Render snapshots in R3F; independent of renderer | Rooms, simulation, prediction, reconciliation, rules and capacity management | Fits existing Node/HTTP deployment; ordered TCP traffic can stall under packet loss | Recommended starting point for this small self-hosted game |
-| geckos.io | Same separation between transport and renderer | Same game systems plus WebRTC deployment | Unreliable/unordered WebRTC data channels over UDP; requires UDP exposure and ICE planning | Revisit if measured network behavior justifies extra operational work |
-| Playroom Kit | Official React hooks, R3F demo and shooter walkthrough | Combat, presentation, game rules, smoothing; authority/recovery design still needs attention | Managed room/state layer; frontend can stay on our server, multiplayer depends on Playroom | Credible rapid-prototype alternative if managed infrastructure is acceptable |
+| Option                         | R3F fit                                                | Work we own                                                                                  | Hosting/scaling tradeoff                                                                   | Assessment                                                                   |
+| ------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Socket.IO, WebSocket transport | Render snapshots in R3F; independent of renderer       | Rooms, simulation, prediction, reconciliation, rules and capacity management                 | Fits existing Node/HTTP deployment; ordered TCP traffic can stall under packet loss        | Recommended starting point for this small self-hosted game                   |
+| geckos.io                      | Same separation between transport and renderer         | Same game systems plus WebRTC deployment                                                     | Unreliable/unordered WebRTC data channels over UDP; requires UDP exposure and ICE planning | Revisit if measured network behavior justifies extra operational work        |
+| Playroom Kit                   | Official React hooks, R3F demo and shooter walkthrough | Combat, presentation, game rules, smoothing; authority/recovery design still needs attention | Managed room/state layer; frontend can stay on our server, multiplayer depends on Playroom | Credible rapid-prototype alternative if managed infrastructure is acceptable |
 
 ### Playroom findings
 
@@ -500,14 +500,14 @@ profile thermal behavior during repeated matches. Reference devices remain open.
 
 ## 9. Work phases and completion gates
 
-| Phase | Deliverable | Gate before moving on |
-| --- | --- | --- |
-| 0 — Scope | Resolve questions, choose launch mode/platform/transport, record decisions | MVP scope and server constraints are clear |
+| Phase             | Deliverable                                                                                            | Gate before moving on                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| 0 — Scope         | Resolve questions, choose launch mode/platform/transport, record decisions                             | MVP scope and server constraints are clear                                                      |
 | 1 — Network proof | Primitive arena, one generic character, two remote browsers, authoritative movement and one projectile | Move, aim and hit from desktop and phone over the real HTTPS/proxy path; inspect 100–150 ms RTT |
-| 2 — Full match | Public/private rooms, exclusive picks, elimination rounds, scoring, timers, rematch and reconnect | Complete both match sizes; no duplicate picks, score divergence or room leaks |
-| 3 — Four kits | Four stand-in kits: basic, skill and ultimate; poison, shield, charge, leap and stun | Playtests show readable counterplay and useful team combinations |
-| 4 — Art and feel | Proven AI asset pipeline, four models, primitive map polish, effects, sound and HUD | Assets fit budgets; silhouettes, hit feedback and abilities remain clear |
-| 5 — Release | Routing, container packaging, proxy, capacity checks and deploy runbook | Direct links work; remote devices finish matches; target load retains headroom |
+| 2 — Full match    | Public/private rooms, exclusive picks, elimination rounds, scoring, timers, rematch and reconnect      | Complete both match sizes; no duplicate picks, score divergence or room leaks                   |
+| 3 — Four kits     | Four stand-in kits: basic, skill and ultimate; poison, shield, charge, leap and stun                   | Playtests show readable counterplay and useful team combinations                                |
+| 4 — Art and feel  | Proven AI asset pipeline, four models, primitive map polish, effects, sound and HUD                    | Assets fit budgets; silhouettes, hit feedback and abilities remain clear                        |
+| 5 — Release       | Routing, container packaging, proxy, capacity checks and deploy runbook                                | Direct links work; remote devices finish matches; target load retains headroom                  |
 
 Build 1v1 first as the smallest network proof even if 2v2 is the headline mode.
 Do not treat an offline prototype as proof that multiplayer works. Effort estimates
@@ -565,28 +565,28 @@ authorized the first five playable milestones, tracked in IMPLEMENTATION.md. Thi
 
 ## 12. Decision log
 
-| Date | Decision | Status |
-| --- | --- | --- |
-| 2026-12-04 | Name, four named characters, top-down multiplayer, portfolio/server destination | Confirmed brief |
-| 2026-12-04 | Import Krecik, Janosik and King bodies/props, extend shared roster preview, validate all nine GLBs and commit/push assets plus preview | Authorized by user |
-| 2026-12-04 | Replace Fox with supplied v2 assets: all 13 planned clips, restorative bottle and blended skinning; all three GLBs validate without errors/warnings | V2 assets imported and audited |
-| 2026-12-04 | Inspect supplied Fox/bottle GLBs and build local R3F model preview; report 3 available clips and 10 missing planned clips | User-requested asset validation |
-| 2026-12-04 | Map built with R3F primitives; character/weapon/animation prompt pack added in ASSET_PROMPTS.md | Confirmed map approach; asset production briefs drafted |
-| 2026-12-04 | Krecik tank, Janosik DPS, Fox support, Gypsy King crowd control | Confirmed by user |
-| 2026-12-04 | Desktop + mobile launch; public rooms + private invites; no duplicate characters; elimination rounds | Confirmed by user |
-| 2026-12-04 | Basic attack + one cooldown skill + one ultimate; E skill, Q ultimate, mouse basic; mobile twin-stick controls | Confirmed by user |
-| 2026-12-04 | Colorful chunky low-poly comedy; friends in Europe, max 10 concurrent players on small droplet | Confirmed by user |
-| 2026-12-04 | Krecik uses Charge; Burrow goes to backlog | Confirmed by user |
-| 2026-12-04 | Ultimate charge carries across rounds and resets per match; earning formula proposed | Confirmed charge persistence |
-| 2026-12-04 | Fox transformation provides temporary shield only, consumed before health | Confirmed by user |
-| 2026-12-04 | R3F + authoritative Node/Socket.IO | Implemented locally for the 1v1 playtest; remote deployment pending |
-| 2026-12-04 | Both 1v1 and 2v2, first to 3 round wins, 90-second rounds, no points for tied rounds, 10-minute match cap | Accepted initial playtest baseline |
-| 2026-12-04 | King Lecture is a hard 2-second stun; incoming damage does not break it | Confirmed by user |
-| 2026-12-04 | Fox Na Zdrowie! heal/poison cleanse and Liquid Courage ally shield; Janosik damaging return axe/fist fallback and Mountain Echo; King trail exposure slow; Krecik sideways peel and expanding ultimate slam | Accepted role-based kit direction |
-| 2026-12-04 | Krecik can stop his charge at any time and stomp nearby ground for small AoE damage | Confirmed by user |
-| 2026-12-04 | Charge stop input and forced-ending/stomp rules | Proposed |
-| 2026-12-04 | Other unfinished kit mechanics and targeting details | Proposed |
-| 2026-12-04 | Implement, review, commit and push milestones 1–5: arena, controls, private 1v1 networking, basic attacks and elimination match loop | Authorized by user; see IMPLEMENTATION.md |
+| Date       | Decision                                                                                                                                                                                                    | Status                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 2026-12-04 | Name, four named characters, top-down multiplayer, portfolio/server destination                                                                                                                             | Confirmed brief                                                     |
+| 2026-12-04 | Import Krecik, Janosik and King bodies/props, extend shared roster preview, validate all nine GLBs and commit/push assets plus preview                                                                      | Authorized by user                                                  |
+| 2026-12-04 | Replace Fox with supplied v2 assets: all 13 planned clips, restorative bottle and blended skinning; all three GLBs validate without errors/warnings                                                         | V2 assets imported and audited                                      |
+| 2026-12-04 | Inspect supplied Fox/bottle GLBs and build local R3F model preview; report 3 available clips and 10 missing planned clips                                                                                   | User-requested asset validation                                     |
+| 2026-12-04 | Map built with R3F primitives; character/weapon/animation prompt pack added in ASSET_PROMPTS.md                                                                                                             | Confirmed map approach; asset production briefs drafted             |
+| 2026-12-04 | Krecik tank, Janosik DPS, Fox support, Gypsy King crowd control                                                                                                                                             | Confirmed by user                                                   |
+| 2026-12-04 | Desktop + mobile launch; public rooms + private invites; no duplicate characters; elimination rounds                                                                                                        | Confirmed by user                                                   |
+| 2026-12-04 | Basic attack + one cooldown skill + one ultimate; E skill, Q ultimate, mouse basic; mobile twin-stick controls                                                                                              | Confirmed by user                                                   |
+| 2026-12-04 | Colorful chunky low-poly comedy; friends in Europe, max 10 concurrent players on small droplet                                                                                                              | Confirmed by user                                                   |
+| 2026-12-04 | Krecik uses Charge; Burrow goes to backlog                                                                                                                                                                  | Confirmed by user                                                   |
+| 2026-12-04 | Ultimate charge carries across rounds and resets per match; earning formula proposed                                                                                                                        | Confirmed charge persistence                                        |
+| 2026-12-04 | Fox transformation provides temporary shield only, consumed before health                                                                                                                                   | Confirmed by user                                                   |
+| 2026-12-04 | R3F + authoritative Node/Socket.IO                                                                                                                                                                          | Implemented locally for the 1v1 playtest; remote deployment pending |
+| 2026-12-04 | Both 1v1 and 2v2, first to 3 round wins, 90-second rounds, no points for tied rounds, 10-minute match cap                                                                                                   | Accepted initial playtest baseline                                  |
+| 2026-12-04 | King Lecture is a hard 2-second stun; incoming damage does not break it                                                                                                                                     | Confirmed by user                                                   |
+| 2026-12-04 | Fox Na Zdrowie! heal/poison cleanse and Liquid Courage ally shield; Janosik damaging return axe/fist fallback and Mountain Echo; King trail exposure slow; Krecik sideways peel and expanding ultimate slam | Accepted role-based kit direction                                   |
+| 2026-12-04 | Krecik can stop his charge at any time and stomp nearby ground for small AoE damage                                                                                                                         | Confirmed by user                                                   |
+| 2026-12-04 | Charge stop input and forced-ending/stomp rules                                                                                                                                                             | Proposed                                                            |
+| 2026-12-04 | Other unfinished kit mechanics and targeting details                                                                                                                                                        | Proposed                                                            |
+| 2026-12-04 | Implement, review, commit and push milestones 1–5: arena, controls, private 1v1 networking, basic attacks and elimination match loop                                                                        | Authorized by user; see IMPLEMENTATION.md                           |
 
 | 2026-12-04 | Bush concealment with action-triggered area reveal that can expose nearby hidden teammates; larger scrolling arena with local player low in frame | Implemented in playtest; numeric tuning defaults remain adjustable |
 | 2026-12-04 | Clients send intent; server simulates every gameplay outcome, including solo practice and bush visibility; client prediction is presentation only | Confirmed requirement; implemented |

@@ -1,63 +1,305 @@
-.ka-hud-icon { width:20px; height:20px; flex:none; }
-.ka-header .ka-hud-icon,.ka-practice-toggle,.ka-ability-icon,.ka-ability-ring,.ka-ability-counter,.ka-roster-avatar,.ka-roster-number { display:none; }
-.ka-practice-details { display:grid; gap:7px; }
+.ka-hud-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.ka-header .ka-hud-icon,
+.ka-practice-toggle,
+.ka-ability-icon,
+.ka-ability-ring,
+.ka-ability-counter,
+.ka-roster-avatar,
+.ka-roster-number {
+  display: none;
+}
+.ka-practice-details {
+  display: grid;
+  gap: 7px;
+}
 
 /* Compact touch HUD, including phone landscape and coarse-pointer tablets. */
-@media (max-width:700px), (max-width:1000px) and (max-height:500px), (pointer:coarse) {
-  .ka-game[data-playing="true"] .ka-header { left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); top:max(10px,env(safe-area-inset-top)); }
-  .ka-game[data-playing="true"] .ka-header h1 { display:none; }
-  .ka-game[data-playing="true"] .ka-header>button { display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:10px; }
-  .ka-game[data-playing="true"] .ka-header>button>span { display:none; }
-  .ka-game[data-playing="true"] .ka-header .ka-hud-icon { display:block; }
-  .ka-game .ka-match-label { top:max(10px,env(safe-area-inset-top)); min-height:44px; display:grid; align-content:center; padding:4px 12px; font-size:12px; line-height:1.35; white-space:nowrap; pointer-events:none; }
-  .ka-match-label span { font-size:10px; }
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px), (pointer: coarse) {
+  .ka-game[data-playing='true'] .ka-header {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    top: max(10px, env(safe-area-inset-top));
+  }
+  .ka-game[data-playing='true'] .ka-header h1 {
+    display: none;
+  }
+  .ka-game[data-playing='true'] .ka-header > button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 10px;
+  }
+  .ka-game[data-playing='true'] .ka-header > button > span {
+    display: none;
+  }
+  .ka-game[data-playing='true'] .ka-header .ka-hud-icon {
+    display: block;
+  }
+  .ka-game .ka-match-label {
+    top: max(10px, env(safe-area-inset-top));
+    min-height: 44px;
+    display: grid;
+    align-content: center;
+    padding: 4px 12px;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .ka-match-label span {
+    font-size: 10px;
+  }
 
-  .ka-game .ka-practice { top:calc(max(10px,env(safe-area-inset-top)) + 54px); left:max(12px,env(safe-area-inset-left)); bottom:auto; width:max-content; max-width:calc(100% - 24px); padding:3px 8px; display:block; text-align:left; }
-  .ka-game .ka-practice-toggle { display:flex; align-items:center; gap:9px; width:100%; min-height:44px; padding:0; border:0; background:transparent; box-shadow:none; text-align:left; }
-  .ka-practice-toggle>img { width:24px; height:34px; object-fit:contain; }
-  .ka-game .ka-practice-toggle>span { display:grid; min-width:68px; font-size:11px; line-height:1.35; color:var(--neon-muted); }
-  .ka-practice-toggle strong { font-size:12px; color:var(--neon-cyan); }
-  .ka-practice-toggle .ka-hud-icon { margin-left:auto; width:18px; height:18px; color:var(--neon-pink); }
-  .ka-game .ka-practice-details { display:none; }
-  .ka-game .ka-practice[data-expanded="true"] { width:min(280px,calc(100vw - 24px)); max-height:calc(100dvh - 150px); overflow-y:auto; }
-  .ka-game .ka-practice[data-expanded="true"] .ka-practice-details { display:grid; gap:10px; padding:8px 0; }
-  .ka-game .ka-practice .ka-practice-instructions { display:none; }
-  .ka-practice-details>label { display:grid; gap:5px; font-size:12px; }
-  .ka-practice-details select { margin:0; max-width:none; width:100%; min-height:42px; }
-  .ka-practice-details .ka-page-links { gap:8px 16px; }
+  .ka-game .ka-practice {
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+    left: max(12px, env(safe-area-inset-left));
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 3px 8px;
+    display: block;
+    text-align: left;
+  }
+  .ka-game .ka-practice-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+  }
+  .ka-practice-toggle > img {
+    width: 24px;
+    height: 34px;
+    object-fit: contain;
+  }
+  .ka-game .ka-practice-toggle > span {
+    display: grid;
+    min-width: 68px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--neon-muted);
+  }
+  .ka-practice-toggle strong {
+    font-size: 12px;
+    color: var(--neon-cyan);
+  }
+  .ka-practice-toggle .ka-hud-icon {
+    margin-left: auto;
+    width: 18px;
+    height: 18px;
+    color: var(--neon-pink);
+  }
+  .ka-game .ka-practice-details {
+    display: none;
+  }
+  .ka-game .ka-practice[data-expanded='true'] {
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100dvh - 150px);
+    overflow-y: auto;
+  }
+  .ka-game .ka-practice[data-expanded='true'] .ka-practice-details {
+    display: grid;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .ka-game .ka-practice .ka-practice-instructions {
+    display: none;
+  }
+  .ka-practice-details > label {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .ka-practice-details select {
+    margin: 0;
+    max-width: none;
+    width: 100%;
+    min-height: 42px;
+  }
+  .ka-practice-details .ka-page-links {
+    gap: 8px 16px;
+  }
 
-  .ka-game .ka-health-hud { top:calc(max(10px,env(safe-area-inset-top)) + 54px); left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); gap:12px; }
-  .ka-game .ka-health-hud>div { display:flex; align-items:center; gap:8px; min-width:0; max-width:calc(50% - 6px); padding:3px 7px; border-radius:20px; }
-  .ka-game .ka-team-health { display:flex; align-items:center; gap:4px; padding:0; min-width:0; }
-  .ka-team-health+.ka-team-health { border:0; }
-  .ka-team-health>strong,.ka-team-health>.ka-roster-detail { display:none; }
-  .ka-team-health>.ka-roster-avatar { display:block; flex:none; width:24px; height:30px; object-fit:contain; }
-  .ka-game .ka-team-health>.ka-roster-number { display:block; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--neon-cyan); }
+  .ka-game .ka-health-hud {
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    gap: 12px;
+  }
+  .ka-game .ka-health-hud > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: calc(50% - 6px);
+    padding: 3px 7px;
+    border-radius: 20px;
+  }
+  .ka-game .ka-team-health {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    min-width: 0;
+  }
+  .ka-team-health + .ka-team-health {
+    border: 0;
+  }
+  .ka-team-health > strong,
+  .ka-team-health > .ka-roster-detail {
+    display: none;
+  }
+  .ka-team-health > .ka-roster-avatar {
+    display: block;
+    flex: none;
+    width: 24px;
+    height: 30px;
+    object-fit: contain;
+  }
+  .ka-game .ka-team-health > .ka-roster-number {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--neon-cyan);
+  }
 
-  .ka-game[data-playing="true"] .ka-abilities { flex-direction:row; right:max(14px,env(safe-area-inset-right)); bottom:calc(max(24px,env(safe-area-inset-bottom)) + 136px); gap:10px; outline:none; }
-  .ka-game .ka-abilities .ka-ability { position:relative; display:grid; place-items:center; justify-items:center; width:60px; height:60px; min-height:60px; padding:0; border:0; border-radius:50%; overflow:visible; color:var(--neon-cyan); background:#160c28ed; box-shadow:0 3px 12px #08031088; }
-  .ka-game .ka-abilities .ka-ult { color:var(--neon-pink); }
-  .ka-ability>.ka-ability-key,.ka-ability>.ka-ability-name,.ka-ability>.ka-ability-status { display:none; }
-  .ka-ability>.ka-ability-icon { display:block; width:29px; height:29px; pointer-events:none; }
-  .ka-ability>.ka-ability-ring { display:block; position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-width:3; pointer-events:none; }
-  .ka-ring-track { stroke:#694977; opacity:.65; }
-  .ka-ring-progress { stroke:currentColor; stroke-linecap:round; transform:rotate(-90deg); transform-origin:center; transition:stroke-dashoffset .12s linear; }
-  .ka-game .ka-ability>.ka-ability-counter:not(:empty) { position:absolute; inset:0; display:grid; place-items:center; font-size:21px; font-weight:850; line-height:1; color:#fff1fc; text-shadow:0 1px 5px #090211; font-variant-numeric:tabular-nums; pointer-events:none; }
-  .ka-skill:has(.ka-ability-counter:not(:empty)) .ka-ability-icon { opacity:.22; }
-  .ka-game .ka-ult>.ka-ability-counter:not(:empty) { inset:auto 0 5px; font-size:9px; }
-  .ka-ult:has(.ka-ability-counter:not(:empty)) .ka-ability-icon { transform:translateY(-3px); }
-  .ka-game .ka-ability[data-ready="true"] { box-shadow:0 0 15px #65d8ee44,0 3px 12px #08031088; }
-  .ka-game .ka-ult[data-ready="true"] { box-shadow:0 0 19px #ed8bdc66,0 3px 12px #08031088; }
-  .ka-game .ka-ability.ka-ability-rejected { outline:2px solid #ff4369; outline-offset:0; }
-  .ka-game .ka-stick-label { font-size:11px; bottom:-19px; white-space:nowrap; }
+  .ka-game[data-playing='true'] .ka-abilities {
+    flex-direction: row;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 136px);
+    gap: 10px;
+    outline: none;
+  }
+  .ka-game .ka-abilities .ka-ability {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-items: center;
+    width: 60px;
+    height: 60px;
+    min-height: 60px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    overflow: visible;
+    color: var(--neon-cyan);
+    background: #160c28ed;
+    box-shadow: 0 3px 12px #08031088;
+  }
+  .ka-game .ka-abilities .ka-ult {
+    color: var(--neon-pink);
+  }
+  .ka-ability > .ka-ability-key,
+  .ka-ability > .ka-ability-name,
+  .ka-ability > .ka-ability-status {
+    display: none;
+  }
+  .ka-ability > .ka-ability-icon {
+    display: block;
+    width: 29px;
+    height: 29px;
+    pointer-events: none;
+  }
+  .ka-ability > .ka-ability-ring {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 3;
+    pointer-events: none;
+  }
+  .ka-ring-track {
+    stroke: #694977;
+    opacity: 0.65;
+  }
+  .ka-ring-progress {
+    stroke: currentColor;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dashoffset 0.12s linear;
+  }
+  .ka-game .ka-ability > .ka-ability-counter:not(:empty) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    font-weight: 850;
+    line-height: 1;
+    color: #fff1fc;
+    text-shadow: 0 1px 5px #090211;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .ka-skill:has(.ka-ability-counter:not(:empty)) .ka-ability-icon {
+    opacity: 0.22;
+  }
+  .ka-game .ka-ult > .ka-ability-counter:not(:empty) {
+    inset: auto 0 5px;
+    font-size: 9px;
+  }
+  .ka-ult:has(.ka-ability-counter:not(:empty)) .ka-ability-icon {
+    transform: translateY(-3px);
+  }
+  .ka-game .ka-ability[data-ready='true'] {
+    box-shadow:
+      0 0 15px #65d8ee44,
+      0 3px 12px #08031088;
+  }
+  .ka-game .ka-ult[data-ready='true'] {
+    box-shadow:
+      0 0 19px #ed8bdc66,
+      0 3px 12px #08031088;
+  }
+  .ka-game .ka-ability.ka-ability-rejected {
+    outline: 2px solid #ff4369;
+    outline-offset: 0;
+  }
+  .ka-game .ka-stick-label {
+    font-size: 11px;
+    bottom: -19px;
+    white-space: nowrap;
+  }
 }
-@media (max-height:360px) and (max-width:1000px) {
-  .ka-game .ka-stick { width:90px; height:90px; min-height:90px; }
-  .ka-game[data-playing="true"] .ka-abilities { bottom:calc(max(24px,env(safe-area-inset-bottom)) + 110px); }
-  .ka-game .ka-abilities .ka-ability { width:54px; height:54px; min-height:54px; }
+@media (max-height: 360px) and (max-width: 1000px) {
+  .ka-game .ka-stick {
+    width: 90px;
+    height: 90px;
+    min-height: 90px;
+  }
+  .ka-game[data-playing='true'] .ka-abilities {
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 110px);
+  }
+  .ka-game .ka-abilities .ka-ability {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+  }
 }
-@media (prefers-reduced-motion:reduce) { .ka-ring-progress { transition:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ka-ring-progress {
+    transition: none;
+  }
+}
 /* Keep the local character/health bar clear in short portrait viewports. */
-@media (max-width:700px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait) {
-  .ka-game[data-playing="true"] .ka-abilities { flex-direction:column; }
+@media (max-width: 700px) and (orientation: portrait),
+  (pointer: coarse) and (orientation: portrait) {
+  .ka-game[data-playing='true'] .ka-abilities {
+    flex-direction: column;
+  }
 }

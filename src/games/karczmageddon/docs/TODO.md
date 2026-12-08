@@ -5,21 +5,21 @@ Requested order. Completed items are checked; remaining items are planned.
 ## 1. Mouse attack: aim while held, fire on release
 
 - [x] Holding the mouse button shows a character-appropriate attack preview:
-  melee cone/swing area, Fox bottle landing area, or a ranged direction indicator.
+      melee cone/swing area, Fox bottle landing area, or a ranged direction indicator.
 - [x] Holding does not fire or repeat attacks. Releasing requests exactly one
-  attack; the server validates cooldown, character state, direction and target.
+      attack; the server validates cooldown, character state, direction and target.
 - [x] Cancel aiming on Escape, focus loss or round transition without firing.
 - [x] Preserve Fox's cursor-distance targeting and maximum-range clamp.
 - [x] Touch attack stick aims while held and fires once on release; center or cancel
-  the gesture to discard it (supersedes the original rim-fire behavior).
+      the gesture to discard it (supersedes the original rim-fire behavior).
 - [x] Update the character guide and control hints to match the new mouse behavior.
 
 ## 2. Bigger melee swings
 
 - [x] Increase the visible swing amplitude for Krecik and Janosik: more body,
-  shoulder and weapon follow-through, with the current smooth recovery retained.
+      shoulder and weapon follow-through, with the current smooth recovery retained.
 - [x] Preserve the current gameplay range and hitboxes; the requested change is
-  animation amplitude. The existing melee reach feels good.
+      animation amplitude. The existing melee reach feels good.
 - [x] Keep weapons forward of the torso/face and both hands correctly attached.
 - [x] Review stationary attacks, moving attacks, repeated swings and recovery.
 
@@ -29,21 +29,21 @@ Implemented: public/private 1v1 and 2v2 lobbies with server-validated host start
 
 - [x] Design and polish room creation, room discovery/joining and private invites.
 - [x] Add team selection for the agreed 1v1/2v2 formats, exclusive character picks,
-  clear player slots, host identity and ready/not-ready states.
+      clear player slots, host identity and ready/not-ready states.
 - [x] Add a host Start button. All required players must be ready and teams valid;
-  the server checks host permission and eligibility before starting the countdown.
+      the server checks host permission and eligibility before starting the countdown.
 - [x] Replace the prototype's automatic start when both players become ready with
-  the explicit host-start flow.
+      the explicit host-start flow.
 - [x] Handle team/character changes, leaving, reconnecting and host departure;
-  reset readiness where needed and prevent duplicate starts or conflicting picks.
+      reset readiness where needed and prevent duplicate starts or conflicting picks.
 - [x] Keep the server authoritative; the lobby host controls the start request,
-  while simulation and all match outcomes remain on the server.
+      while simulation and all match outcomes remain on the server.
 
 ## 4. Effects for the other abilities
 
 - [x] Extend readable particles and area indicators to Fox's heal/transformation,
-  Krecik's charge/stomp/leap and Janosik's throw/return, alongside the existing
-  Janosik/King ultimate effects.
+      Krecik's charge/stomp/leap and Janosik's throw/return, alongside the existing
+      Janosik/King ultimate effects.
 - [x] Distinguish targeting, activation, impact and lingering effect states.
 - [x] Match effect areas/timing to server-owned gameplay and preserve bush privacy.
 - [x] Review desktop/browser clarity; cap transient bursts and batch mist particles.
@@ -52,11 +52,11 @@ Implemented: public/private 1v1 and 2v2 lobbies with server-validated host start
 ## 5. Health bars and character framing
 
 - [x] Make above-character health bars larger and easier to see against the map,
-  bushes and effects, with stronger contrast and a clear background/outline.
+      bushes and effects, with stronger contrast and a clear background/outline.
 - [x] Show readable numeric health, plus clear temporary-shield feedback.
 - [x] Keep allies/enemies distinguishable and hide enemy bars/numbers while concealed.
 - [x] Slightly increase the camera zoom so characters read larger on screen;
-  tune the amount while preserving the low player anchor and scrolling camera.
+      tune the amount while preserving the low player anchor and scrolling camera.
 - [x] Check narrow/desktop browser HUD overlap, targeting visibility and combat readability.
 - [ ] Validate actual phone readability and multi-touch during device playtesting.
 
@@ -68,52 +68,52 @@ a dashboard can follow later. Collection and a local report command are implemen
 see TELEMETRY.md for operation and measurement definitions.
 
 - [x] Client rendering: measure actual rendered FPS and frame times (average,
-  p50/p95/max), long frames and sample counts. Record visible/background state,
-  viewport, pixel ratio and graphics settings so lobby/background throttling and
-  high-refresh displays can be distinguished from gameplay performance.
+      p50/p95/max), long frames and sample counts. Record visible/background state,
+      viewport, pixel ratio and graphics settings so lobby/background throttling and
+      high-refresh displays can be distinguished from gameplay performance.
 - [x] Network: measure client↔server round-trip latency using timed acknowledgements,
-  plus latency variation, snapshot arrival intervals/gaps, reconnects and disconnects.
-  Record actual transport: the current game uses WebSocket client↔server connections.
+      plus latency variation, snapshot arrival intervals/gaps, reconnects and disconnects.
+      Record actual transport: the current game uses WebSocket client↔server connections.
 - [x] Simulation quality: count prediction corrections and their distances,
-  interpolation underruns, input sequence gaps, input age, stale-input timeouts and
-  rejected/rate-limited commands. Distinguish normal small reconciliation from
-  noticeable corrections using a documented threshold.
+      interpolation underruns, input sequence gaps, input age, stale-input timeouts and
+      rejected/rate-limited commands. Distinguish normal small reconciliation from
+      noticeable corrections using a documented threshold.
 - [x] Server: collect simulation tick duration/interval and overruns, event-loop lag,
-  CPU and memory use, active rooms/players, snapshot/input rates and application
-  payload sizes. Keep client-reported and server-measured metrics distinguishable.
+      CPU and memory use, active rooms/players, snapshot/input rates and application
+      payload sizes. Keep client-reported and server-measured metrics distinguishable.
 - [x] Correlate records by build/version, server instance, anonymous session/player
-  ID, internal room/match ID, round, phase and sampling window. Include join,
-  leave, reconnect and match/round lifecycle events so spikes can be related to
-  startup or departure rather than automatically labeled as lag.
+      ID, internal room/match ID, round, phase and sampling window. Include join,
+      leave, reconnect and match/round lifecycle events so spikes can be related to
+      startup or departure rather than automatically labeled as lag.
 - [x] Use UTC timestamps for storage and monotonic clocks for durations. Reports
-  can display Europe/Prague local time. Do not infer one-way latency from RTT.
+      can display Europe/Prague local time. Do not infer one-way latency from RTT.
 - [x] Do not label snapshot/input sequence gaps as network packet loss. WebSocket
-  runs over TCP; volatile snapshot drops, congestion, background throttling and
-  disconnection need their own counters/context. P2P/STUN/TURN fields from the
-  reference are inapplicable to the current architecture.
+      runs over TCP; volatile snapshot drops, congestion, background throttling and
+      disconnection need their own counters/context. P2P/STUN/TURN fields from the
+      reference are inapplicable to the current architecture.
 - [x] Aggregate client samples periodically and upload them through the existing
-  authenticated room/session connection. Proposed starting cadence: one summary
-  every 5 seconds, plus lifecycle events; avoid per-frame network or disk writes.
-  Retain counts and bounded distributions/histograms for later percentile analysis.
+      authenticated room/session connection. Proposed starting cadence: one summary
+      every 5 seconds, plus lifecycle events; avoid per-frame network or disk writes.
+      Retain counts and bounded distributions/histograms for later percentile analysis.
 - [x] Write client summaries and server records to versioned JSONL in a configurable
-  directory, initially `logs/karczmageddon/`. Provide one collection point covering
-  both sources, with structured event types and stable units/field definitions.
+      directory, initially `logs/karczmageddon/`. Provide one collection point covering
+      both sources, with structured event types and stable units/field definitions.
 - [x] Keep logging asynchronous with a bounded queue, log rotation/retention and
-  counters for dropped records/write errors. Logging failure must not stop matches.
-  Preserve logs across server restarts/deployments and keep generated logs out of Git.
+      counters for dropped records/write errors. Logging failure must not stop matches.
+      Preserve logs across server restarts/deployments and keep generated logs out of Git.
 - [x] Validate/rate-limit telemetry payloads and derive identity/context on the
-  server. Treat client metrics as diagnostic reports, never authoritative gameplay
-  input. Exclude resume tokens, private invite codes and unnecessary personal data;
-  keep raw logs out of public static routes.
+      server. Treat client metrics as diagnostic reports, never authoritative gameplay
+      input. Exclude resume tokens, private invite codes and unnecessary personal data;
+      keep raw logs out of public static routes.
 - [x] Handle visibility changes, reconnects and shutdown with best-effort flushing;
-  mark missing windows/partial sessions rather than claiming complete collection.
+      mark missing windows/partial sessions rather than claiming complete collection.
 - [x] Add a local report/export command that groups a chosen session or time window
-  into a readable table: per-client FPS/frame times, RTT, snapshot gaps, prediction
-  corrections, input health and server load, followed by a timeline of notable events.
-  Report measured values and evidence; keep evaluations separate from raw data.
+      into a readable table: per-client FPS/frame times, RTT, snapshot gaps, prediction
+      corrections, input health and server load, followed by a timeline of notable events.
+      Report measured values and evidence; keep evaluations separate from raw data.
 - [ ] Finish device playtesting with two browsers and a real phone: normal play, background tab,
-  injected delay, disconnect/reconnect, round reset and log rotation. Confirm the
-  report identifies those events and collection overhead stays small.
+      injected delay, disconnect/reconnect, round reset and log rotation. Confirm the
+      report identifies those events and collection overhead stays small.
 
 ## 7. Playtest feedback — bushes, swings and reach
 
@@ -139,44 +139,44 @@ see TELEMETRY.md for operation and measurement definitions.
 ## 9. Unassigned lobby and host team assignment
 
 - [x] Place newly joining players in an unassigned lobby area instead of assigning
-  them to a team automatically.
+      them to a team automatically.
 - [x] Let the room host drag and drop players from the lobby into team slots.
 - [x] Let players join a team themselves by clicking its available slot/button.
 - [x] Keep assignment server-validated: host permissions, team capacity, readiness
-  resets and balanced teams before starting; support touch alongside mouse input.
+      resets and balanced teams before starting; support touch alongside mouse input.
 
 ## 10. Bots to fill empty slots
 
 - [ ] Add bots to fill vacant team slots so matches can start without a full group.
 - [ ] Run bot decisions and gameplay on the authoritative server, using the same
-  movement, combat and ability rules as human players.
+      movement, combat and ability rules as human players.
 - [ ] Integrate bots with team slots, exclusive character picks and match readiness;
-  clearly distinguish bots from human players in the lobby.
+      clearly distinguish bots from human players in the lobby.
 
 ## 11. Ultimate charge pacing and HUD
 
 - [ ] Slow ultimate charge generation; tune passive gain and damage-earned charge
-  through playtesting so ultimates remain meaningful and less frequent.
+      through playtesting so ultimates remain meaningful and less frequent.
 - [ ] Redesign the ultimate charge icon and move its display to the bottom center
-  of the screen, with a polished progress bar and clear charging/ready/active states.
+      of the screen, with a polished progress bar and clear charging/ready/active states.
 - [ ] Keep the display readable on desktop and mobile, without overlapping touch
-  controls; use authoritative charge values and preserve unavailable-input feedback.
+      controls; use authoritative charge values and preserve unavailable-input feedback.
 
 ## 12. Map pickups
 
 - [ ] Add healing packs around the map; define spawn locations, healing amounts,
-  respawn timing and clear pickup/respawn visuals.
+      respawn timing and clear pickup/respawn visuals.
 - [ ] Explore an optional temporary damage-boost pickup and playtest its strength
-  and duration before deciding whether it belongs in the game.
+      and duration before deciding whether it belongs in the game.
 - [ ] Resolve pickup collection and effects on the server, including simultaneous
-  collection attempts, round resets and interaction with bush visibility.
+      collection attempts, round resets and interaction with bush visibility.
 
 ## 13. Destructible environment
 
 - [ ] Add destructible map elements with clear damage and destruction feedback.
 - [ ] Define which abilities can destroy which elements, especially Krecik's jump
-  impact and charge; distinguish destructible cover from permanent obstacles.
+      impact and charge; distinguish destructible cover from permanent obstacles.
 - [ ] Make destruction server-authoritative and synchronize collision, line of
-  sight, targeting previews and visibility changes for all players.
+      sight, targeting previews and visibility changes for all players.
 - [ ] Define round-reset restoration and tune destruction so routes remain fair
-  and readable; keep debris/effects within mobile performance limits.
+      and readable; keep debris/effects within mobile performance limits.

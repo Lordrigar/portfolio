@@ -219,13 +219,13 @@ For the delivered mesh, target 300–1,500 triangles and one material where prac
 up to 512px textures. Use simple opaque materials instead of complex refraction.
 ```
 
-| Asset / proposed filename | Individual prop prompt | Pivot / attachment requirement |
-| --- | --- | --- |
-| `fox-bottle.glb` | A stubby green glass drink bottle with a thick neck, chunky lip and simple tan label without text. Opaque painted-glass look with broad highlights, no simulated liquid or transparent refraction. Recognizable when spinning through the air. | Origin at grip; local +Y runs toward bottle opening |
-| `fox-restorative-bottle.glb` | A friendly restorative drink bottle using the same chunky proportions, with warm amber color, cream wrap and a prominent raised cross-shaped stopper. Readable healing identity through shape as well as color, no text. | Same grip/orientation as attack bottle; mesh may be reused with changed material and stopper |
-| `krecik-barbell-hammer.glb` | An absurd gym-inspired two-handed war hammer: a sturdy short haft below a horizontal barbell head, with two matching stacks of oversized dark steel weight plates at opposite ends of that head. Thick metal collars, simple red center accent and a wrapped grip. Clearly a hammer swung by its haft, not a loose exercise bar. | Origin at primary hand grip; local +Y up haft toward head; supply second-hand grip marker |
-| `janosik-ciupaga.glb` | A stylized Polish highland ciupaga: long warm wooden shaft with a compact steel axe head and a clearly visible single curved cutting edge. Simple leather grip and one broad red accent near the head. Elegant mountain tool/weapon, not a double-headed fantasy axe. | Origin at primary grip; local +Y toward axe head; identify blade's local facing |
-| `king-coin.glb` | A thick oversized gold coin designed to fly like a shuriken. Beveled rim, simple raised crown emblem on each face, very shallow details and bold gold surfaces. Round coin silhouette with no razor spikes or lettering. | Origin at geometric center; coin face normal local +Z, allowing runtime spin |
+| Asset / proposed filename    | Individual prop prompt                                                                                                                                                                                                                                                                                                           | Pivot / attachment requirement                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `fox-bottle.glb`             | A stubby green glass drink bottle with a thick neck, chunky lip and simple tan label without text. Opaque painted-glass look with broad highlights, no simulated liquid or transparent refraction. Recognizable when spinning through the air.                                                                                   | Origin at grip; local +Y runs toward bottle opening                                          |
+| `fox-restorative-bottle.glb` | A friendly restorative drink bottle using the same chunky proportions, with warm amber color, cream wrap and a prominent raised cross-shaped stopper. Readable healing identity through shape as well as color, no text.                                                                                                         | Same grip/orientation as attack bottle; mesh may be reused with changed material and stopper |
+| `krecik-barbell-hammer.glb`  | An absurd gym-inspired two-handed war hammer: a sturdy short haft below a horizontal barbell head, with two matching stacks of oversized dark steel weight plates at opposite ends of that head. Thick metal collars, simple red center accent and a wrapped grip. Clearly a hammer swung by its haft, not a loose exercise bar. | Origin at primary hand grip; local +Y up haft toward head; supply second-hand grip marker    |
+| `janosik-ciupaga.glb`        | A stylized Polish highland ciupaga: long warm wooden shaft with a compact steel axe head and a clearly visible single curved cutting edge. Simple leather grip and one broad red accent near the head. Elegant mountain tool/weapon, not a double-headed fantasy axe.                                                            | Origin at primary grip; local +Y toward axe head; identify blade's local facing              |
+| `king-coin.glb`              | A thick oversized gold coin designed to fly like a shuriken. Beveled rim, simple raised crown emblem on each face, very shallow details and bold gold surfaces. Round coin silhouette with no razor spikes or lettering.                                                                                                         | Origin at geometric center; coin face normal local +Z, allowing runtime spin                 |
 
 The bottle used for Fox's transformation can reuse the ordinary bottle. No need
 to generate a third flask. Bottles/axes/coins shown in attacks are instances of
@@ -277,16 +277,16 @@ proud and theatrical. Holding poses must match the weapon sockets. Janosik also
 needs unarmed locomotion/idle variants while his axe is away; these may come from
 an upper-body pose override rather than a second complete animation set.
 
-| Clip | Loop / initial length | Action prompt |
-| --- | --- | --- |
-| `Idle` | Yes / 2s | Combat-ready idle with subtle breathing and restrained personality motion. No attacks or drinking. Keep feet fixed and return seamlessly to first pose. |
-| `RunForward` | Yes / 0.7s | Run forward in place, facing forward with stable aim-ready upper body. Distinct footfalls, no horizontal translation. |
-| `RunBackward` | Yes / 0.8s | Backpedal in place while looking and aiming forward; do not turn around. Maintain balance and clear alternating foot contacts. |
-| `StrafeLeft` | Yes / 0.7s | Side-step run to the character's left in place, torso and head facing forward. Do not rotate toward travel direction. |
-| `StrafeRight` | Yes / 0.7s | Side-step run to the character's right in place, torso and head facing forward. Do not rotate toward travel direction. |
-| `HitReact` | No / 0.25s | Short upper-body flinch and recovery, feet largely fixed. Readable without a long loss-of-control pose. |
-| `Stunned` | Yes / 1s | Dazed, slack shoulders and swaying head; no stepping or falling. Stable looping pose so runtime can hold stun for exactly two seconds. |
-| `Knockout` | No / 0.8s | Comical collapse without gore, ending in a stable fallen pose. No world-root translation. Hold final frame until round reset. |
+| Clip          | Loop / initial length | Action prompt                                                                                                                                           |
+| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Idle`        | Yes / 2s              | Combat-ready idle with subtle breathing and restrained personality motion. No attacks or drinking. Keep feet fixed and return seamlessly to first pose. |
+| `RunForward`  | Yes / 0.7s            | Run forward in place, facing forward with stable aim-ready upper body. Distinct footfalls, no horizontal translation.                                   |
+| `RunBackward` | Yes / 0.8s            | Backpedal in place while looking and aiming forward; do not turn around. Maintain balance and clear alternating foot contacts.                          |
+| `StrafeLeft`  | Yes / 0.7s            | Side-step run to the character's left in place, torso and head facing forward. Do not rotate toward travel direction.                                   |
+| `StrafeRight` | Yes / 0.7s            | Side-step run to the character's right in place, torso and head facing forward. Do not rotate toward travel direction.                                  |
+| `HitReact`    | No / 0.25s            | Short upper-body flinch and recovery, feet largely fixed. Readable without a long loss-of-control pose.                                                 |
+| `Stunned`     | Yes / 1s              | Dazed, slack shoulders and swaying head; no stepping or falling. Stable looping pose so runtime can hold stun for exactly two seconds.                  |
+| `Knockout`    | No / 0.8s             | Comical collapse without gore, ending in a stable fallen pose. No world-root translation. Hold final frame until round reset.                           |
 
 Blend directional locomotion for diagonals and keep aim independent of travel.
 For moving attacks, use an upper-body action layer over locomotion where practical;
@@ -294,28 +294,28 @@ two-handed hammer motions may need authored moving variants to avoid foot slidin
 
 ## Fox — action clips
 
-| Clip | Loop / initial length | Action prompt |
-| --- | --- | --- |
-| `AttackBottle` | No / 0.5s | Short scrappy overhand bottle toss with the right paw. Lean back briefly, snap forearm forward, open the paw at release, recover to ready stance. Bottle flight is added by runtime; do not animate a flying bottle inside the clip. |
-| `SkillToast` | No / 0.65s | Lift a restorative bottle in a quick friendly toast, then underhand lob it toward the aimed position with an open-paw release. Helpful, confident gesture, distinct from the aggressive overhand basic attack. |
-| `UltimateDrink` | No / 1s | Take a fast determined swig, lower the bottle, square shoulders and flex into a confident protective stance. Keep the same Fox identity. No mesh replacement, bubble or particle effects baked into the clip. |
-| `EmpoweredIdle` | Yes / 1.5s | Confident chest-out combat idle, paws ready, beanie and tail unchanged. Stable root, no increased collision height. |
-| `UltimateEnd` | No / 0.5s | Confidence fades into the familiar relaxed tipsy slouch, with one small head shake. Return to normal combat idle. |
+| Clip            | Loop / initial length | Action prompt                                                                                                                                                                                                                        |
+| --------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AttackBottle`  | No / 0.5s             | Short scrappy overhand bottle toss with the right paw. Lean back briefly, snap forearm forward, open the paw at release, recover to ready stance. Bottle flight is added by runtime; do not animate a flying bottle inside the clip. |
+| `SkillToast`    | No / 0.65s            | Lift a restorative bottle in a quick friendly toast, then underhand lob it toward the aimed position with an open-paw release. Helpful, confident gesture, distinct from the aggressive overhand basic attack.                       |
+| `UltimateDrink` | No / 1s               | Take a fast determined swig, lower the bottle, square shoulders and flex into a confident protective stance. Keep the same Fox identity. No mesh replacement, bubble or particle effects baked into the clip.                        |
+| `EmpoweredIdle` | Yes / 1.5s            | Confident chest-out combat idle, paws ready, beanie and tail unchanged. Stable root, no increased collision height.                                                                                                                  |
+| `UltimateEnd`   | No / 0.5s             | Confidence fades into the familiar relaxed tipsy slouch, with one small head shake. Return to normal combat idle.                                                                                                                    |
 
 For transformed movement/basic attacks, initially reuse the regular clips with a
 posture layer or minor corrections rather than generating a complete duplicate set.
 
 ## Krecik — action clips
 
-| Clip | Loop / initial length | Action prompt |
-| --- | --- | --- |
-| `AttackHammer` | No / 0.75s | Wind the barbell hammer slightly to one side and deliver one broad two-handed horizontal sweep, then recover. Both hands stay on the haft; heavy controlled follow-through. No spinning weapon detached from the hands. |
-| `ChargeStart` | No / 0.25s | Lower center of gravity, brace hammer across chest and lean into an explosive shoulder-first rush. Short anticipation, clear forward intent. |
-| `ChargeLoop` | Yes / 0.45s | Powerful low forward sprint in place, hammer braced, shoulders set to shove enemies aside. Feet cycle rapidly, no horizontal translation. Loop must support immediate runtime exit. |
-| `ChargeStopStomp` | No / 0.4s | Plant one foot to brake, straighten slightly and stomp the other foot down beside the body with a short full-body jolt. Hammer stays held. A compact circular ground shock is added separately at runtime; no giant leap or ultimate-sized slam. |
-| `UltimateTakeoff` | No / 0.3s | Deep quick crouch and powerful leg extension, raising hammer for a leap. World root stays fixed; runtime supplies vertical travel. |
-| `UltimateAir` | Yes / 0.4s | Compact airborne pose, knees bent and hammer raised, prepared to land. No root-height animation; runtime supplies the arc and holds the pose as needed. |
-| `UltimateLand` | No / 0.55s | Forceful two-foot landing into a low hammer slam, then recover. Broad powerful silhouette, clearly more dramatic than the charge-stop foot stomp. Runtime adds expanding impact ring and dust. |
+| Clip              | Loop / initial length | Action prompt                                                                                                                                                                                                                                    |
+| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AttackHammer`    | No / 0.75s            | Wind the barbell hammer slightly to one side and deliver one broad two-handed horizontal sweep, then recover. Both hands stay on the haft; heavy controlled follow-through. No spinning weapon detached from the hands.                          |
+| `ChargeStart`     | No / 0.25s            | Lower center of gravity, brace hammer across chest and lean into an explosive shoulder-first rush. Short anticipation, clear forward intent.                                                                                                     |
+| `ChargeLoop`      | Yes / 0.45s           | Powerful low forward sprint in place, hammer braced, shoulders set to shove enemies aside. Feet cycle rapidly, no horizontal translation. Loop must support immediate runtime exit.                                                              |
+| `ChargeStopStomp` | No / 0.4s             | Plant one foot to brake, straighten slightly and stomp the other foot down beside the body with a short full-body jolt. Hammer stays held. A compact circular ground shock is added separately at runtime; no giant leap or ultimate-sized slam. |
+| `UltimateTakeoff` | No / 0.3s             | Deep quick crouch and powerful leg extension, raising hammer for a leap. World root stays fixed; runtime supplies vertical travel.                                                                                                               |
+| `UltimateAir`     | Yes / 0.4s            | Compact airborne pose, knees bent and hammer raised, prepared to land. No root-height animation; runtime supplies the arc and holds the pose as needed.                                                                                          |
+| `UltimateLand`    | No / 0.55s            | Forceful two-foot landing into a low hammer slam, then recover. Broad powerful silhouette, clearly more dramatic than the charge-stop foot stomp. Runtime adds expanding impact ring and dust.                                                   |
 
 ChargeStopStomp is interruptible movement's ending action, not an uninterruptible
 long braking cinematic. Stop position comes from the simulation immediately; visual
@@ -324,24 +324,24 @@ open in SPEC.md and must not be decided by the animation.
 
 ## Janosik — action clips
 
-| Clip | Loop / initial length | Action prompt |
-| --- | --- | --- |
-| `AttackAxeA` | No / 0.45s | Sharp compact diagonal ciupaga chop with clean anticipation and recovery. Athletic foot placement, axe stays attached to the hand. |
-| `AttackAxeB` | No / 0.45s | Complementary reverse diagonal ciupaga slash, ending in the same ready pose. Alternate with the first attack for variety, not an additional combo mechanic. |
-| `SkillThrow` | No / 0.55s | Cock the ciupaga back and throw it toward an aimed ground position, opening the weapon hand at release. End with the hand empty. Runtime detaches and flies the actual axe. |
-| `AttackFist` | No / 0.35s | Short determined unarmed punch, with a tighter reach than the axe swing. Do not conjure a second axe. |
-| `CatchAxe` | No / 0.25s | Reach out and catch the returning axe at the grip, settle into armed stance. Runtime reattaches the weapon on the chosen visual catch marker. |
-| `UltimateActivate` | No / 0.55s | Plant feet, lift ciupaga in a proud mountain-warrior salute, then bring it to an aggressive ready position. Runtime adds a visible three-charge cue. |
-| `AttackEcho` | No / 0.55s | A larger committed ciupaga sweep with strong forward follow-through, readable as launching a shockwave. No particle wave baked into the mesh animation. Used once for each of the three empowered swings. |
+| Clip               | Loop / initial length | Action prompt                                                                                                                                                                                             |
+| ------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AttackAxeA`       | No / 0.45s            | Sharp compact diagonal ciupaga chop with clean anticipation and recovery. Athletic foot placement, axe stays attached to the hand.                                                                        |
+| `AttackAxeB`       | No / 0.45s            | Complementary reverse diagonal ciupaga slash, ending in the same ready pose. Alternate with the first attack for variety, not an additional combo mechanic.                                               |
+| `SkillThrow`       | No / 0.55s            | Cock the ciupaga back and throw it toward an aimed ground position, opening the weapon hand at release. End with the hand empty. Runtime detaches and flies the actual axe.                               |
+| `AttackFist`       | No / 0.35s            | Short determined unarmed punch, with a tighter reach than the axe swing. Do not conjure a second axe.                                                                                                     |
+| `CatchAxe`         | No / 0.25s            | Reach out and catch the returning axe at the grip, settle into armed stance. Runtime reattaches the weapon on the chosen visual catch marker.                                                             |
+| `UltimateActivate` | No / 0.55s            | Plant feet, lift ciupaga in a proud mountain-warrior salute, then bring it to an aggressive ready position. Runtime adds a visible three-charge cue.                                                      |
+| `AttackEcho`       | No / 0.55s            | A larger committed ciupaga sweep with strong forward follow-through, readable as launching a shockwave. No particle wave baked into the mesh animation. Used once for each of the three empowered swings. |
 
 ## Gypsy King — action clips
 
-| Clip | Loop / initial length | Action prompt |
-| --- | --- | --- |
-| `AttackCoin` | No / 0.4s | Pinch a coin between fingers, then sharply flick it forward with a dismissive royal wrist snap. Other hand maintains regal balance. Coin flight and spin are runtime-controlled. |
-| `SkillMistStart` | No / 0.45s | With a smug grin, lift the short cape slightly and make a grand dismissive flourish behind the body, then return to movement-ready posture. Comedic but restrained, no baked smoke or particles. |
-| `UltimateWindup` | No / 0.5s | Draw upright, take a conspicuous breath, raise one lecturing index finger and lean toward the audience. Clearly readable warning before the cone effect. |
-| `UltimateLecture` | No / 0.65s | Deliver a forceful theatrical lecture: emphatic pointing, open mouth and one broad forward hand gesture, crown firmly attached. Runtime triggers the cone and enemy stun at the agreed cast moment. |
+| Clip              | Loop / initial length | Action prompt                                                                                                                                                                                       |
+| ----------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AttackCoin`      | No / 0.4s             | Pinch a coin between fingers, then sharply flick it forward with a dismissive royal wrist snap. Other hand maintains regal balance. Coin flight and spin are runtime-controlled.                    |
+| `SkillMistStart`  | No / 0.45s            | With a smug grin, lift the short cape slightly and make a grand dismissive flourish behind the body, then return to movement-ready posture. Comedic but restrained, no baked smoke or particles.    |
+| `UltimateWindup`  | No / 0.5s             | Draw upright, take a conspicuous breath, raise one lecturing index finger and lean toward the audience. Clearly readable warning before the cone effect.                                            |
+| `UltimateLecture` | No / 0.65s            | Deliver a forceful theatrical lecture: emphatic pointing, open mouth and one broad forward hand gesture, crown firmly attached. Runtime triggers the cone and enemy stun at the agreed cast moment. |
 
 The lecture animation does not need to last as long as the enemies' two-second
 stun. Active mist can reuse normal locomotion with a subtle upper-body override;
@@ -349,18 +349,18 @@ do not replace movement with a stationary skill animation for its full duration.
 
 ## Effects to build in R3F, not model-generation assets
 
-| Effect | Runtime approach / visual brief |
-| --- | --- |
-| Fox poison puddle | Flat translucent shape with a few bubbles and a clear boundary; restrained green/purple color, capped overlapping instances |
-| Restorative impact | Warm amber/cream splash and a brief cross motif; distinguish from poison by shape as well as color |
-| Fox shields | Lightweight translucent rim/bubble on Fox and smaller ally shield cue; no heavy refraction |
-| Krecik charge | Small dust puffs and shoulder trail; never hide his silhouette |
-| Charge-stop stomp | Small quick ground ring, a few primitive rubble chips; clearly smaller than ultimate |
-| Krecik slam | Telegraph circle, descending shadow, expanding ground ring and larger capped dust burst |
-| Janosik shockwaves | Broad stylized traveling arcs with clear leading edges; obey shared collision rules |
-| King poison trail | Sparse pooling puffs/ground shapes with distinct regal-purple accents and exposure buildup indicator |
-| Lecture/stun | Cone telegraph, brief sound-wave arcs, dazed marker over affected heads; marker remains readable for stun duration |
-| Target previews / teams | Circles, arcs, rings and simple icons; flat geometry or sprites, consistent with authoritative range |
+| Effect                  | Runtime approach / visual brief                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Fox poison puddle       | Flat translucent shape with a few bubbles and a clear boundary; restrained green/purple color, capped overlapping instances |
+| Restorative impact      | Warm amber/cream splash and a brief cross motif; distinguish from poison by shape as well as color                          |
+| Fox shields             | Lightweight translucent rim/bubble on Fox and smaller ally shield cue; no heavy refraction                                  |
+| Krecik charge           | Small dust puffs and shoulder trail; never hide his silhouette                                                              |
+| Charge-stop stomp       | Small quick ground ring, a few primitive rubble chips; clearly smaller than ultimate                                        |
+| Krecik slam             | Telegraph circle, descending shadow, expanding ground ring and larger capped dust burst                                     |
+| Janosik shockwaves      | Broad stylized traveling arcs with clear leading edges; obey shared collision rules                                         |
+| King poison trail       | Sparse pooling puffs/ground shapes with distinct regal-purple accents and exposure buildup indicator                        |
+| Lecture/stun            | Cone telegraph, brief sound-wave arcs, dazed marker over affected heads; marker remains readable for stun duration          |
+| Target previews / teams | Circles, arcs, rings and simple icons; flat geometry or sprites, consistent with authoritative range                        |
 
 ## Export and inspection checklist
 

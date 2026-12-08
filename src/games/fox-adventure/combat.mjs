@@ -27,7 +27,13 @@ export class SoloBrain {
   attackId = 0;
 
   step(now, x, targetX) {
-    const result = (velocity = 0, strike = false) => ({ phase: this.phase, direction: this.direction, velocity, strike, attackId: this.attackId });
+    const result = (velocity = 0, strike = false) => ({
+      phase: this.phase,
+      direction: this.direction,
+      velocity,
+      strike,
+      attackId: this.attackId,
+    });
     if (this.phase === 'dead' || this.phase === 'halted') return result();
     if (this.phase === 'stunned' || this.phase === 'recovery') {
       if (now < this.until) return result();
@@ -57,9 +63,17 @@ export class SoloBrain {
     this.attackId++;
   }
 
-  currentAttack(id) { return this.phase === 'recovery' && this.attackId === id; }
-  defeat() { this.phase = 'dead'; this.attackId++; }
-  halt() { this.phase = 'halted'; this.attackId++; }
+  currentAttack(id) {
+    return this.phase === 'recovery' && this.attackId === id;
+  }
+  defeat() {
+    this.phase = 'dead';
+    this.attackId++;
+  }
+  halt() {
+    this.phase = 'halted';
+    this.attackId++;
+  }
 }
 
 export function soloPunchBounds(x, feetY, direction) {
