@@ -528,5 +528,6 @@ commands only; attack definitions are never accepted from clients. Touch keeps
 analog distance and release-to-fire for every definition. Tests register a new
 identity and combine different artwork/behavior to verify this separation.
 Adding a whole character still requires roster/protocol/asset registration.
-Unique E/Q skills retain their current implementations; extract shared behavior
-modules when extending those, following the same configuration-first rule.
+All E/Q skills now use typed BaseAbility subclasses, with the same configuration-first rule.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete character, attack, ability
+and snapshot extension contracts.

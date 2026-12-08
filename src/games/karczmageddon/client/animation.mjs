@@ -1,4 +1,5 @@
 import { AnimationClip, AnimationMixer, LoopOnce, LoopRepeat } from 'three';
+import { readActorState } from '../shared/core/Attack.ts';
 import { FIGHTERS } from '../shared/fighters.mjs';
 const BLEND_IN = 0.07, RECOVERY = 0.14;
 export function createAnimationController(model, clips, characterId) {
@@ -34,8 +35,9 @@ export function createAnimationController(model, clips, characterId) {
   function base(p) {
     const speed = Math.hypot(p.vx ?? 0, p.vz ?? 0), dot = (p.vx ?? 0)*p.aimX+(p.vz ?? 0)*p.aimZ, cross = (p.vx ?? 0)*p.aimZ-(p.vz ?? 0)*p.aimX;
     const next = speed < .15 ? 'Idle' : Math.abs(dot) > speed*.6 ? (dot > 0 ? 'RunForward' : 'RunBackward') : cross > 0 ? 'StrafeLeft' : 'StrafeRight';
-    if (characterId === 'fox' && next === 'Idle' && p.ultimateUntil > (p.now ?? 0)) return 'EmpoweredIdle';
-    const prefix = characterId === 'janosik' && p.axeAway ? 'Unarmed' : '';
+    const presentation=FIGHTERS[characterId].presentation;
+    if(presentation.empoweredIdle&&next==='Idle'&&p.ultimateUntil>(p.now??0))return presentation.empoweredIdle;
+    const prefix=presentation.hiddenWeaponState&&readActorState(p,presentation.hiddenWeaponState)?presentation.locomotionPrefix??'':'';
     return actions.has(`${prefix}${next}`) ? `${prefix}${next}` : next;
   }
   function startOverlay(name, p) {

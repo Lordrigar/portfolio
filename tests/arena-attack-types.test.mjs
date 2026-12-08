@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { meleeAttack, projectileAttack, targetedThrowAttack } from '../src/games/karczmageddon/shared/attacks.mjs';
+import { ConfiguredCharacter } from '../src/games/karczmageddon/shared/core/Character.ts';
 import { FIGHTERS, DT } from '../src/games/karczmageddon/shared/fighters.mjs';
 import { primaryStats } from '../src/games/karczmageddon/shared/primary-aim.mjs';
 import { attackPreview } from '../src/games/karczmageddon/shared/ability-aim.mjs';
@@ -10,7 +11,7 @@ import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
 // branches, networking changes or asset generation are needed for these tests.
 const actor=(id,team=0,x=0)=>({id,character:'test-fighter',team,x,z:-11,aimX:1,aimZ:0,alive:true,connected:true,hp:100,maxHp:100,input:{attack:false,fireSeq:0}});
 function configured(attack,run){
- FIGHTERS['test-fighter']={name:'Test',attack};
+ FIGHTERS['test-fighter']=new ConfiguredCharacter({...FIGHTERS.fox,id:'test-fighter',name:'Test',attack});
  try{run();}finally{delete FIGHTERS['test-fighter'];}
 }
 function fire(p){p.input={fireSeq:1,fireAimX:1,fireAimZ:0,fireTargetX:2,fireTargetZ:-11};}

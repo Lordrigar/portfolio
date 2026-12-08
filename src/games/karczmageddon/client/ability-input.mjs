@@ -1,13 +1,6 @@
 // Client feedback only. The server independently validates every cast.
-export function abilityReady(player, kind, now, enabled = true) {
-  if (!enabled || !player?.alive || player.connected === false || player.stunUntil > now) return false;
-  // Stopping Krecik's active charge remains available during its cooldown.
-  if (kind === 'skill' && player.charge) return true;
-  if (player.leap || player.lecture || player.actionLockUntil > now) return false;
-  if (kind === 'skill') return !(player.skillReadyAt > now) && !player.axeAway;
-  if (kind === 'ult') return (player.ultCharge ?? 0) >= 100 && !player.charge && !(player.ultimateUntil > now);
-  return false;
-}
+import { abilityReady } from '../shared/core/ability-engine.ts';
+export { abilityReady };
 export function createAbilityInput(input, canInteract = () => true) {
   let player = null, now = 0, enabled = false, aiming = null;
   const pending = new Map(), listeners = new Set();

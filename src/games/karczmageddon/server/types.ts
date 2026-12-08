@@ -9,34 +9,9 @@ export type Mode = '1v1' | '2v2';
 export type Visibility = 'public' | 'private';
 export type Phase = 'lobby' | 'countdown' | 'playing' | 'round-result' | 'results';
 export interface MatchSettings { roundMinutes: number; wins: number }
-export interface Input {
-  seq?: number; moveX: number; moveZ: number; aimX: number; aimZ: number; attack: boolean;
-  skillSeq: number; ultSeq: number; fireSeq: number;
-  targetX?: number; targetZ?: number; fireAimX?: number; fireAimZ?: number; fireTargetX?: number; fireTargetZ?: number;
-}
-export interface Player {
-  id: string; token: string; nickname: string; character: CharacterId; team: Team | null;
-  ready: boolean; connected: boolean; socketId: string; sessionId: string; disconnectedAt: number;
-  x: number; z: number; vx: number; vz: number; aimX: number; aimZ: number;
-  hp: number; maxHp: number; alive: boolean; ultCharge: number;
-  input: Input; activeInput: Input; inputAt: number; ack: number; lastSeq: number;
-  lastSkillSeq: number; lastUltSeq: number; lastFireSeq: number; telemetryStale?: boolean;
-  attackSeq: number; attackAt: number; lastHitAt: number; damageRevealUntil: number;
-  attackName: string; attackAimX?: number; attackAimZ?: number;
-  actionName: string; actionAt: number; actionSeq: number; actionLockUntil: number;
-  slowUntil: number; poisonUntil: number; poisonSources: Map<string, number>; poisonRates: Map<string, number>;
-  shield: number; shieldUntil: number; stunUntil: number; skillReadyAt: number; mistExposure: number;
-  axeAway: boolean; echoSwings: number; echoUntil: number; ultimateUntil: number;
-  trailUntil: number; nextTrailAt: number; nextAxeRevealAt: number; nextAttackAt: number; spawnOffset?: number;
-  charge: { startsAt: number; endsAt: number; dx: number; dz: number; hitIds: string[] } | null;
-  leap: { startsAt: number; endsAt: number; fromX: number; fromZ: number; x: number; z: number } | null;
-  lecture: { at: number; dx: number; dz: number } | null;
-}
-interface Projectile { id: number; ownerId: string; team: Team; kind: string; x: number; z: number; vx: number; vz: number; remaining: number; damage: number; hitIds?: string[]; ultimate?: boolean }
-interface Zone { id: number; ownerId: string; team: Team; kind?: string; x: number; z: number; radius: number; expiresAt: number }
-interface Reveal { id: number; x: number; z: number; radius: number; expiresAt: number }
-interface Effect extends Reveal { kind: string; aimX: number; aimZ: number; createdAt: number }
-interface AxeThrow { id: number; ownerId: string; team: Team; x: number; z: number; targetX: number; targetZ: number; phase: string; hitIds: string[]; pauseUntil: number; expiresAt: number }
+import type { ActorState, Input, Projectile, Zone, Reveal, Effect, AxeThrow } from '../shared/core/state.ts';
+export type { Input, Projectile, Zone, Reveal, Effect, AxeThrow } from '../shared/core/state.ts';
+export interface Player extends ActorState { character:CharacterId }
 export interface Room {
   code: string; id: string; hostId: string | null; matchId: string | null;
   mode: Mode; visibility: Visibility; settings: MatchSettings; practice: boolean; phase: Phase;

@@ -1,3 +1,4 @@
+import { FIGHTERS } from '../shared/fighters.mjs';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Matrix4, Quaternion, Vector3 } from 'three';
@@ -56,9 +57,9 @@ export function AbilityTrail({kind,aimX=0,aimZ=1,serverNow,receivedAt}) {
 }
 export function ActorAbility({player,serverNow,receivedAt}) {
   const dots=useRef(),matrix=useMemo(()=>new Matrix4(),[]);
-  const shield=player.shield>0,transform=player.character==='fox'&&player.ultimateUntil>serverNow;
+  const shield=player.shield>0,transform=Boolean(FIGHTERS[player.character].presentation.empoweredScale)&&player.ultimateUntil>serverNow;
   const toast=player.actionName==='SkillToast'&&serverNow-player.actionAt<650;
-  const ending=player.character==='fox'&&player.actionName==='UltimateEnd'&&serverNow-player.actionAt<500;
+  const ending=Boolean(FIGHTERS[player.character].presentation.empoweredScale)&&player.actionName==='UltimateEnd'&&serverNow-player.actionAt<500;
   const active=shield||transform||toast||ending;
   useFrame(()=>{
     const age=timeAt(serverNow,receivedAt)/1000;

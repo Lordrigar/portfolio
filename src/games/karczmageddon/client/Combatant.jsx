@@ -3,6 +3,8 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { FIGHTERS } from '../shared/fighters.mjs';
+import { readActorState } from '../shared/core/Attack.ts';
 import { characters, assets, defaultProp } from '../asset-catalog.mjs';
 import { fitWeaponToGrip, prepareWeaponAnimations } from '../weapon-poses.mjs';
 import { createAnimationController } from './animation.mjs';
@@ -11,11 +13,12 @@ import { TEAM_COLORS } from './Arena.jsx';
 
 export default function Combatant({ characterId, entityRef, team = 0, local = false, allied = local }) {
   const character = characters.find(item => item.id === characterId);
+  const presentation=FIGHTERS[characterId].presentation;
   const propId = defaultProp(characterId, 'Idle');
-  const [source, propSource, extraSource] = useLoader(GLTFLoader, [character.url, assets.find(item => item.id === propId).url, assets.find(item => item.id === (characterId==='fox'?'restorative':propId)).url]);
+  const [source, propSource, extraSource] = useLoader(GLTFLoader, [character.url, assets.find(item => item.id === propId).url, assets.find(item => item.id === (presentation.extraProp??propId)).url]);
   const actor = useRef();
   const prepared = useMemo(() => {
-    const model = clone(source.scene), weapon = propSource.scene.clone(true), extra = characterId==='fox'?extraSource.scene.clone(true):null;
+    const model = clone(source.scene), weapon = propSource.scene.clone(true), extra = presentation.extraProp?extraSource.scene.clone(true):null;
     model.traverse(object => { if (object.isMesh) { object.castShadow = true; object.frustumCulled = false; } });
     fitWeaponToGrip(weapon, characterId); model.getObjectByName('Socket_Hand_R')?.add(weapon);
     if(extra){fitWeaponToGrip(extra,characterId);model.getObjectByName('Socket_Hand_R')?.add(extra);extra.visible=false;}
@@ -44,12 +47,12 @@ export default function Combatant({ characterId, entityRef, team = 0, local = fa
     if (concealedMarker.current) concealedMarker.current.visible = Boolean(p.concealed);
     healthHUD(p,actor.current);
     prepared.controller.update(p, delta);
-    const restoring=prepared.controller.clipName==='SkillToast';
-    prepared.weapon.visible=!p.axeAway&&!restoring;
+    const restoring=prepared.controller.clipName===presentation.extraPropAction;
+    prepared.weapon.visible=!(presentation.hiddenWeaponState&&readActorState(p,presentation.hiddenWeaponState))&&!restoring;
     if(prepared.extra)prepared.extra.visible=restoring;
     if(shield.current)shield.current.visible=p.shield>0;
     if(stun.current){stun.current.visible=p.stunUntil>(p.now??0);stun.current.rotation.y+=delta*4;}
-    prepared.model.scale.setScalar(p.character==='fox'&&p.ultimateUntil>(p.now??0)?1.12:1);
+    prepared.model.scale.setScalar(p.ultimateUntil>(p.now??0)?presentation.empoweredScale??1:1);
   });
   const initial = entityRef.current;
   return <group ref={actor} position={[initial.x, 0.06, initial.z]}>

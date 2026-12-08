@@ -2,7 +2,7 @@ import { executePrimaryAttack, applyProjectileImpact } from './attacks.mjs';
 import { COVER, ARENA } from './map.mjs';
 import { revealAction } from './visibility.mjs';
 import { primaryAim, primaryStats } from './primary-aim.mjs';
-import { KITS, POISON } from './fighters.mjs';
+import { POISON } from './fighters.mjs';
 export { POISON } from './fighters.mjs';
 export { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
 import { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
@@ -38,7 +38,7 @@ export function stepCombat(world, dt, now) {
       if (at !== null && at <= first) { first = at; collided = true; victim = null; }
     }
     for (const p of world.players) {
-      if (shot.kind === 'restorative' || p.team === shot.team || !p.alive || shot.hitIds?.includes(p.id)) continue;
+      if (shot.healing || p.team === shot.team || !p.alive || shot.hitIds?.includes(p.id)) continue;
       const at = segmentCircle(shot, end, p, ARENA.playerRadius + 0.12);
       if (at !== null && (at < first || (!collided && at === first))) {
         if (shot.piercing) { shot.hitIds.push(p.id); hits.push([p, shot.damage, shot.ownerId, shot.ultimate]); }
@@ -51,23 +51,23 @@ export function stepCombat(world, dt, now) {
     if (victim) hits.push([victim, shot.damage, shot.ownerId, shot.ultimate]);
     if (collided || shot.remaining <= 1e-6 || out) {
       applyProjectileImpact(world,shot,now);
-      if (shot.kind === 'restorative') healArea(world, shot, shot, now);
+      if (shot.healing) healArea(world, shot, shot, now,shot.healing);
     } else survivors.push(shot);
   }
   world.projectiles = survivors;
   for (const p of world.players) {
     if (!p.alive || p.leap) continue;
-    let inMist = false;
+    let inMist = false, buildupMs = Infinity, slowMs = 0;
     p.poisonRates ??= new Map();
     p.poisonSources ??= new Map();
     for (const zone of world.zones) {
       if (zone.team === p.team || Math.hypot(p.x - zone.x, p.z - zone.z) > zone.radius + ARENA.playerRadius * 0.5 || !lineOfSight(zone, p)) continue;
       p.poisonSources.set(zone.ownerId, now + POISON.linger);
-      p.poisonRates.set(zone.ownerId, zone.kind === 'mist' ? KITS['gypsy-king'].trailDps : POISON.dps);
-      if (zone.kind === 'mist') inMist = true; else p.slowUntil = now + 200;
+      p.poisonRates.set(zone.ownerId, zone.dps ?? POISON.dps);
+      if (zone.kind === 'mist') {inMist = true;buildupMs=Math.min(buildupMs,zone.buildupMs);slowMs=Math.max(slowMs,zone.slowMs);} else p.slowUntil = now + 200;
     }
     p.mistExposure = inMist ? (p.mistExposure ?? 0) + dt * 1000 : 0;
-    if (p.mistExposure >= KITS['gypsy-king'].buildupMs) p.slowUntil = now + KITS['gypsy-king'].slowMs;
+    if (p.mistExposure >= buildupMs) p.slowUntil = now + slowMs;
     p.poisonUntil = 0;
     for (const [ownerId, until] of p.poisonSources) {
       if (until <= now) { p.poisonSources.delete(ownerId); p.poisonRates.delete(ownerId); continue; }

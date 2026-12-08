@@ -7,7 +7,7 @@ import { createMouseAttack } from './mouse-attack.mjs';
 import { createTouchAttack, touchPrimaryAim } from './touch-attack.mjs';
 import { stickInput } from './stick-input.mjs';
 import { screenToWorld } from './camera-rig.mjs';
-import { neutralInput, normalized } from '../shared/fighters.mjs';
+import { FIGHTERS, neutralInput, normalized } from '../shared/fighters.mjs';
 
 export function useArenaControls(enabled = true, team = 0) {
   const active = useRef(enabled); active.current = enabled;
@@ -181,10 +181,8 @@ function AbilityButton({ kind, controls, playerRef, range, title, status, locked
 }
 export function AbilityControls({ controls, playerRef, me, kit, now, enabled }) {
   const locked=!enabled||!me?.alive||me.stunUntil>now;
-  const ultimateActive=me.ultimateUntil>now;
-  const cooldown=Math.max(0,Math.ceil(((me.skillReadyAt??0)-now)/1000));
+  const abilities=FIGHTERS[me.character].abilities;
   return <div className="ka-abilities" aria-label="Abilities">
-    <AbilityButton kind="skill" character={me.character} progress={me.charge?1:1-Math.max(0,(me.skillReadyAt??0)-now)/kit.cooldown} counter={me.charge?'■':cooldown||''} controls={controls} playerRef={playerRef} range={kit.range} title={kit.skill} status={controls.aiming==='skill'?'Aim · release to cast':me.charge?'Release E to stop + stomp':me.axeAway?'Axe returning':cooldown?`${cooldown}s`:'Ready · hold to aim'} locked={locked} available={abilityReady(me,'skill',now,enabled)&&!controls.isAbilityPending('skill')} />
-    <AbilityButton kind="ult" character={me.character} progress={(me.ultCharge??0)/100} counter={ultimateActive?Math.ceil((me.ultimateUntil-now)/1000):(me.ultCharge??0)<100?`${Math.floor(me.ultCharge??0)}%`:''} controls={controls} playerRef={playerRef} range={kit.range} title={kit.ultimate} status={controls.aiming==='ult'?'Aim · release to cast':me.ultimateUntil>now?`${me.character==='janosik'?`${me.echoSwings} swings`:'Active'} · ${Math.ceil((me.ultimateUntil-now)/1000)}s`:(me.ultCharge??0)>=100?'Ready · hold to aim':`${Math.floor(me.ultCharge??0)}%`} locked={locked} available={abilityReady(me,'ult',now,enabled)&&!controls.isAbilityPending('ult')} />
+    {['skill','ult'].map(kind=>{const ability=abilities[kind];return <AbilityButton key={kind} kind={kind} character={me.character} progress={ability.progress(me,now,kind)} counter={ability.counter(me,now,kind)} controls={controls} playerRef={playerRef} range={ability.range} title={kind==='skill'?kit.skill:kit.ultimate} status={ability.status(me,now,kind,controls.aiming===kind)} locked={locked} available={abilityReady(me,kind,now,enabled)&&!controls.isAbilityPending(kind)} />;})}
   </div>;
 }

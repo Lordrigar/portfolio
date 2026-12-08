@@ -23,14 +23,14 @@ export default function WorldEffects({ snapshot, receivedAt, localPlayerId }) {
   if (!snapshot) return null;
   return <>
     {(snapshot.projectiles ?? []).map(shot => <Projectile key={shot.id} shot={shot} receivedAt={receivedAt} serverNow={snapshot.now} />)}
-    {(snapshot.players??[]).filter(p=>p.visible!==false&&p.character==='janosik'&&p.echoSwings>0&&p.ultimateUntil>snapshot.now).map(p=><EchoReady key={`echo-ready-${p.id}`} player={p} local={p.id===localPlayerId} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
+    {(snapshot.players??[]).filter(p=>p.visible!==false&&primaryStats(p).empoweredFor(p)&&p.ultimateUntil>snapshot.now).map(p=><EchoReady key={`echo-ready-${p.id}`} player={p} local={p.id===localPlayerId} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
     {(snapshot.effects??[]).filter(e=>e.kind.startsWith('lecture')&&e.expiresAt>snapshot.now).map(effect=><LectureArea key={`lecture-${effect.id}`} effect={effect} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
     {(snapshot.players??[]).filter(p=>p.visible!==false&&p.alive).map(p=><ActorAbility key={`ability-${p.id}`} player={p} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
     <MistParticles zones={snapshot.zones??[]} serverNow={snapshot.now} receivedAt={receivedAt}/>
     {(snapshot.axeThrows ?? []).map(axe=>{
       const owner=snapshot.players.find(p=>p.id===axe.ownerId&&p.visible!==false);
       const x=axe.phase==='return'?owner?.x:axe.targetX,z=axe.phase==='return'?owner?.z:axe.targetZ;
-      return <Projectile key={`axe-${axe.id}`} shot={{...axe,kind:'axe',trailAimX:(x??axe.x)-axe.x,trailAimZ:(z??axe.z)-axe.z}} receivedAt={receivedAt} serverNow={snapshot.now}/>;
+      return <Projectile key={`axe-${axe.id}`} shot={{...axe,kind:axe.kind??'axe',trailAimX:(x??axe.x)-axe.x,trailAimZ:(z??axe.z)-axe.z}} receivedAt={receivedAt} serverNow={snapshot.now}/>;
     })}
     {(snapshot.effects ?? []).filter(effect=>!effect.kind.startsWith('lecture')&&effect.expiresAt>snapshot.now).slice(-12).map(effect=><AbilityArea key={`effect-${effect.id}`} effect={effect} serverNow={snapshot.now} receivedAt={receivedAt}/>)}
     {(snapshot.zones ?? []).map(zone => <group key={zone.id} position={[zone.x, 0.065, zone.z]}>
