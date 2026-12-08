@@ -1,3 +1,4 @@
+import { executePrimaryAttack, applyProjectileImpact } from './attacks.mjs';
 import { COVER, ARENA } from './map.mjs';
 import { revealAction } from './visibility.mjs';
 import { primaryAim, primaryStats } from './primary-aim.mjs';
@@ -6,10 +7,6 @@ export { POISON } from './fighters.mjs';
 export { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
 import { segmentBox, segmentCircle, lineOfSight } from './queries.mjs';
 import { stepAbilities, hitPlayer, expireAbilities, healArea } from './skills.mjs';
-function addPuddle(world, shot, now) {
-  world.zones.push({ id: ++world.counter, x: shot.x, z: shot.z, radius: POISON.radius, ownerId: shot.ownerId, team: shot.team, expiresAt: now + POISON.lifetime });
-  if (world.zones.length > 12) world.zones.shift();
-}
 export function stepCombat(world, dt, now) {
   world.projectiles ??= []; world.zones ??= []; world.counter ??= 0;
   world.zones = world.zones.filter(zone => zone.expiresAt > now);
@@ -26,24 +23,11 @@ export function stepCombat(world, dt, now) {
     const intent = released ? { aimX:p.input.fireAimX, aimZ:p.input.fireAimZ, targetX:p.input.fireTargetX, targetZ:p.input.fireTargetZ } : p.input;
     const aim = primaryAim(p,intent,attack);
     p.attackAimX = aim.aimX; p.attackAimZ = aim.aimZ;
-    const echo = p.character === 'janosik' && !p.axeAway && p.echoSwings > 0;
-    p.attackName = p.axeAway ? 'AttackFist' : echo ? 'AttackEcho' : { fox:'AttackBottle', krecik:'AttackHammer', janosik: p.attackSeq % 2 ? 'AttackAxeB' : 'AttackAxeA', 'gypsy-king':'AttackCoin' }[p.character];
-    if (echo) {
-      p.echoSwings--;
-      world.projectiles.push({ id:++world.counter,ownerId:p.id,team:p.team,kind:'echo',x:p.x,z:p.z,vx:aim.aimX*12,vz:aim.aimZ*12,remaining:KITS.janosik.echoRange,damage:KITS.janosik.echoDamage,hitIds:[],ultimate:true });
-    }
+    executePrimaryAttack(world,p,attack,aim,hits);
     revealAction(world, p, now);
     p.nextAttackAt = now + attack.cooldown; p.attackAt = now; p.attackSeq = (p.attackSeq ?? 0) + 1;
-    if (attack.kind === 'melee') {
-      for (const enemy of world.players) {
-        if (enemy.team === p.team || !enemy.alive) continue;
-        const dx = enemy.x - p.x, dz = enemy.z - p.z, distance = Math.hypot(dx, dz);
-        if (distance <= attack.range + ARENA.playerRadius && (distance < 1e-8 || (dx * aim.aimX + dz * aim.aimZ) / distance >= Math.cos(attack.arc / 2 * Math.PI / 180)) && lineOfSight(p, enemy)) hits.push([enemy, attack.damage, p.id, echo]);
-      }
-    } else if (world.projectiles.length < 64) {
-      world.projectiles.push({ id: ++world.counter, ownerId: p.id, team: p.team, kind: attack.kind, x: p.x, z: p.z, vx: aim.aimX * attack.speed, vz: aim.aimZ * attack.speed, remaining: aim.range, damage: attack.damage });
-    }
   }
+
   const survivors = [];
   for (const shot of world.projectiles) {
     const speed = Math.hypot(shot.vx, shot.vz), distance = Math.min(speed * dt, shot.remaining);
@@ -57,7 +41,7 @@ export function stepCombat(world, dt, now) {
       if (shot.kind === 'restorative' || p.team === shot.team || !p.alive || shot.hitIds?.includes(p.id)) continue;
       const at = segmentCircle(shot, end, p, ARENA.playerRadius + 0.12);
       if (at !== null && (at < first || (!collided && at === first))) {
-        if (shot.kind === 'echo') { shot.hitIds.push(p.id); hits.push([p, shot.damage, shot.ownerId, true]); }
+        if (shot.piercing) { shot.hitIds.push(p.id); hits.push([p, shot.damage, shot.ownerId, shot.ultimate]); }
         else { first = at; collided = true; victim = p; }
       }
     }
@@ -66,7 +50,7 @@ export function stepCombat(world, dt, now) {
     const out = Math.abs(shot.x) >= ARENA.width / 2 || Math.abs(shot.z) >= ARENA.depth / 2;
     if (victim) hits.push([victim, shot.damage, shot.ownerId, shot.ultimate]);
     if (collided || shot.remaining <= 1e-6 || out) {
-      if (shot.kind === 'bottle') addPuddle(world, shot, now);
+      applyProjectileImpact(world,shot,now);
       if (shot.kind === 'restorative') healArea(world, shot, shot, now);
     } else survivors.push(shot);
   }

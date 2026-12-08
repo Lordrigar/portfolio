@@ -1,10 +1,11 @@
-import { FIGHTERS, KITS } from './fighters.mjs';
-export const primaryStats = p => p.character === 'janosik' && p.axeAway
-  ? { ...FIGHTERS.janosik.attack, damage: KITS.janosik.fistDamage, range: KITS.janosik.fistRange, cooldown: KITS.janosik.fistCooldown }
-  : FIGHTERS[p.character].attack;
+import { FIGHTERS } from './fighters.mjs';
+export function primaryStats(p) {
+  const attack = FIGHTERS[p.character].attack;
+  return attack.alternate && p[attack.alternate.when] ? attack.alternate.attack : attack;
+}
 export function primaryAim(p, input, attack = primaryStats(p)) {
   let x = input.aimX ?? p.aimX, z = input.aimZ ?? p.aimZ, range = attack.range;
-  if (attack.kind === 'bottle' && Number.isFinite(input.targetX) && Number.isFinite(input.targetZ)) {
+  if (attack.type === 'targetedThrow' && Number.isFinite(input.targetX) && Number.isFinite(input.targetZ)) {
     x = input.targetX - p.x; z = input.targetZ - p.z;
     range = Math.min(range, Math.hypot(x, z));
   }

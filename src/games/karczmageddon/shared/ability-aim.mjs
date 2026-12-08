@@ -1,4 +1,5 @@
-import { KITS, FIGHTERS, POISON, DT } from './fighters.mjs';
+import { empoweredAttack } from './attacks.mjs';
+import { KITS, FIGHTERS, DT } from './fighters.mjs';
 import { ARENA, COVER } from './map.mjs';
 import { primaryAim, primaryStats } from './primary-aim.mjs';
 import { resolvePosition } from './movement.mjs';
@@ -25,12 +26,13 @@ const ring=(p,radius)=>({x:p.x,z:p.z,radius});
 // Cosmetic, actor-independent preview. Never considers concealed player positions.
 export function attackPreview(p,input) {
   const stats=primaryStats(p),aim=primaryAim(p,input,stats),yaw=Math.atan2(aim.aimX,aim.aimZ),result={yaw,color:'#34bddf'};
-  if(stats.kind==='melee')result.cone={...ring(p,stats.range+ARENA.playerRadius),arc:stats.arc};
+  if(stats.type==='melee')result.cone={...ring(p,stats.range+ARENA.playerRadius),arc:stats.arc};
   else {
     const length=clippedReach(p,yaw,aim.range,.12),end={x:p.x+aim.aimX*length,z:p.z+aim.aimZ*length};
-    result.lane={from:p,to:end,width:.24};if(stats.kind==='bottle')result.area=ring(end,POISON.radius);
+    result.lane={from:p,to:end,width:.24};if(stats.impact?.radius)result.area=ring(end,stats.impact.radius);
   }
-  if(p.character==='janosik'&&!p.axeAway&&p.echoSwings>0){const length=clippedReach(p,yaw,KITS.janosik.echoRange,.12);result.lane={from:p,to:{x:p.x+Math.sin(yaw)*length,z:p.z+Math.cos(yaw)*length},width:.24};}
+  const empowered=empoweredAttack(p,stats);
+  if(empowered){const length=clippedReach(p,yaw,empowered.projectile.range,.12);result.lane={from:p,to:{x:p.x+Math.sin(yaw)*length,z:p.z+Math.cos(yaw)*length},width:.24};}
   return result;
 }
 export function abilityPreview(p,input,kind) {

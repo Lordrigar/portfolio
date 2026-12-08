@@ -490,3 +490,43 @@ Melee and coin attacks retain their fixed reach. Centering/cancelling discards
 the gesture, and holding never fires repeatedly. Regression tests cover partial,
 full and oversized pulls, both teams, movement while aiming, preview/landing
 agreement and unchanged melee/coin reach.
+
+## Reusable primary attacks
+
+New primary attacks must compose reusable behavior; do not add character-name
+branches to input, targeting, previews or combat. Keep character-specific asset
+keys and balance in `shared/fighters.mjs`. `shared/attacks.mjs` provides the
+`AttackDefinition` contract and these factories:
+
+| Factory | Aim and authoritative hit behavior |
+| --- | --- |
+| `meleeAttack` | Fixed-range cone with cover checks; configurable arc and damage. |
+| `projectileAttack` | Directional projectile travels up to its configured range. |
+| `targetedThrowAttack` | Mouse position or analog stick distance selects the endpoint, clamped to maximum range. |
+
+`kind` is the projectile artwork key, independent of behavior. A bottle can be a
+fixed-range projectile; a coin can be a targeted throw. Set `animations` for one
+clip or a rotating sequence. Optional `impact: { type: 'poisonPuddle', radius,
+lifetime }` adds the existing poison effect at impact. Optional `alternate:
+{ when, attack }` selects a replacement definition while an actor state is true.
+Optional `empowered: { charges, animations, projectile }` consumes a state counter
+to add an empowered piercing projectile; this handles echo swings without a
+character check. Fist/echo skill balance reads the same definition values.
+
+For example, another ranged character can reuse existing mechanics:
+
+```js
+attack: targetedThrowAttack({
+  kind: 'coin', animations: ['AttackCoin'],
+  damage: 15, cooldown: 850, range: 7, speed: 12,
+  impact: { type: 'poisonPuddle', radius: 1.5, lifetime: 2000 },
+})
+```
+
+Shared aiming drives both previews and authoritative simulation. Input sends
+commands only; attack definitions are never accepted from clients. Touch keeps
+analog distance and release-to-fire for every definition. Tests register a new
+identity and combine different artwork/behavior to verify this separation.
+Adding a whole character still requires roster/protocol/asset registration.
+Unique E/Q skills retain their current implementations; extract shared behavior
+modules when extending those, following the same configuration-first rule.

@@ -1,5 +1,5 @@
 import { AnimationClip, AnimationMixer, LoopOnce, LoopRepeat } from 'three';
-const ATTACKS = { fox: 'AttackBottle', krecik: 'AttackHammer', janosik: 'AttackAxeA', 'gypsy-king': 'AttackCoin' };
+import { FIGHTERS } from '../shared/fighters.mjs';
 const BLEND_IN = 0.07, RECOVERY = 0.14;
 export function createAnimationController(model, clips, characterId) {
   const mixer = new AnimationMixer(model), actions = new Map(), stops = new Map();
@@ -62,7 +62,7 @@ export function createAnimationController(model, clips, characterId) {
         if (priority) stopAll();
         if ((!p.attackSeq && attackSeq) || (!p.actionSeq && actionSeq)) { stopAll(); attackSeq = p.attackSeq ?? 0; actionSeq = p.actionSeq ?? 0; }
         if (p.actionSeq && p.actionSeq !== actionSeq) { actionSeq = p.actionSeq; startOverlay(p.actionName, p); }
-        if (p.attackSeq && p.attackSeq !== attackSeq) { attackSeq = p.attackSeq; startOverlay(p.attackName || ATTACKS[characterId], p); }
+        if (p.attackSeq && p.attackSeq !== attackSeq) { attackSeq = p.attackSeq; startOverlay(p.attackName || FIGHTERS[characterId]?.attack.animations[0], p); }
         const next = base(p), moving = Math.hypot(p.vx ?? 0, p.vz ?? 0) >= .15;
         if (overlay) {
           if (moving || legs !== overlay.lower) layer('lower', `${next}-lower`, true, BLEND_IN);
