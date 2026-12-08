@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { AbilityIcon } from './HudIcon.jsx';
 import { abilityReady, createAbilityInput } from './ability-input.mjs';
 import { createMouseAttack } from './mouse-attack.mjs';
 import { createTouchAttack } from './touch-attack.mjs';
@@ -143,7 +144,7 @@ export function TouchControls({ controls, visible }) {
   </div>;
 }
 
-function AbilityButton({ kind, controls, playerRef, range, title, status, locked, available }) {
+function AbilityButton({ kind, controls, playerRef, range, title, status, locked, available, character, progress, counter }) {
   const pointer=useRef(null), origin=useRef(null), canceled=useRef(false), button=useRef(null);
   useEffect(()=>controls.onAbilityRejected(rejected=>{
     if(rejected!==kind||!button.current)return;
@@ -151,7 +152,7 @@ function AbilityButton({ kind, controls, playerRef, range, title, status, locked
     void button.current.offsetWidth; // Restart feedback on repeated attempts.
     button.current.classList.add('ka-ability-rejected');
   }),[controls,kind]);
-  return <button ref={button} className={`ka-ability ka-${kind}`} aria-label={title} aria-disabled={!available} disabled={locked}
+  return <button ref={button} className={`ka-ability ka-${kind}`} aria-label={title} aria-disabled={!available} aria-description={status} title={`${title} · ${status}`} disabled={locked} data-ready={available}
   onAnimationEnd={event=>{if(event.animationName==='ka-ability-reject')event.currentTarget.classList.remove('ka-ability-rejected');}}
   onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)controls.begin(kind);}}}
   onKeyUp={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();controls.finish(kind);}}}
@@ -168,14 +169,17 @@ function AbilityButton({ kind, controls, playerRef, range, title, status, locked
     if(pointer.current!==event.pointerId)return;pointer.current=null;
     if(canceled.current){if(controls.aiming===kind)controls.aiming=null;}else controls.finish(kind);
   }} onPointerCancel={event=>{if(pointer.current!==event.pointerId)return;pointer.current=null;if(controls.aiming===kind)controls.aiming=null;}} onLostPointerCapture={event=>{if(pointer.current===event.pointerId){pointer.current=null;if(controls.aiming===kind)controls.aiming=null;}}}>
-    <b>{kind==='skill'?'E':'Q'}</b><span>{title}</span><small>{status}</small>
+    <svg className="ka-ability-ring" viewBox="0 0 64 64" aria-hidden="true"><circle className="ka-ring-track" cx="32" cy="32" r="28"/><circle className="ka-ring-progress" cx="32" cy="32" r="28" pathLength="100" strokeDasharray="100" strokeDashoffset={100-Math.max(0,Math.min(1,progress))*100}/></svg>
+    <AbilityIcon character={character} kind={kind}/><span className="ka-ability-counter" aria-hidden="true">{counter}</span>
+    <b className="ka-ability-key">{kind==='skill'?'E':'Q'}</b><span className="ka-ability-name">{title}</span><small className="ka-ability-status">{status}</small>
   </button>;
 }
 export function AbilityControls({ controls, playerRef, me, kit, now, enabled }) {
   const locked=!enabled||!me?.alive||me.stunUntil>now;
+  const ultimateActive=me.ultimateUntil>now;
   const cooldown=Math.max(0,Math.ceil(((me.skillReadyAt??0)-now)/1000));
   return <div className="ka-abilities" aria-label="Abilities">
-    <AbilityButton kind="skill" controls={controls} playerRef={playerRef} range={kit.range} title={kit.skill} status={controls.aiming==='skill'?'Aim · release to cast':me.charge?'Release E to stop + stomp':me.axeAway?'Axe returning':cooldown?`${cooldown}s`:'Ready · hold to aim'} locked={locked} available={abilityReady(me,'skill',now,enabled)&&!controls.isAbilityPending('skill')} />
-    <AbilityButton kind="ult" controls={controls} playerRef={playerRef} range={kit.range} title={kit.ultimate} status={controls.aiming==='ult'?'Aim · release to cast':me.ultimateUntil>now?`${me.character==='janosik'?`${me.echoSwings} swings`:'Active'} · ${Math.ceil((me.ultimateUntil-now)/1000)}s`:(me.ultCharge??0)>=100?'Ready · hold to aim':`${Math.floor(me.ultCharge??0)}%`} locked={locked} available={abilityReady(me,'ult',now,enabled)&&!controls.isAbilityPending('ult')} />
+    <AbilityButton kind="skill" character={me.character} progress={me.charge?1:1-Math.max(0,(me.skillReadyAt??0)-now)/kit.cooldown} counter={me.charge?'■':cooldown||''} controls={controls} playerRef={playerRef} range={kit.range} title={kit.skill} status={controls.aiming==='skill'?'Aim · release to cast':me.charge?'Release E to stop + stomp':me.axeAway?'Axe returning':cooldown?`${cooldown}s`:'Ready · hold to aim'} locked={locked} available={abilityReady(me,'skill',now,enabled)&&!controls.isAbilityPending('skill')} />
+    <AbilityButton kind="ult" character={me.character} progress={(me.ultCharge??0)/100} counter={ultimateActive?Math.ceil((me.ultimateUntil-now)/1000):(me.ultCharge??0)<100?`${Math.floor(me.ultCharge??0)}%`:''} controls={controls} playerRef={playerRef} range={kit.range} title={kit.ultimate} status={controls.aiming==='ult'?'Aim · release to cast':me.ultimateUntil>now?`${me.character==='janosik'?`${me.echoSwings} swings`:'Active'} · ${Math.ceil((me.ultimateUntil-now)/1000)}s`:(me.ultCharge??0)>=100?'Ready · hold to aim':`${Math.floor(me.ultCharge??0)}%`} locked={locked} available={abilityReady(me,'ult',now,enabled)&&!controls.isAbilityPending('ult')} />
   </div>;
 }

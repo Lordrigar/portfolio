@@ -455,3 +455,26 @@ cancel the held gesture without firing later. The movement stick and ability
 buttons keep their independent input. Stick highlighting now means aiming,
 and the label/guide explicitly say release to fire. This supersedes all earlier
 rim-fire behavior described in the prototype history above.
+
+
+## Compact mobile HUD
+
+On phones and coarse-pointer devices, practice overview starts as a 52px-high
+character/HP pill. Tapping it opens character selection, refill and guide links;
+desktop instructions stay out of the mobile overlay. The active-game header uses
+44px icon controls, a compact round/score/timer and portrait-based team summaries
+with allied HP. Enemy summaries never add health or concealment information.
+Desktop retains its text labels, detailed roster and expanded practice panel.
+
+Each of the eight abilities has a distinct SVG icon. Mobile buttons use 60px
+circular touch targets, progress rings, cooldown numbers and ultimate percentages;
+short landscape screens use 54px targets. Skill names/status remain available to
+assistive technology. Existing drag targeting, release casting, charge-stop and
+red unavailable feedback are preserved. Portrait stacks the two buttons at the
+right edge to clear the local health bar; landscape places them side by side,
+with a gap above the attack stick. The separate ultimate pacing/bottom-center-bar
+work remains in TODO item 11.
+
+Browser review covers practice expansion, cooldown display, all character icons,
+multiplayer roster, desktop labels, 320×568 and 390×844 portrait, and 568×320 and
+844×390 landscape. Checked for viewport overflow and local health/control overlap.
