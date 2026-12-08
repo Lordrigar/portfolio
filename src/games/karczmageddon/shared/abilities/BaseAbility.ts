@@ -1,3 +1,4 @@
+import { ultimateCost } from '../characters/ultimate-config.ts';
 import type {
   AbilityBehavior,
   AbilitySnapshot,
@@ -44,7 +45,7 @@ export abstract class BaseAbility<P extends object> implements AbilityBehavior {
       return false;
     return slot === 'skill'
       ? !p.axeAway && !(p.skillReadyAt > now)
-      : (p.ultCharge ?? 0) >= 100 && !p.charge && !(p.ultimateUntil > now);
+      : (p.ultCharge ?? 0) >= ultimateCost(p) && !p.charge && !(p.ultimateUntil > now);
   }
   canCast(_context: AbilityContext): boolean {
     return true;
@@ -70,7 +71,9 @@ export abstract class BaseAbility<P extends object> implements AbilityBehavior {
     }
     if (p.ultimateUntil > now)
       return `${this.activeLabel(p)} · ${Math.ceil((p.ultimateUntil - now) / 1000)}s`;
-    return (p.ultCharge ?? 0) >= 100 ? 'Ready · hold to aim' : `${Math.floor(p.ultCharge ?? 0)}%`;
+    return (p.ultCharge ?? 0) >= ultimateCost(p)
+      ? 'Ready · hold to aim'
+      : `${Math.floor(p.ultCharge ?? 0)} / ${ultimateCost(p)} points`;
   }
   protected activeLabel(_p: Player): string {
     return 'Active';
@@ -79,13 +82,13 @@ export abstract class BaseAbility<P extends object> implements AbilityBehavior {
     if (slot === 'skill') return Math.max(0, Math.ceil(((p.skillReadyAt ?? 0) - now) / 1000)) || '';
     return p.ultimateUntil > now
       ? Math.ceil((p.ultimateUntil - now) / 1000)
-      : (p.ultCharge ?? 0) < 100
-        ? `${Math.floor(p.ultCharge ?? 0)}%`
+      : (p.ultCharge ?? 0) < ultimateCost(p)
+        ? `${Math.floor(p.ultCharge ?? 0)} / ${ultimateCost(p)} points`
         : '';
   }
   progress(p: Player, now: number, slot: AbilitySlot): number {
     return slot === 'ult'
-      ? (p.ultCharge ?? 0) / 100
+      ? (p.ultCharge ?? 0) / ultimateCost(p)
       : this.cooldown > 0
         ? 1 - Math.max(0, (p.skillReadyAt ?? 0) - now) / this.cooldown
         : 1;

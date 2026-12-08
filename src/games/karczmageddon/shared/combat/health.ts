@@ -1,4 +1,4 @@
-import { ULTIMATE } from '../config/balance.mjs';
+import { awardUltimatePoints } from './ultimate-points.ts';
 import { characterFor } from '../characters/catalog.ts';
 import type { AbilityContext, CombatWorld, Player } from '../types/contracts.ts';
 import { DAMAGE_REVEAL_MS } from '../world/visibility.mjs';
@@ -11,6 +11,9 @@ export function hitPlayer(
   ultimate = false,
 ) {
   if (!p.alive || p.leap || !Number.isFinite(amount) || amount <= 0) return;
+  const incoming = amount,
+    healthBefore = p.hp,
+    shieldBefore = p.shield ?? 0;
   for (const ability of Object.values(characterFor(p.character).abilities))
     amount *= ability.damageMultiplier(p);
   const absorbed = Math.min(p.shield ?? 0, amount);
@@ -22,11 +25,14 @@ export function hitPlayer(
   const owner = world.players.find((item) => item.id === ownerId);
   if (owner && owner.team !== p.team && absorbed + damage > 0)
     p.damageRevealUntil = Math.max(p.damageRevealUntil ?? 0, now + DAMAGE_REVEAL_MS);
-  if (owner?.alive && owner.team !== p.team && !ultimate && !(owner.ultimateUntil > now))
-    owner.ultCharge = Math.min(
-      ULTIMATE.max,
-      (owner.ultCharge ?? 0) + damage * ULTIMATE.perHealthDamage,
-    );
+  if (owner && owner.team !== p.team) {
+    if (!ultimate) awardUltimatePoints(owner, 'damageDealt', damage, now);
+    // Credit actual shield absorption and HP/shield loss avoided by reduction.
+    // Capping the threat excludes damage that would only have been overkill.
+    const budget = healthBefore + shieldBefore;
+    const reduced = Math.max(0, Math.min(incoming, budget) - Math.min(amount, budget));
+    awardUltimatePoints(p, 'damageBlocked', reduced + absorbed, now);
+  }
   if (p.hp <= 0) {
     p.alive = false;
     p.vx = p.vz = 0;

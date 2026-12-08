@@ -89,7 +89,7 @@ test('every existing ability can be composed onto another character identity wit
         p.x = -6.5;
         p.z = 0;
         p.hp = 70;
-        p.ultCharge = 100;
+        p.ultCharge = 1000;
         const input = {
           ...neutralInput(),
           targetX: ability.type === 'healingThrow' ? p.x : -4,

@@ -1,3 +1,4 @@
+import type { UltimateEconomy } from './ultimate.ts';
 import type { FIGHTERS } from '../characters/registry.ts';
 export type CharacterId = keyof typeof FIGHTERS;
 export type Mode = '1v1' | '2v2';
@@ -23,6 +24,7 @@ export interface CharacterInfo {
   portrait: string;
   attack: { type: string; damage: number; range: number; cooldown: number; arc: number };
   stats: { attack: string[]; skill: string[]; ultimate: string[] };
+  ultimate: UltimateEconomy;
   kit: Record<string, string | number>;
   copy: {
     icon: string;
@@ -56,7 +58,11 @@ export interface GameCatalog {
     defaultMap: string;
   };
   balance: {
-    ultimate: { max: number; passivePerSecond: number; perHealthDamage: number };
+    ultimate: {
+      defaultCost: number;
+      passivePerSecond: number;
+      rewards: UltimateEconomy['rewards'];
+    };
     poison: { radius: number; lifetime: number; linger: number; dps: number; slow: number };
   };
 }

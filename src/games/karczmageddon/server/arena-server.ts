@@ -109,6 +109,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     shield: p.shield ?? 0,
     shieldUntil: p.shieldUntil ?? 0,
     ultCharge: p.ultCharge ?? 0,
+    ultCost: characterFor(p.character).ultimate.cost,
     skillReadyAt: p.skillReadyAt ?? 0,
     stunUntil: p.stunUntil ?? 0,
     mistExposure: p.mistExposure ?? 0,
@@ -496,7 +497,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       const room = roomFor(socket),
         p = playerFor(socket);
       if (!room?.practice || !p) return fail('Only available in solo practice.');
-      p.ultCharge = 100;
+      p.ultCharge = characterFor(p.character).ultimate.cost;
       p.skillReadyAt = 0;
       broadcast(room);
       return { ok: true };

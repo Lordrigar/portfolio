@@ -115,6 +115,7 @@ export const FIGHTERS = {
     id: 'janosik',
     name: 'Janosik',
     role: 'DPS',
+    ultimate: { cost: 800 },
     speed: 5,
     maxHp: 105,
     abilities: {

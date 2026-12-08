@@ -384,3 +384,12 @@
     bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
+/* Keep the point total readable when the landscape meter is narrow. */
+@media (max-width: 700px) and (max-height: 500px) and (orientation: landscape) {
+  .ka-ultimate-heading > span {
+    display: none;
+  }
+  .ka-ultimate-heading {
+    justify-content: center;
+  }
+}

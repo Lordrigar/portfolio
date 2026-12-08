@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { SynthwaveScene } from '../../../SynthwaveLanding.jsx';
 import { GameNav, GameFooter, portraitUrl } from './NeonPage.jsx';
 import { useGameCatalog, CatalogStatus } from '../client/network/useGameCatalog.jsx';
+const points = (amount) => `${amount} point${amount === 1 ? '' : 's'}`;
 const seconds = (ms) => `${Number((ms / 1000).toFixed(2))}s`;
 import '../styles/character-guide.css';
 function Numbers({ values, label }) {
@@ -116,11 +117,20 @@ export default function CharacterGuide() {
                     <Numbers values={numbers.skill} label={`${kit.skill} stats`} />
                   </dd>
                   <dt>
-                    <b>Q</b> {kit.ultimate}
+                    <b>Q</b> {kit.ultimate} <small>{f.ultimate.cost} points</small>
                   </dt>
                   <dd>
                     <p>{info.ultimate}</p>
-                    <Numbers values={numbers.ultimate} label={`${kit.ultimate} stats`} />
+                    <Numbers
+                      values={[
+                        ...numbers.ultimate,
+                        `${f.ultimate.passivePerSecond} points/s passive`,
+                        `${points(f.ultimate.rewards.damageDealt)} / damage dealt`,
+                        `${points(f.ultimate.rewards.healingDone)} / HP healed`,
+                        `${points(f.ultimate.rewards.damageBlocked)} / damage blocked`,
+                      ]}
+                      label={`${kit.ultimate} stats`}
+                    />
                   </dd>
                 </dl>
                 <aside>{info.tip}</aside>
@@ -143,10 +153,14 @@ export default function CharacterGuide() {
             far away to cancel.
           </p>
           <p>
-            <strong>Ultimates:</strong> need {ULTIMATE.max} charge. Earn {ULTIMATE.passivePerSecond}{' '}
-            charge/s while alive in combat and {ULTIMATE.perHealthDamage} charge per point of enemy
-            health damage, outside active ultimates. Unused charge carries between rounds and resets
-            each match. Practice offers a refill button.
+            <strong>Ultimates:</strong> each character has a point cost and reward rates listed
+            above. Default rewards are {ULTIMATE.rewards.damageDealt} point per enemy HP damaged,{' '}
+            {ULTIMATE.rewards.healingDone} per HP actually healed, and{' '}
+            {ULTIMATE.rewards.damageBlocked} per damage prevented by your shields or reduction.
+            Overhealing and overkill do not count. Rewards pause during your own ultimate; ultimate
+            damage grants no offensive points. Passive points accrue only while alive in combat.
+            Unused points carry between rounds, reset each match, and are spent on cast. Practice
+            offers a refill button.
           </p>
           <p>
             <strong>Bushes:</strong> conceal you from distant enemies. A living enemy within a short

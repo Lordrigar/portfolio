@@ -26,7 +26,7 @@ Created: 2026-12-04. Update this document as decisions are made.
 - Audience: friends in Europe, up to 10 concurrent players total on a small droplet.
 - Krecik's single skill is Charge; Burrow is a backlog alternative.
 - Ultimate charge carries between rounds and resets each match. The initial earning baseline
-  is 1 passive charge/s plus 0.4 charge per actual enemy HP damage, as detailed below.
+  uses character-specific point costs and configurable rewards, as detailed below.
 - Fox's transformation grants a temporary shield only, not additional actual health.
 - Compare self-hosted Socket.IO, geckos.io and Playroom; self-hosting is the direction.
 - Character models and their dedicated preview are imported. The user authorized
@@ -174,13 +174,19 @@ control duration are proposals. Keep all values configurable in shared data.
 - Status effects are authoritative. Reapplying one source refreshes duration; slows
   do not add together, use the strongest. Distinct Fox/King poison sources may each
   deal damage. Cap active zones/projectiles and apply poison on simulation ticks.
-- Initial ultimate earning baseline: **1 charge/second** while alive, connected
-  and in an active round, plus **0.4 charge per point of actual enemy HP damage**.
-  Passive-only charging takes 100 seconds. No charge from shields, friendly fire,
-  overkill, countdown, ultimate damage, or while one's own ultimate is active.
-  Charge caps at 100%; cast consumes it once. Death does not erase charge; round
-  transitions retain unused charge and remove ongoing effects. Human playtesting
-  may tune these values further.
+- Ultimate charge is measured in **points**, with a separate cost per character:
+  **Janosik 800; Fox, Krecik and King 1,000** as initial playtest values.
+  Defaults: **1 point per enemy HP damaged, 1.5 per HP actually healed, 0.5 per
+  damage blocked** by the recipient's shield or damage reduction. Self-healing
+  counts; overhealing and overkill do not. Shield damage grants no attacker points.
+  Friendly/environment damage and offensive ultimate damage grant no points.
+  Passive gain is **10 points/second** while alive, connected and in an active
+  round (100 seconds for a 1,000-point ultimate, 80 seconds for Janosik).
+  All rewards pause during the recipient's own active ultimate. Each character
+  can override cost, passive rate and individual action rates independently.
+  Points cap at the character's cost; an accepted cast consumes them once.
+  Death and round transitions retain unused points; new matches reset to zero.
+  HUD and field guide display the authoritative cost and points/rates.
 - Ability HUD uses the same icons across input devices: larger desktop buttons
   with E/Q badges, compact touch buttons, and the ultimate icon/charge bar at the
   bottom center. Charging/ready/active states use authoritative snapshots only.

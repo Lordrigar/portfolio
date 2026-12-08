@@ -10,8 +10,8 @@ export default function UltimateMeter({ title, state, blocked }) {
         role="progressbar"
         aria-label={`${title} charge`}
         aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.floor(state.percent)}
+        aria-valuemax={state.cost}
+        aria-valuenow={Math.floor(state.points)}
         aria-valuetext={blocked ? `${blocked}. ${state.valueText}` : state.valueText}
       >
         <span className="ka-ultimate-fill" style={{ width: `${state.percent}%` }} />

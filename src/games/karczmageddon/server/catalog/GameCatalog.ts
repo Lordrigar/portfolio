@@ -98,6 +98,7 @@ export class GameCatalogService {
           cooldown: f.attack.cooldown,
           arc: f.attack.arc,
         },
+        ultimate: f.ultimate,
         kit: KITS[id as CharacterId],
         stats: characterStats(id),
         copy: CHARACTER_COPY[id as CharacterId],

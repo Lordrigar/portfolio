@@ -1,4 +1,4 @@
-import { ULTIMATE } from '../config/balance.mjs';
+import { awardUltimatePoints } from './ultimate-points.ts';
 import { characterFor } from '../characters/catalog.ts';
 import type { AbilityContext, AbilitySlot, CombatWorld, Hits, Player } from '../types/contracts.ts';
 import { revealAction } from '../world/visibility.mjs';
@@ -49,8 +49,7 @@ export function stepAbilities(world: CombatWorld, dt: number, now: number, hits:
     if (!p.alive) continue;
     const abilities = abilitiesFor(p),
       ctx = context(world, p, dt, now, hits);
-    if (p.connected !== false && !(p.ultimateUntil > now))
-      p.ultCharge = Math.min(ULTIMATE.max, (p.ultCharge ?? 0) + ULTIMATE.passivePerSecond * dt);
+    awardUltimatePoints(p, 'passive', dt, now);
     const requested = {
       skill: (p.input?.skillSeq ?? 0) > (p.lastSkillSeq ?? 0),
       ult: (p.input?.ultSeq ?? 0) > (p.lastUltSeq ?? 0),

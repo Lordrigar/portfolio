@@ -1,3 +1,4 @@
+import { awardUltimatePoints } from '../combat/ultimate-points.ts';
 import type { CombatWorld, Hits, Player, Point } from '../types/contracts.ts';
 import { mapFor } from '../world/map.mjs';
 import { lineOfSight } from '../physics/queries.mjs';
@@ -52,10 +53,11 @@ export interface Healing {
 export function healArea(
   world: CombatWorld,
   target: Point,
-  owner: Pick<Player, 'team'>,
+  owner: Pick<Player, 'team'> & { id?: string; ownerId?: string },
   now: number,
   params: Healing,
 ) {
+  const healer = world.players.find((p) => p.id === (owner.ownerId ?? owner.id));
   for (const ally of world.players)
     if (
       ally.team === owner.team &&
@@ -63,7 +65,9 @@ export function healArea(
       Math.hypot(ally.x - target.x, ally.z - target.z) <= params.healRadius &&
       lineOfSight(target, ally)
     ) {
-      ally.hp = Math.min(ally.maxHp, ally.hp + params.heal);
+      const restored = Math.max(0, Math.min(ally.maxHp - ally.hp, params.heal));
+      ally.hp += restored;
+      awardUltimatePoints(healer, 'healingDone', restored, now);
       ally.poisonSources?.clear();
       ally.poisonUntil = ally.slowUntil = 0;
     }

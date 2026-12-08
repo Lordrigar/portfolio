@@ -27,7 +27,7 @@ test('cooldown and empty ultimate attempts flash feedback without aiming, comman
   assert.equal(controls.aiming, null);
   assert.deepEqual(flashes, ['skill', 'ult']);
   // Becoming ready while the rejected key/button is held cannot arm a cast.
-  controls.sync(player({ ultCharge: 100 }), 2100, true);
+  controls.sync(player({ ultCharge: 1000 }), 2100, true);
   assert.equal(controls.finish('skill'), false);
   assert.equal(controls.finish('ult'), false);
   assert.equal(input.skillSeq, 0);
@@ -72,7 +72,7 @@ test('losing readiness while aiming cancels the preview and release cannot cast'
     assert.equal(controls.finish('skill'), false);
   }
   assert.equal(input.skillSeq, 0);
-  controls.sync(player({ ultCharge: 100 }), 1000, true);
+  controls.sync(player({ ultCharge: 1000 }), 1000, true);
   controls.begin('ult');
   controls.sync(player({ ultCharge: 0 }), 1050, true);
   assert.equal(controls.aiming, null);
@@ -85,7 +85,7 @@ test('Krecik can stop and stomp during charge cooldown but cannot aim an ultimat
     charge: {},
     skillReadyAt: 10000,
     actionLockUntil: 1200,
-    ultCharge: 100,
+    ultCharge: 1000,
   });
   assert.equal(abilityReady(p, 'skill', 1000), true);
   assert.equal(abilityReady(p, 'ult', 1000), false);
@@ -101,11 +101,11 @@ test('active ultimates and disabled/hidden input cannot aim; cancel/reset never 
   let visible = true;
   const input = neutralInput(),
     controls = createAbilityInput(input, () => visible);
-  controls.sync(player({ ultCharge: 100, ultimateUntil: 2000 }), 1000, true);
+  controls.sync(player({ ultCharge: 1000, ultimateUntil: 2000 }), 1000, true);
   assert.equal(controls.begin('ult'), false);
-  controls.sync(player({ ultCharge: 100 }), 1000, false);
+  controls.sync(player({ ultCharge: 1000 }), 1000, false);
   assert.equal(controls.begin('ult'), false);
-  controls.sync(player({ ultCharge: 100 }), 1000, true);
+  controls.sync(player({ ultCharge: 1000 }), 1000, true);
   visible = false;
   assert.equal(controls.begin('ult'), false);
   visible = true;

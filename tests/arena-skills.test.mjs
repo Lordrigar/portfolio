@@ -22,7 +22,8 @@ const player = (id, character, x = -4, z = -6.5, team = 0) => ({
   maxHp: FIGHTERS[character].maxHp,
   aimX: 1,
   aimZ: 0,
-  ultCharge: 100,
+  ultCharge: FIGHTERS[character].ultimate.cost,
+  ultCost: FIGHTERS[character].ultimate.cost,
   input: { attack: false, skillSeq: 0, ultSeq: 0 },
 });
 const world = (...players) => ({ players, counter: 0 });
@@ -88,7 +89,7 @@ test('Fox transformation grants temporary shields first, not HP; expiry cannot h
   enemy.ultCharge = 0;
   p.hp = 5;
   hitPlayer(w, p, 20, enemy.id, 7100);
-  assert.equal(enemy.ultCharge, 2);
+  assert.equal(enemy.ultCharge, 5);
 });
 test('Krecik charge peels sideways once, reduces damage, can stop early and stomps once', () => {
   const p = player('k', 'krecik'),
@@ -272,7 +273,7 @@ test('ability commands reject malformed counters and coordinates and ignore clie
     ultSeq: 3,
     targetX: 99999,
     targetZ: 99999,
-    ultCharge: 100,
+    ultCharge: 1000,
     stunUntil: 99999,
   });
   assert.equal(result.skillSeq, 2);

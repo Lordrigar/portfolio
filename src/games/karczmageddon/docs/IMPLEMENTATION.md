@@ -595,3 +595,18 @@ Browser review covers ready/active/cooldown feedback, desktop 1280×720 and
 stick intersections or viewport overflow. Pacing tests simulate passive charge,
 actual HP rewards and exclusions; meter tests cover state transitions and no
 client-side generation. These are starting balance values for the next playtest.
+
+## Ultimate point economy (2026-12-08)
+
+Replaces the earlier percentage charging baseline. Janosik costs 800 points;
+Fox, Krecik and King cost 1,000. Defaults award 1 point per enemy HP damaged,
+1.5 per effective HP healed (including self-healing), and 0.5 per damage prevented
+on the defender by shields/reduction. Overheal, overkill, friendly/environment
+and offensive ultimate damage earn no points. All rewards pause during one's
+own active ultimate. Passive gain is 10 points/s in combat, independently tunable
+per character alongside each action reward and cost.
+
+The server owns awards, caps, spending and resets. The shared typed character
+configuration supports partial rate overrides. Snapshots expose points/cost;
+the HUD and field guide show them without a local charge timer. Existing round
+carryover and match reset behavior remain covered by integration tests.

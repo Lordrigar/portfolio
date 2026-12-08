@@ -377,7 +377,7 @@ test('solo practice uses the same server simulation, cannot admit opponents and 
   assert.equal(p.attackSeq, 1);
   assert.equal(room.reveals.length, 1);
   assert.equal((await command(a, 'practice:refill')).ok, true);
-  assert.equal(p.ultCharge, 100);
+  assert.equal(p.ultCharge, 1000);
   assert.equal((await command(a, 'room:select', { character: 'krecik' })).ok, true);
   assert.equal(p.ultCharge, 0);
   assert.equal(p.hp, 145);
@@ -418,7 +418,8 @@ test('real ability commands enforce charge, deduplicate casts, replicate stun an
       aimX: 1,
       aimZ: 0,
       attack: false,
-      ultCharge: 100,
+      ultCharge: 1000,
+      ultCost: 1,
       stunUntil: 999999,
     });
     await received;
@@ -426,9 +427,10 @@ test('real ability commands enforce charge, deduplicate casts, replicate stun an
   }
   await input(1, 1);
   assert.equal(p.lecture, null);
-  assert.ok(p.ultCharge < 1);
+  assert.equal(p.ultCost, 1000);
+  assert.ok(p.ultCharge < 10);
   assert.equal((await command(a, 'practice:refill')).ok, false);
-  p.ultCharge = 100;
+  p.ultCharge = 1000;
   await input(2, 2);
   assert.ok(p.lecture);
   assert.equal(p.ultCharge, 0);
@@ -442,10 +444,10 @@ test('real ability commands enforce charge, deduplicate casts, replicate stun an
   assert.equal(snapshot.players[0].actionName, 'UltimateLecture');
   const actionSeq = p.actionSeq;
   f.advance(3000);
-  p.ultCharge = 100;
+  p.ultCharge = 1000;
   await input(3, 2);
   assert.equal(p.actionSeq, actionSeq);
-  assert.equal(p.ultCharge, 100);
+  assert.equal(p.ultCharge, 1000);
 });
 
 test('nearby bush vision replicates only local enemies and never labels enemy concealment', async (t) => {
@@ -546,7 +548,7 @@ test('every character starts a new multiplayer match at zero charge in countdown
   const room = f.arena.rooms.get(created.room.code);
   // A new match must discard any prior earned/refilled charge.
   room.players.forEach((p) => {
-    p.ultCharge = 100;
+    p.ultCharge = 1000;
   });
   for (const [index, client] of clients.entries())
     assert.equal((await command(client, 'room:team', { team: index % 2 })).ok, true);
@@ -561,7 +563,7 @@ test('every character starts a new multiplayer match at zero charge in countdown
   await command(clients[0], 'telemetry:ping');
   const combat = once(clients[0], 'world:snapshot', { signal: AbortSignal.timeout(2000) });
   f.arena.sendSnapshots();
-  assert.ok((await combat)[0].players.every((p) => p.ultCharge >= 0 && p.ultCharge < 1));
+  assert.ok((await combat)[0].players.every((p) => p.ultCharge >= 0 && p.ultCharge < 10));
 });
 
 test('60 and 144 FPS clients have identical authoritative movement, attacks, cooldowns and ultimate charge', async (t) => {
@@ -627,6 +629,6 @@ test('60 and 144 FPS clients have identical authoritative movement, attacks, coo
   for (const c of clients) {
     assert.ok(Math.abs(c.player.x - FIGHTERS.fox.speed * 3) < 1e-8);
     assert.equal(c.player.attackSeq, 2);
-    assert.ok(Math.abs(c.player.ultCharge - 3) < 1e-8);
+    assert.ok(Math.abs(c.player.ultCharge - 30) < 1e-8);
   }
 });

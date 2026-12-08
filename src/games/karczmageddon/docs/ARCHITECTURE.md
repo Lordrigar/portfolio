@@ -172,3 +172,21 @@ pin the catalog and approved map, and the server validates every selection and
 setting. Per-actor map context keeps server simulation, client prediction and
 preview geometry consistent without mutating global geometry for other rooms.
 See [server catalog policy](SERVER_CATALOG.md) for flags, test access and the API.
+
+### Ultimate points
+
+`shared/types/ultimate.ts` defines the economy contract. Global defaults live in
+`shared/config/balance.mjs`; character definitions accept `ultimate: { cost,
+passivePerSecond, rewards: { damageDealt, healingDone, damageBlocked } }` with
+partial overrides. `ultimate-config.ts` validates and merges them without mutating
+the defaults. Adding a character never requires a reward-handler branch.
+
+`shared/combat/ultimate-points.ts` applies the configured event rate and caps points
+at cost. Damage/healing handlers supply effective amounts (no overkill/overheal);
+blocked damage belongs to the defender and includes actual shield absorption and
+reduction of a real threat. Awards stop during the recipient's own ultimate.
+`ultCharge` now holds points, not percent; authoritative snapshots include
+`ultCost`. Clients derive fill as points/cost and never accumulate points locally.
+The server catalog exposes each character's complete economy to the guide.
+Unused points carry between rounds; a new match resets them, and a cast spends
+all points once. Client input cannot set either points or cost.

@@ -1,3 +1,5 @@
+import { ultimateEconomy } from './ultimate-config.ts';
+import type { UltimateEconomy, UltimateEconomyOptions } from '../types/ultimate.ts';
 import type { AbilitySnapshot, CharacterBehavior, Input, Player } from '../types/contracts.ts';
 import type { BaseAbility } from '../abilities/BaseAbility.ts';
 import type { BaseAttack } from '../attacks/BaseAttack.ts';
@@ -12,6 +14,7 @@ export interface CharacterOptions {
   maxHp: number;
   attack: BaseAttack;
   abilities: { skill: BaseAbility<object>; ult: BaseAbility<object> };
+  ultimate?: UltimateEconomyOptions;
   presentation?: {
     extraProp?: string;
     extraPropAction?: string;
@@ -28,6 +31,7 @@ export abstract class BaseCharacter implements CharacterBehavior {
   readonly speed: number;
   readonly maxHp: number;
   readonly attack: BaseAttack;
+  readonly ultimate: Readonly<UltimateEconomy>;
   readonly abilities: CharacterOptions['abilities'];
   readonly presentation: NonNullable<CharacterOptions['presentation']>;
   constructor(options: Omit<CharacterOptions, 'id'>) {
@@ -37,6 +41,7 @@ export abstract class BaseCharacter implements CharacterBehavior {
     this.maxHp = options.maxHp;
     this.attack = options.attack;
     this.abilities = options.abilities;
+    this.ultimate = ultimateEconomy(options.ultimate);
     this.presentation = options.presentation ?? {};
   }
   move(actor: Player, input: Input, dt: number, now: number) {
@@ -56,6 +61,7 @@ export abstract class BaseCharacter implements CharacterBehavior {
     Object.assign(p, mapFor(p).spawns[p.team ?? 0], {
       vx: 0,
       vz: 0,
+      ultCost: this.ultimate.cost,
       hp: this.maxHp,
       maxHp: this.maxHp,
       alive: true,

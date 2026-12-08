@@ -39,7 +39,9 @@ export interface ActorState {
   maxHp: number;
   lastDamagedBy?: string;
   alive: boolean;
+  /** Authoritative charge points, not a percentage. */
   ultCharge: number;
+  ultCost?: number;
   input: Input;
   activeInput: Input;
   inputAt: number;

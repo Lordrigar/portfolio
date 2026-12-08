@@ -155,9 +155,10 @@ see TELEMETRY.md for operation and measurement definitions.
 
 ## 11. Ultimate charge pacing and HUD
 
-- [x] Slow ultimate generation: initial playtest baseline is 1 passive charge/s
-      plus 0.4 charge per point of actual enemy HP damage. Passive-only charging
-      takes 100 seconds; shields, overkill and ultimate damage grant no charge.
+- [x] Use per-character ultimate point costs (initially Janosik 800; others 1,000),
+      with configurable action rewards: damage 1, effective healing 1.5, blocked
+      damage 0.5 points per unit. Passive gain 10 points/s; per-character overrides
+      allow independent tuning of every rate. Show actual points/cost in the HUD.
 - [x] Reuse the mobile ability icons on desktop with larger 86px buttons and E/Q
       key badges. Center the ultimate icon and polished charge bar at the bottom,
       with explicit charging, ready and active states.
