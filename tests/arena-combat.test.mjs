@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stepCombat, POISON, segmentBox, segmentCircle } from '../src/games/karczmageddon/shared/combat.mjs';
-import { movePlayer } from '../src/games/karczmageddon/shared/movement.mjs';
-import { FIGHTERS, DT } from '../src/games/karczmageddon/shared/fighters.mjs';
+import { stepCombat, POISON, segmentBox, segmentCircle } from '../src/games/karczmageddon/shared/combat/combat.mjs';
+import { movePlayer } from '../src/games/karczmageddon/shared/physics/movement.mjs';
+import { FIGHTERS, DT } from '../src/games/karczmageddon/shared/index.ts';
 const player = (id, character, team, x, z, aimX = 1) => ({ id, character, team, x, z, aimX, aimZ: 0, alive: true, connected: true, hp: FIGHTERS[character].maxHp, maxHp: FIGHTERS[character].maxHp, input: { attack: false } });
 const world = players => ({ players, projectiles: [], zones: [], counter: 0 });
 test('swept collisions detect cover and players between sample endpoints', () => {

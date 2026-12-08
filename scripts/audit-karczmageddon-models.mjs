@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import validator from 'gltf-validator';
 import { AnimationMixer, Box3, LoopOnce, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { assets } from '../src/games/karczmageddon/asset-catalog.mjs';
+import { assets } from '../src/games/karczmageddon/assets/asset-catalog.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const report = { source: 'User-supplied Fox v2 and remaining-character archives, 2026-12-04; bundled scripts not executed.', models: [] };
@@ -53,7 +53,7 @@ for (const asset of assets) {
   }
   report.models.push({ id, file: relative, bytes: bytes.length, triangles: meshes.reduce((sum, mesh) => sum + mesh.triangles, 0), vertices: meshes.reduce((sum, mesh) => sum + mesh.vertices, 0), meshes, materials: document.materials?.length ?? 0, textures: document.textures?.length ?? 0, skins: document.skins?.length ?? 0, joints: document.skins?.reduce((sum, skin) => sum + skin.joints.length, 0) ?? 0, sockets: document.nodes.filter(node => node.name?.startsWith('Socket_')).map(node => node.name), bounds: { min: size.min.toArray(), max: size.max.toArray(), size: size.getSize(new Vector3()).toArray() }, clips, requiredClips: asset.requiredClips ?? [], missingClips: (asset.requiredClips ?? []).filter(name => !clips.some(clip => clip.name === name)), extraClips: clips.filter(clip => !(asset.requiredClips ?? []).includes(clip.name)).map(clip => clip.name), validation: { errors: validation.issues.numErrors, warnings: validation.issues.numWarnings, infos: validation.issues.numInfos, messages: validation.issues.messages } });
 }
-const output = path.join(root, 'src/games/karczmageddon/models-audit.json');
+const output = path.join(root, 'src/games/karczmageddon/assets/models-audit.json');
 await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
 for (const model of report.models) console.log(`${model.id}: ${model.triangles} triangles; ${model.joints} joints; ${model.clips.length} clips; validator ${model.validation.errors} errors / ${model.validation.warnings} warnings. Missing clips: ${model.missingClips.join(', ') || 'none'}`);
 if (report.models.some(model => model.validation.errors || model.missingClips.length || model.clips.some(clip => !clip.finiteSamples))) process.exitCode = 1;

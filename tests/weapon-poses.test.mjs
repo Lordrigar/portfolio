@@ -4,8 +4,8 @@ import test from 'node:test';
 import { AnimationMixer, Euler, LoopOnce, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { prepareWeaponAnimations, fitWeaponToGrip } from '../src/games/karczmageddon/weapon-poses.mjs';
-import { defaultProp } from '../src/games/karczmageddon/asset-catalog.mjs';
+import { prepareWeaponAnimations, fitWeaponToGrip } from '../src/games/karczmageddon/assets/weapon-poses.mjs';
+import { defaultProp } from '../src/games/karczmageddon/assets/asset-catalog.mjs';
 
 async function load(file) {
   const bytes = await readFile(new URL(`../public/games/karczmageddon/models/${file}`, import.meta.url));

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTouchAttack, touchPrimaryAim } from '../src/games/karczmageddon/client/touch-attack.mjs';
-import { attackPreview } from '../src/games/karczmageddon/shared/ability-aim.mjs';
-import { primaryAim } from '../src/games/karczmageddon/shared/primary-aim.mjs';
-import { createMouseAttack } from '../src/games/karczmageddon/client/mouse-attack.mjs';
-import { stickInput } from '../src/games/karczmageddon/client/stick-input.mjs';
-import { neutralInput } from '../src/games/karczmageddon/shared/fighters.mjs';
-import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
-import { parseInput } from '../src/games/karczmageddon/shared/protocol.mjs';
+import { createTouchAttack, touchPrimaryAim } from '../src/games/karczmageddon/client/input/touch-attack.mjs';
+import { attackPreview } from '../src/games/karczmageddon/shared/abilities/ability-aim.mjs';
+import { primaryAim } from '../src/games/karczmageddon/shared/attacks/primary-aim.mjs';
+import { createMouseAttack } from '../src/games/karczmageddon/client/input/mouse-attack.mjs';
+import { stickInput } from '../src/games/karczmageddon/client/input/stick-input.mjs';
+import { neutralInput } from '../src/games/karczmageddon/shared/index.ts';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat/combat.mjs';
+import { parseInput } from '../src/games/karczmageddon/shared/network/protocol.mjs';
 
 test('analog touch targeting previews and lands Fox bottles at the selected distance for either team',()=>{
  for(const team of [0,1]) for(const pull of [.25,.5,1,2]){

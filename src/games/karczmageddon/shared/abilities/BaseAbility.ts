@@ -1,5 +1,5 @@
-import type { AbilityBehavior, AbilitySnapshot, AbilityContext, AbilitySlot, Input, Player, Preview } from '../core/contracts.ts';
-import { animate } from './effects.ts';
+import type {AbilityBehavior, AbilitySnapshot, AbilityContext, AbilitySlot, Input, Player, Preview} from '../types/contracts.ts';
+import {animate} from './effects.ts';
 export interface AbilityParameters {cooldown?:number;range?:number}
 export interface AbilityPresentation {animations?:Readonly<Record<string,string>>;icon?:string;projectileKind?:string}
 export abstract class BaseAbility<P extends object> implements AbilityBehavior {

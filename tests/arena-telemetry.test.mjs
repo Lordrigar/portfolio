@@ -6,11 +6,11 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { io } from 'socket.io-client';
-import { histogram, sample, merge, summary, validClientSummary } from '../src/games/karczmageddon/shared/telemetry.mjs';
-import { createClientTelemetry } from '../src/games/karczmageddon/client/telemetry.mjs';
+import { histogram, sample, merge, summary, validClientSummary } from '../src/games/karczmageddon/shared/network/telemetry.mjs';
+import { createClientTelemetry } from '../src/games/karczmageddon/client/telemetry/telemetry.mjs';
 import { createLog } from '../src/games/karczmageddon/server/telemetry.ts';
 import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.ts';
-import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
+import { SOCKET_PATH } from '../src/games/karczmageddon/shared/network/protocol.mjs';
 import { buildReport } from '../scripts/report-karczmageddon.mjs';
 test('client summaries merge real frame samples, RTT variation, corrections and stream resets',()=>{
  let now=0,visibility='visible';const t=createClientTelemetry({now:()=>now,visible:()=>visibility,viewport:()=>({width:800,height:600,dpr:1})});

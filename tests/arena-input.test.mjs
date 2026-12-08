@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stickInput } from '../src/games/karczmageddon/client/stick-input.mjs';
+import { stickInput } from '../src/games/karczmageddon/client/input/stick-input.mjs';
 test('stick preserves analog direction, dead zone and physical rim measurements at both control sizes',()=>{
   for(const width of [105,116]){
     const travel=(width-46)/2-3;
@@ -15,9 +15,9 @@ test('stick preserves analog direction, dead zone and physical rim measurements 
   }
 });
 
-import { createMouseAttack } from '../src/games/karczmageddon/client/mouse-attack.mjs';
-import { parseInput } from '../src/games/karczmageddon/shared/protocol.mjs';
-import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
+import { createMouseAttack } from '../src/games/karczmageddon/client/input/mouse-attack.mjs';
+import { parseInput } from '../src/games/karczmageddon/shared/network/protocol.mjs';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat/combat.mjs';
 test('mouse hold previews, release fires once with frozen aim; cancellation does not fire',()=>{
   const mouse=createMouseAttack(),input={aimX:1,aimZ:0,targetX:-1,targetZ:-6.5};
   mouse.begin();assert.equal(mouse.aiming,true);assert.equal(mouse.read().fireSeq,0);

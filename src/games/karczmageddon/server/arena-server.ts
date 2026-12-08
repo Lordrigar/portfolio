@@ -1,15 +1,15 @@
-import { characterFor } from '../shared/core/catalog.ts';
-import { MODES, capacity, teamSize, startProblem, resetReadiness } from '../shared/lobby.mjs';
+import { characterFor } from '../shared/characters/catalog.ts';
+import { MODES, capacity, teamSize, startProblem, resetReadiness } from '../shared/match/lobby.mjs';
 import { createTelemetry } from './telemetry.ts';
-import { validClientSummary } from '../shared/telemetry.mjs';
+import { validClientSummary } from '../shared/network/telemetry.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
-import { DT, neutralInput } from '../shared/fighters.mjs';
-import { DEFAULT_SETTINGS, validMatchSettings, activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/rounds.mjs';
-import { canSee, concealed } from '../shared/visibility.mjs';
-import { stepCombat } from '../shared/combat.mjs';
-import { movePlayer, separatePlayers } from '../shared/movement.mjs';
-import { SOCKET_PATH, MAX_PLAYERS, RECONNECT_MS, validCharacter as checkCharacter, cleanNickname, parseInput } from '../shared/protocol.mjs';
+import { DT, neutralInput } from '../shared/index.ts';
+import { DEFAULT_SETTINGS, validMatchSettings, activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/match/rounds.mjs';
+import { canSee, concealed } from '../shared/world/visibility.mjs';
+import { stepCombat } from '../shared/combat/combat.mjs';
+import { movePlayer, separatePlayers } from '../shared/physics/movement.mjs';
+import { SOCKET_PATH, MAX_PLAYERS, RECONNECT_MS, validCharacter as checkCharacter, cleanNickname, parseInput } from '../shared/network/protocol.mjs';
 
 import type { ArenaHttpServer, ArenaOptions, ArenaSocket, CharacterId, ClientEvents, CommandPayload, CommandResponse, MatchSettings, Mode, Player, Room, ServerEvents, SocketData, Team, Visibility } from './types.ts';
 const validCharacter = (value: unknown): value is CharacterId => checkCharacter(value);

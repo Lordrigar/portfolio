@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { meleeAttack, projectileAttack, targetedThrowAttack } from '../src/games/karczmageddon/shared/attacks.mjs';
-import { ConfiguredCharacter } from '../src/games/karczmageddon/shared/core/Character.ts';
-import { FIGHTERS, DT } from '../src/games/karczmageddon/shared/fighters.mjs';
-import { primaryStats } from '../src/games/karczmageddon/shared/primary-aim.mjs';
-import { attackPreview } from '../src/games/karczmageddon/shared/ability-aim.mjs';
-import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
+import { meleeAttack, projectileAttack, targetedThrowAttack } from '../src/games/karczmageddon/shared/attacks/factories.mjs';
+import { ConfiguredCharacter } from '../src/games/karczmageddon/shared/characters/index.ts';
+import { FIGHTERS, DT } from '../src/games/karczmageddon/shared/index.ts';
+import { primaryStats } from '../src/games/karczmageddon/shared/attacks/primary-aim.mjs';
+import { attackPreview } from '../src/games/karczmageddon/shared/abilities/ability-aim.mjs';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat/combat.mjs';
 
 // A new identity uses existing artwork with different mechanics: no character
 // branches, networking changes or asset generation are needed for these tests.

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { concealed, canSee, inBush, REVEAL, DAMAGE_REVEAL_MS } from '../src/games/karczmageddon/shared/visibility.mjs';
-import { hitPlayer } from '../src/games/karczmageddon/shared/skills.mjs';
-import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
-import { beginMatch } from '../src/games/karczmageddon/shared/rounds.mjs';
-import { cameraFrame, screenToWorld } from '../src/games/karczmageddon/client/camera-rig.mjs';
+import { concealed, canSee, inBush, REVEAL, DAMAGE_REVEAL_MS } from '../src/games/karczmageddon/shared/world/visibility.mjs';
+import { hitPlayer } from '../src/games/karczmageddon/shared/combat/health.ts';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat/combat.mjs';
+import { beginMatch } from '../src/games/karczmageddon/shared/match/rounds.mjs';
+import { cameraFrame, screenToWorld } from '../src/games/karczmageddon/client/scene/camera-rig.mjs';
 import { OrthographicCamera, Vector3 } from 'three';
 const player = (id, x, team = 0) => ({ id, x, z: 8.2, team, character: 'fox', alive: true, connected: true, hp: 100, maxHp: 100, aimX: 0, aimZ: -1, input: { attack: false } });
 test('successful attacks expose a local area including hidden allies, not an entire bush', () => {
@@ -50,8 +50,8 @@ test('both team cameras put the player low in frame and screen-up points at the 
 });
 
 test('bush vision is local to a living connected viewer, bounded by distance and shared patch', async()=>{
-  const { BUSH_VISION }=await import('../src/games/karczmageddon/shared/visibility.mjs');
-  const { COVER }=await import('../src/games/karczmageddon/shared/map.mjs');
+  const { BUSH_VISION }=await import('../src/games/karczmageddon/shared/world/visibility.mjs');
+  const { COVER }=await import('../src/games/karczmageddon/shared/world/map.mjs');
   const viewer=player('viewer',2.2,0),near=player('near',3.9,1),far=player('far',6.4,1),outside=player('outside',.9,0);
   const world={players:[viewer,near,far,outside],reveals:[]};
   assert.ok(Math.hypot(viewer.x-near.x,viewer.z-near.z)<BUSH_VISION);

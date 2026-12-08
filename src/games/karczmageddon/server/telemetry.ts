@@ -2,7 +2,7 @@ import { mkdir, appendFile, readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
-import { meter } from '../shared/telemetry.mjs';
+import { meter } from '../shared/network/telemetry.mjs';
 
 import type { Player, Room } from './types.ts';
 export interface LogOptions {

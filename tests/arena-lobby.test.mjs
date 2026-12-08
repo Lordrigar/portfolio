@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import test from 'node:test';
 import { io } from 'socket.io-client';
 import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.ts';
-import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
+import { SOCKET_PATH } from '../src/games/karczmageddon/shared/network/protocol.mjs';
 async function fixture(t){let now=1000;const http=createServer(),arena=attachArenaServer(http,{manual:true,now:()=>now});http.listen(0,'127.0.0.1');await once(http,'listening');const sockets=[];t.after(async()=>{sockets.forEach(s=>s.disconnect());await arena.close();});return {arena,get now(){return now;},advance(ms=1001){now+=ms;arena.step(now);},async client(){const s=io(`http://127.0.0.1:${http.address().port}`,{path:SOCKET_PATH,transports:['websocket'],reconnection:false,forceNew:true});await once(s,'connect');sockets.push(s);return s;}};}
 const cmd=(s,name,p={})=>s.timeout(2000).emitWithAck(name,p);
 async function chooseTeams(a,b){assert.equal((await cmd(a,'room:team',{team:0})).ok,true);assert.equal((await cmd(b,'room:team',{team:1})).ok,true);}

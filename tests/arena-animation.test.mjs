@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { createAnimationController } from '../src/games/karczmageddon/client/animation.mjs';
-import { prepareWeaponAnimations } from '../src/games/karczmageddon/weapon-poses.mjs';
+import { createAnimationController } from '../src/games/karczmageddon/client/actors/animation.mjs';
+import { prepareWeaponAnimations } from '../src/games/karczmageddon/assets/weapon-poses.mjs';
 for (const id of ['fox', 'krecik', 'janosik', 'gypsy-king']) test(`${id} animations survive repeated attacks, knockouts and StrictMode restarts`, async () => {
   const bytes = await readFile(new URL(`../public/games/karczmageddon/models/characters/${id}/character.glb`, import.meta.url));
   const source = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');

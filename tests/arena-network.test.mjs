@@ -4,9 +4,9 @@ import { once } from 'node:events';
 import test from 'node:test';
 import { io } from 'socket.io-client';
 import { attachArenaServer } from '../src/games/karczmageddon/server/arena-server.ts';
-import { SOCKET_PATH } from '../src/games/karczmageddon/shared/protocol.mjs';
-import { SPAWNS } from '../src/games/karczmageddon/shared/map.mjs';
-import { DT } from '../src/games/karczmageddon/shared/fighters.mjs';
+import { SOCKET_PATH } from '../src/games/karczmageddon/shared/network/protocol.mjs';
+import { SPAWNS } from '../src/games/karczmageddon/shared/world/map.mjs';
+import { DT } from '../src/games/karczmageddon/shared/index.ts';
 async function fixture(t) {
   let now = 1000;
   const http = createServer(), arena = attachArenaServer(http, { manual: true, now: () => now });

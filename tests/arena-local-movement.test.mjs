@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createLocalMovement } from '../src/games/karczmageddon/client/local-movement.mjs';
-import { FIGHTERS, neutralInput } from '../src/games/karczmageddon/shared/fighters.mjs';
-import { resolvePosition } from '../src/games/karczmageddon/shared/movement.mjs';
+import { createLocalMovement } from '../src/games/karczmageddon/client/network/local-movement.mjs';
+import { FIGHTERS, neutralInput } from '../src/games/karczmageddon/shared/index.ts';
+import { resolvePosition } from '../src/games/karczmageddon/shared/physics/movement.mjs';
 const player = (extra={}) => ({id:'me',character:'fox',x:0,z:12,alive:true,hp:100,aimX:1,aimZ:0,vx:0,vz:0,now:1000,ack:0,...extra});
 const move = {...neutralInput(),moveX:1};
 

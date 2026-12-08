@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {characters,assets,defaultProp} from '/src/games/karczmageddon/asset-catalog.mjs';
-import {prepareWeaponAnimations,fitWeaponToGrip} from '/src/games/karczmageddon/weapon-poses.mjs';
+import {characters,assets,defaultProp} from '/src/games/karczmageddon/assets/asset-catalog.mjs';
+import {prepareWeaponAnimations,fitWeaponToGrip} from '/src/games/karczmageddon/assets/weapon-poses.mjs';
 const loader=new GLTFLoader();
 for(const character of characters){
  const figure=document.createElement('figure'),canvas=document.createElement('canvas'),caption=document.createElement('figcaption');

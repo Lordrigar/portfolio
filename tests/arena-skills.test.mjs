@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIGHTERS, KITS, DT } from '../src/games/karczmageddon/shared/fighters.mjs';
-import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
-import { movePlayer } from '../src/games/karczmageddon/shared/movement.mjs';
-import { hitPlayer } from '../src/games/karczmageddon/shared/skills.mjs';
-import { beginMatch, updateRounds, resetCombatant } from '../src/games/karczmageddon/shared/rounds.mjs';
-import { parseInput } from '../src/games/karczmageddon/shared/protocol.mjs';
+import { FIGHTERS, KITS, DT } from '../src/games/karczmageddon/shared/index.ts';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat/combat.mjs';
+import { movePlayer } from '../src/games/karczmageddon/shared/physics/movement.mjs';
+import { hitPlayer } from '../src/games/karczmageddon/shared/combat/health.ts';
+import { beginMatch, updateRounds, resetCombatant } from '../src/games/karczmageddon/shared/match/rounds.mjs';
+import { parseInput } from '../src/games/karczmageddon/shared/network/protocol.mjs';
 const player=(id,character,x=-4,z=-6.5,team=0)=>({id,character,x,z,team,alive:true,connected:true,hp:FIGHTERS[character].maxHp,maxHp:FIGHTERS[character].maxHp,aimX:1,aimZ:0,ultCharge:100,input:{attack:false,skillSeq:0,ultSeq:0}});
 const world=(...players)=>({players,counter:0});
 const cast=(p,type,target)=>{p.input[type==='skill'?'skillSeq':'ultSeq']++;if(target)Object.assign(p.input,{targetX:target.x,targetZ:target.z});};

@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { histogram, merge, summary } from '../src/games/karczmageddon/shared/telemetry.mjs';
+import { histogram, merge, summary } from '../src/games/karczmageddon/shared/network/telemetry.mjs';
 export function buildReport(records,{session,room,phase,match,from,to}={}) {
   const selected=records.filter(r=>r.schema===1&&(!session||r.sessionId===session)&&(!room||r.roomId===room)&&(!match||r.matchId===match)&&(!phase||(r.reportedPhase??r.phase)===phase)&&(!from||r.at>=from)&&(!to||r.at<=to));
   const clients=new Map();let malformed=0;

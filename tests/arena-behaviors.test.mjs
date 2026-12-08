@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIGHTERS, DT, neutralInput } from '../src/games/karczmageddon/shared/fighters.mjs';
-import { BaseCharacter, ConfiguredCharacter } from '../src/games/karczmageddon/shared/core/Character.ts';
-import { HealingThrowAbility } from '../src/games/karczmageddon/shared/abilities/support.ts';
+import { FIGHTERS, DT, neutralInput } from '../src/games/karczmageddon/shared/index.ts';
+import { BaseCharacter, ConfiguredCharacter } from '../src/games/karczmageddon/shared/characters/index.ts';
+import { HealingThrowAbility } from '../src/games/karczmageddon/shared/abilities/index.ts';
 import { BaseAbility } from '../src/games/karczmageddon/shared/abilities/BaseAbility.ts';
-import { BaseAttack, ProjectileAttack, TargetedThrowAttack } from '../src/games/karczmageddon/shared/core/Attack.ts';
-import { movePlayer } from '../src/games/karczmageddon/shared/movement.mjs';
-import { resetCombatant } from '../src/games/karczmageddon/shared/rounds.mjs';
-import { hitPlayer } from '../src/games/karczmageddon/shared/core/health.ts';
-import { stepCombat } from '../src/games/karczmageddon/shared/combat.mjs';
-import { abilityPreview } from '../src/games/karczmageddon/shared/ability-aim.mjs';
-import { abilityReady } from '../src/games/karczmageddon/client/ability-input.mjs';
+import { BaseAttack, ProjectileAttack, TargetedThrowAttack } from '../src/games/karczmageddon/shared/attacks/index.ts';
+import { movePlayer } from '../src/games/karczmageddon/shared/physics/movement.mjs';
+import { resetCombatant } from '../src/games/karczmageddon/shared/match/rounds.mjs';
+import { hitPlayer } from '../src/games/karczmageddon/shared/combat/health.ts';
+import { stepCombat } from '../src/games/karczmageddon/shared/combat/combat.mjs';
+import { abilityPreview } from '../src/games/karczmageddon/shared/abilities/ability-aim.mjs';
+import { abilityReady } from '../src/games/karczmageddon/client/input/ability-input.mjs';
 const actor=(id='a',character='prototype')=>({id,character,team:0,connected:true,ultCharge:0});
 function registered(character,fn){FIGHTERS.prototype=character;try{fn();}finally{delete FIGHTERS.prototype;}}
 const definition=extra=>new ConfiguredCharacter({...FIGHTERS.fox,id:'prototype',name:'Prototype',...extra});

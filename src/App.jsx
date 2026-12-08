@@ -4,9 +4,9 @@ import SynthwaveLanding, { SynthwaveScene } from './SynthwaveLanding.jsx';
 
 const FoxAdventure = lazy(() => import('./games/fox-adventure/FoxAdventure.jsx'));
 const Karczmageddon = lazy(() => import('./games/karczmageddon/Karczmageddon.jsx'));
-const AboutGame = lazy(() => import('./games/karczmageddon/AboutGame.jsx'));
-const CharacterGuide = lazy(() => import('./games/karczmageddon/CharacterGuide.jsx'));
-const ModelPreview = lazy(() => import('./games/karczmageddon/ModelPreview.jsx'));
+const AboutGame = lazy(() => import('./games/karczmageddon/pages/AboutGame.jsx'));
+const CharacterGuide = lazy(() => import('./games/karczmageddon/pages/CharacterGuide.jsx'));
+const ModelPreview = lazy(() => import('./games/karczmageddon/preview/ModelPreview.jsx'));
 
 function PageTitle() {
   const { pathname } = useLocation();

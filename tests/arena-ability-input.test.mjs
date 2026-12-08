@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { abilityReady, createAbilityInput } from '../src/games/karczmageddon/client/ability-input.mjs';
-import { neutralInput } from '../src/games/karczmageddon/shared/fighters.mjs';
+import { abilityReady, createAbilityInput } from '../src/games/karczmageddon/client/input/ability-input.mjs';
+import { neutralInput } from '../src/games/karczmageddon/shared/index.ts';
 const player = extra => ({alive:true,connected:true,character:'fox',skillReadyAt:0,ultCharge:0,skillAck:0,ultAck:0,...extra});
 
 test('cooldown and empty ultimate attempts flash feedback without aiming, commands or deferred release casts',()=>{

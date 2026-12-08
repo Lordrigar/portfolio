@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import type { Socket } from 'socket.io';
-import type { FIGHTERS } from '../shared/fighters.mjs';
+import type { FIGHTERS } from '../shared/index.ts';
 import type { TelemetryOptions } from './telemetry.ts';
 
 export type CharacterId = keyof typeof FIGHTERS;
@@ -9,8 +9,8 @@ export type Mode = '1v1' | '2v2';
 export type Visibility = 'public' | 'private';
 export type Phase = 'lobby' | 'countdown' | 'playing' | 'round-result' | 'results';
 export interface MatchSettings { roundMinutes: number; wins: number }
-import type { ActorState, Input, Projectile, Zone, Reveal, Effect, AxeThrow } from '../shared/core/state.ts';
-export type { Input, Projectile, Zone, Reveal, Effect, AxeThrow } from '../shared/core/state.ts';
+import type { ActorState, Input, Projectile, Zone, Reveal, Effect, AxeThrow } from '../shared/types/state.ts';
+export type { Input, Projectile, Zone, Reveal, Effect, AxeThrow } from '../shared/types/state.ts';
 export interface Player extends ActorState { character:CharacterId }
 export interface Room {
   code: string; id: string; hostId: string | null; matchId: string | null;

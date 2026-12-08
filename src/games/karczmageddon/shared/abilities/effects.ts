@@ -1,6 +1,6 @@
-import type { CombatWorld, Hits, Player, Point } from '../core/contracts.ts';
-import { ARENA } from '../map.mjs';
-import { lineOfSight } from '../queries.mjs';
+import type {CombatWorld, Hits, Player, Point} from '../types/contracts.ts';
+import {ARENA} from '../world/map.mjs';
+import {lineOfSight} from '../physics/queries.mjs';
 export function animate(p:Player,name:string,now:number){p.actionName=name;p.actionAt=now;p.actionSeq=(p.actionSeq??0)+1;}
 export function addEffect(world:CombatWorld,kind:string,p:Point & {aimX?:number;aimZ?:number},radius:number,now:number,duration=500){
   world.effects??=[];world.effects.push({id:++world.counter,kind,x:p.x,z:p.z,aimX:p.aimX??0,aimZ:p.aimZ??0,radius,createdAt:now,expiresAt:now+duration});

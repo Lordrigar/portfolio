@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { abilityPreview, abilityTarget, attackPreview, clippedReach } from '../src/games/karczmageddon/shared/ability-aim.mjs';
-import { KITS, FIGHTERS } from '../src/games/karczmageddon/shared/fighters.mjs';
-import { ARENA } from '../src/games/karczmageddon/shared/map.mjs';
+import { abilityPreview, abilityTarget, attackPreview, clippedReach } from '../src/games/karczmageddon/shared/abilities/ability-aim.mjs';
+import { KITS, FIGHTERS } from '../src/games/karczmageddon/shared/index.ts';
+import { ARENA } from '../src/games/karczmageddon/shared/world/map.mjs';
 const player=character=>({character,x:-4,z:-6.5,aimX:1,aimZ:0});
 const input={aimX:1,aimZ:0,targetX:50,targetZ:-6.5};
 test('every E/Q has a real footprint or reach, using shared kit dimensions',()=>{
