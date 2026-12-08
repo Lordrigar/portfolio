@@ -1,4 +1,4 @@
-import { COVER } from '../world/map.mjs';
+import { mapFor } from '../world/map.mjs';
 export function segmentBox(a, b, rect, padding = 0) {
   let enter = 0, exit = 1;
   for (const [axis, size] of [['x', 'w'], ['z', 'd']]) {
@@ -23,4 +23,4 @@ export function segmentCircle(a, b, center, radius) {
   const t = (-q - Math.sqrt(discriminant)) / length;
   return t >= 0 && t <= 1 ? t : null;
 }
-export const lineOfSight = (a, b) => !COVER.some(rect => segmentBox(a, b, rect) !== null);
+export const lineOfSight = (a, b) => !mapFor(a,b).cover.some(rect => segmentBox(a, b, rect) !== null);

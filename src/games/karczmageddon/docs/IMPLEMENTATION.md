@@ -543,3 +543,29 @@ HUD, lobby, networking, scene and telemetry modules are grouped independently.
 Pages, preview tooling, styles, assets and documentation have their own folders.
 App routes, tests, model-audit output and portrait tooling use the updated paths.
 See [the code map](../README.md) for navigation and import conventions.
+
+## Server-controlled catalog and map context
+
+`game:catalog` now provides each connection's approved characters, modes, maps,
+game information, numeric skill descriptions and room-setting choices. Server
+availability flags can disable content globally or reserve it for authenticated
+testers. Rooms pin their creator's approved view, and server validation rejects
+forged or unavailable selections through create/join/select/settings/resume.
+Invite inspection selects an approved free character before joining. Testing
+rooms remain isolated from public discovery, invites and resume.
+
+Menus, practice picks, room settings, About and character pages render catalog
+metadata instead of enumerating compiled definitions. Room bootstrap carries map
+geometry; normal snapshots retain only the map ID and dynamic state. Per-room
+map context drives server collision/combat/visibility and client prediction,
+targeting, camera and primitive rendering. Controls synchronize eligibility/team
+from room state through refs rather than mirroring every snapshot in React state.
+
+Catalog policy tests cover forged flags, restricted modes/maps/characters,
+settings choices/defaults, testing access, client capabilities, simultaneous maps
+and omitted bootstrap metadata in frequent snapshots. Browser review used a
+server with Janosik disabled, Krecik restricted to testers and 2v2 disabled: only
+Fox/King and 1v1 appeared, including the character guide. Invite joining chose the
+free approved King; team selection, readiness, multiplayer start, reconnect,
+shield and mist usage worked. Temporary flags were for verification only.
+See [SERVER_CATALOG.md](SERVER_CATALOG.md) for deployment configuration.

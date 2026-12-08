@@ -1,3 +1,4 @@
+import type { MapDefinition } from './catalog.ts';
 export type Team = 0 | 1;
 export interface Input {
   seq?: number; moveX: number; moveZ: number; aimX: number; aimZ: number; attack: boolean;
@@ -5,6 +6,7 @@ export interface Input {
   targetX?: number; targetZ?: number; fireAimX?: number; fireAimZ?: number; fireTargetX?: number; fireTargetZ?: number;
 }
 export interface ActorState {
+  map?:MapDefinition;
   id: string; token: string; nickname: string; character: string; team: Team | null;
   ready: boolean; connected: boolean; socketId: string; sessionId: string; disconnectedAt: number;
   x: number; z: number; vx: number; vz: number; aimX: number; aimZ: number;

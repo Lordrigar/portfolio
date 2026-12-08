@@ -162,3 +162,14 @@ test interleaves 60/144 FPS presentation with the same timed commands and server
 ticks, comparing authoritative position, HP, attack count, next attack time,
 skill cooldown and ultimate charge after every tick. Presentation must never
 mutate authoritative state.
+
+
+## Server content and room configuration
+
+`server/catalog/GameCatalog.ts` filters approved characters, modes and maps for
+each connection. Client menus and information pages render the returned catalog;
+compiled definitions only provide behavior/rendering/prediction support. Rooms
+pin the catalog and approved map, and the server validates every selection and
+setting. Per-actor map context keeps server simulation, client prediction and
+preview geometry consistent without mutating global geometry for other rooms.
+See [server catalog policy](SERVER_CATALOG.md) for flags, test access and the API.

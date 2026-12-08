@@ -1,6 +1,6 @@
 import {BaseAbility} from './BaseAbility.ts';
 import type {AbilityContext, AbilitySlot, Input, Player, Preview} from '../types/contracts.ts';
-import {ARENA} from '../world/map.mjs';
+import {mapFor} from '../world/map.mjs';
 import {resolvePosition} from '../physics/collision.mjs';
 import {lineOfSight, segmentCircle} from '../physics/queries.mjs';
 import {revealAction} from '../world/visibility.mjs';
@@ -24,11 +24,11 @@ export class ChargeAbility extends BaseAbility<ChargeParams>{
     if(now>=charge.endsAt){this.stop(ctx);return;}
     if(now<charge.startsAt)return;
     if(p.actionName!==this.animation('ChargeLoop'))this.animate(p,'ChargeLoop',now);
-    const start={x:p.x,z:p.z},step=kit.chargeSpeed*dt,end=resolvePosition(p.x+charge.dx*step,p.z+charge.dz*step);
+    const start={x:p.x,z:p.z},step=kit.chargeSpeed*dt,end=resolvePosition(p.x+charge.dx*step,p.z+charge.dz*step,undefined,mapFor(p));
     Object.assign(p,end,{vx:charge.dx*kit.chargeSpeed,vz:charge.dz*kit.chargeSpeed});
-    for(const enemy of world.players)if(enemy.alive&&enemy.team!==p.team&&!charge.hitIds.includes(enemy.id)&&segmentCircle(start,end,enemy,ARENA.playerRadius*2)!==null&&lineOfSight(start,enemy)){
+    for(const enemy of world.players)if(enemy.alive&&enemy.team!==p.team&&!charge.hitIds.includes(enemy.id)&&segmentCircle(start,end,enemy,mapFor(p).arena.playerRadius*2)!==null&&lineOfSight(start,enemy)){
       charge.hitIds.push(enemy.id);const sign=(enemy.x-p.x)*(-charge.dz)+(enemy.z-p.z)*charge.dx>=0?1:-1;
-      for(let i=0;i<8;i++)Object.assign(enemy,resolvePosition(enemy.x-charge.dz*sign*.2,enemy.z+charge.dx*sign*.2));hits.push([enemy,kit.contactDamage,p.id]);
+      for(let i=0;i<8;i++)Object.assign(enemy,resolvePosition(enemy.x-charge.dz*sign*.2,enemy.z+charge.dx*sign*.2,undefined,mapFor(enemy)));hits.push([enemy,kit.contactDamage,p.id]);
     }
     if(Math.hypot(end.x-start.x,end.z-start.z)<step*.7)this.stop(ctx);
   }
@@ -36,7 +36,7 @@ export class ChargeAbility extends BaseAbility<ChargeParams>{
     const yaw=Math.atan2(input.aimX??p.aimX,input.aimZ??p.aimZ),result:Preview={yaw,color:'#e4772f'};
     if(p.charge){result.area={...p,radius:this.params.stompRadius};return result;}
     let end={x:p.x,z:p.z},remaining=this.params.chargeSpeed*this.params.chargeMs/1000;
-    while(remaining>1e-6){const step=Math.min(remaining,this.params.chargeSpeed/30),next=resolvePosition(end.x+Math.sin(yaw)*step,end.z+Math.cos(yaw)*step),traveled=Math.hypot(next.x-end.x,next.z-end.z);end=next;remaining-=step;if(traveled<step*.7)break;}
-    return {...result,lane:{from:p,to:end,width:ARENA.playerRadius*2},area:{...end,radius:this.params.stompRadius}};
+    while(remaining>1e-6){const step=Math.min(remaining,this.params.chargeSpeed/30),next=resolvePosition(end.x+Math.sin(yaw)*step,end.z+Math.cos(yaw)*step,undefined,mapFor(p)),traveled=Math.hypot(next.x-end.x,next.z-end.z);end=next;remaining-=step;if(traveled<step*.7)break;}
+    return {...result,lane:{from:p,to:end,width:mapFor(p).arena.playerRadius*2},area:{...end,radius:this.params.stompRadius}};
   }
 }

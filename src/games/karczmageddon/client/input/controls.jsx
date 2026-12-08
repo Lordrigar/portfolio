@@ -9,9 +9,9 @@ import { stickInput } from './stick-input.mjs';
 import { screenToWorld } from '../scene/camera-rig.mjs';
 import { FIGHTERS, neutralInput, normalized } from '../../shared/index.ts';
 
-export function useArenaControls(enabled = true, team = 0) {
-  const active = useRef(enabled); active.current = enabled;
-  const ownTeam = useRef(team); ownTeam.current = team;
+export function useArenaControls() {
+  const active = useRef(false);
+  const ownTeam = useRef(0);
   const store = useRef(null);
   if (!store.current) {
     const keys = new Set();
@@ -29,6 +29,7 @@ export function useArenaControls(enabled = true, team = 0) {
     });
     const joystick = { x: 0, z: 0 };
     store.current = {
+      configure(enabled,team) { active.current=enabled;ownTeam.current=team;if(!enabled)this.reset(); },
       keys, get aiming() { return abilities.aiming; }, set aiming(value) { if (value === null) abilities.cancel(); },
       syncAbilities: (...args) => { player = args[0]; abilities.sync(...args); touchAttack.refresh(); },
       onAbilityRejected: listener => abilities.subscribeRejected(listener),
@@ -78,7 +79,6 @@ export function useArenaControls(enabled = true, team = 0) {
     window.addEventListener('blur', reset); document.addEventListener('visibilitychange', reset);
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', reset); document.removeEventListener('visibilitychange', reset); reset(); };
   }, []);
-  useEffect(() => { if (!enabled) store.current.reset(); }, [enabled]);
   return store.current;
 }
 export function MouseAim({ controls, playerRef }) {

@@ -1,5 +1,5 @@
 import { applyProjectileImpact } from './projectile-impact.mjs';
-import { COVER, ARENA } from '../world/map.mjs';
+import { mapFor } from '../world/map.mjs';
 import { revealAction } from '../world/visibility.mjs';
 import { primaryAim, primaryStats } from '../attacks/primary-aim.mjs';
 import { POISON } from '../index.ts';
@@ -10,6 +10,7 @@ import { stepAbilities,expireAbilities } from './ability-engine.ts';
 import { hitPlayer } from './health.ts';
 import { healArea } from '../abilities/effects.ts';
 export function stepCombat(world, dt, now) {
+  const {arena:ARENA,cover:COVER}=mapFor(world);
   world.projectiles ??= []; world.zones ??= []; world.counter ??= 0;
   world.zones = world.zones.filter(zone => zone.expiresAt > now);
   world.reveals = (world.reveals ?? []).filter(area => area.expiresAt > now);

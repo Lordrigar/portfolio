@@ -28,7 +28,7 @@ karczmageddon/
 │   ├── network/           Socket client, snapshots and local movement
 │   ├── scene/             Arena, camera and targeting previews
 │   └── telemetry/         Browser metrics and frame sampling
-├── server/                Socket server, server types and telemetry storage
+├── server/                Socket server, catalog policy, server types and telemetry storage
 ├── pages/                 About/character pages and shared page layout
 ├── preview/               Model and animation inspection tool
 ├── assets/                Model catalog, rig helpers and audit report
@@ -53,6 +53,7 @@ is called by the server; clients send input commands.
 - [Backlog](docs/TODO.md)
 - [Asset prompts](docs/ASSET_PROMPTS.md)
 - [Telemetry](docs/TELEMETRY.md)
+- [Server catalog and content flags](docs/SERVER_CATALOG.md)
 
 From the repository root, use `npm run build`, `npm test` and
 `npm run audit:models` for the relevant checks. `npm run dev:game` starts the

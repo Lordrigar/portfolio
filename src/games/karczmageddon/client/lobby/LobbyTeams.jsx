@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FIGHTERS } from '../../shared/index.ts';
 import { teamSize } from '../../shared/match/lobby.mjs';
 
 const teamName = team => team === 0 ? 'Blue' : 'Amber';
 const dropKey = team => team === null ? 'lobby' : String(team);
 
 export default function LobbyTeams({ network, room, me }) {
+  const fighter=id=>room.catalog.characters.find(c=>c.id===id);
   const isHost = room.hostId === me?.id, size = teamSize(room);
   const [selectedId, setSelectedId] = useState(null);
   const [drag, setDrag] = useState(null);
@@ -76,7 +76,7 @@ export default function LobbyTeams({ network, room, me }) {
     const className = `ka-slot ka-player-card ${selectedId === p.id ? 'ka-player-selected' : ''} ${drag?.id === p.id ? 'ka-player-dragging' : ''}`;
     const content = <>
       <span className={`ka-portrait ka-pick-${p.character}`} aria-hidden="true"><img src={`/games/karczmageddon/portraits/${p.character}.png`} alt="" width="512" height="512" draggable="false"/></span>
-      <span className="ka-slot-body"><span><strong>{p.nickname}{p.id === me?.id ? ' (you)' : ''}</strong>{p.id === room.hostId && <span className="ka-badge">HOST</span>}</span><span>{FIGHTERS[p.character].name} · {FIGHTERS[p.character].role}</span><b className={!p.connected ? 'ka-absent' : p.ready ? 'ka-ready' : ''}>{!p.connected ? 'Reconnecting…' : p.ready ? '✓ Ready' : 'Not ready'}</b></span>
+      <span className="ka-slot-body"><span><strong>{p.nickname}{p.id === me?.id ? ' (you)' : ''}</strong>{p.id === room.hostId && <span className="ka-badge">HOST</span>}</span><span>{fighter(p.character)?.name} · {fighter(p.character)?.role}</span><b className={!p.connected ? 'ka-absent' : p.ready ? 'ka-ready' : ''}>{!p.connected ? 'Reconnecting…' : p.ready ? '✓ Ready' : 'Not ready'}</b></span>
       {isHost && p.connected && <span className="ka-drag-grip" aria-hidden="true">⠿</span>}
     </>;
     return canSelect ? <button key={p.id} type="button" className={className} aria-label={`Select ${p.nickname}${p.id === me?.id ? ' (you)' : ''} for team placement`} aria-pressed={selectedId === p.id}
@@ -101,6 +101,6 @@ export default function LobbyTeams({ network, room, me }) {
       </section>;
     })}</div>
     <p className="ka-placement-notice" role="status">{notice || (selected ? `Choose a team for ${selected.nickname}, or return them to the lobby.` : me?.team === null ? 'Pick a team before readying up.' : `You are on ${teamName(me?.team)}. Team changes reset everyone’s readiness.`)}</p>
-    {drag && dragged && createPortal(<div className="ka-drag-ghost" style={{ left: Math.max(8, Math.min(drag.x + 14, window.innerWidth - 180)), top: Math.max(8, Math.min(drag.y + 14, window.innerHeight - 80)) }} aria-hidden="true">{dragged.nickname}<small>{FIGHTERS[dragged.character].name}</small></div>, document.body)}
+    {drag && dragged && createPortal(<div className="ka-drag-ghost" style={{ left: Math.max(8, Math.min(drag.x + 14, window.innerWidth - 180)), top: Math.max(8, Math.min(drag.y + 14, window.innerHeight - 80)) }} aria-hidden="true">{dragged.nickname}<small>{fighter(dragged.character)?.name}</small></div>, document.body)}
   </div>;
 }

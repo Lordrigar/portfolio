@@ -1,6 +1,7 @@
-import { ARENA, COVER } from '../world/map.mjs';
+import { DEFAULT_MAP } from '../world/map.mjs';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-export function resolvePosition(x, z, radius = ARENA.playerRadius) {
+export function resolvePosition(x, z, radius, map = DEFAULT_MAP) {
+  const {arena:ARENA,cover:COVER}=map;radius??=ARENA.playerRadius;
   x = clamp(x, -ARENA.width / 2 + radius, ARENA.width / 2 - radius);
   z = clamp(z, -ARENA.depth / 2 + radius, ARENA.depth / 2 - radius);
   for (let pass = 0; pass < 3; pass++) for (const rect of COVER) {

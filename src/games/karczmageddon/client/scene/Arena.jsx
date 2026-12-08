@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Matrix4, Vector3 } from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ARENA, COVER, SPAWNS, BUSHES } from '../../shared/world/map.mjs';
+import { DEFAULT_MAP } from '../../shared/world/map.mjs';
 
 import { BUSH_VISION, insideBush } from '../../shared/world/visibility.mjs';
 import { cameraFrame } from './camera-rig.mjs';
@@ -22,7 +22,7 @@ function Tree({ x, z }) {
     {[1.4, 2, 2.5].map((y, i) => <mesh key={y} position={[0, y, 0]} castShadow><coneGeometry args={[1.1 - i * 0.2, 1.5, 5]} /><meshStandardMaterial color={['#3f7664', '#508b6b', '#68a077'][i]} /></mesh>)}
   </group>;
 }
-function Bushes({playerRef}) {
+function Bushes({playerRef,bushes:BUSHES}) {
   const last=useRef({x:Infinity,z:Infinity,alive:null}),matrix=useMemo(()=>new Matrix4(),[]);
   const mesh = useRef();
   const transforms = useMemo(() => BUSHES.flatMap(bush => {
@@ -33,7 +33,7 @@ function Bushes({playerRef}) {
       matrix.setPosition(bush.x + x, 0.34, bush.z + z); result.push({matrix,x:bush.x+x,z:bush.z+z,bush,height:matrix.elements[5]});
     }
     return result;
-  }), []);
+  }), [BUSHES]);
   useLayoutEffect(() => { transforms.forEach((item, i) => mesh.current.setMatrixAt(i, item.matrix)); mesh.current.instanceMatrix.needsUpdate = true; mesh.current.computeBoundingSphere(); }, [transforms]);
   useFrame(()=>{
     const p=playerRef?.current;if(!p)return;
@@ -68,14 +68,15 @@ export function ArenaCamera({ playerRef, team = 0 }) {
   }, -1);
   return null;
 }
-export default function Arena({ playerRef, team }) {
+export default function Arena({ playerRef, team,map=DEFAULT_MAP }) {
+  const {arena:ARENA,cover:COVER,spawns:SPAWNS,bushes:BUSHES}=map;
   return <>
     <color attach="background" args={['#a6c5c6']} />
     <ambientLight intensity={0.8} />
     <hemisphereLight args={['#e5f1ff', '#827258', 1.5]} />
     <directionalLight position={[-10, 20, 7]} intensity={2.5} color="#fff0cf" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-25} shadow-camera-right={25} shadow-camera-top={25} shadow-camera-bottom={-25} shadow-bias={-0.0007} />
     <ArenaCamera playerRef={playerRef} team={team} />
-    <Bushes playerRef={playerRef} />
+    <Bushes key={map.id} playerRef={playerRef} bushes={BUSHES} />
     <Block position={[0, -0.45, 0]} size={[ARENA.width + 6, 0.8, ARENA.depth + 6]} color="#5f9478" />
     <Block position={[0, -0.025, 0]} size={[ARENA.width, 0.1, ARENA.depth]} color="#c3b38b" />
     <Block position={[0, 0.03, 0]} size={[ARENA.width - 0.2, 0.015, 3]} color="#d9c9a7" />

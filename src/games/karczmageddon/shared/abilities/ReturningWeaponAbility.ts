@@ -1,6 +1,6 @@
 import {BaseAbility} from './BaseAbility.ts';
 import type {AbilityContext, AbilitySlot, Input, Player, Preview} from '../types/contracts.ts';
-import {ARENA} from '../world/map.mjs';
+import {mapFor} from '../world/map.mjs';
 import {abilityTarget} from '../physics/targeting.mjs';
 import {lineOfSight, segmentCircle} from '../physics/queries.mjs';
 import {revealAction} from '../world/visibility.mjs';
@@ -23,7 +23,7 @@ export class ReturningWeaponAbility extends BaseAbility<ReturningParams>{
       if(axe.phase==='pause'){if(now<axe.pauseUntil){keep.push(axe);continue;}axe.phase='return';axe.hitIds=[];}
       const target=axe.phase==='out'?{x:axe.targetX,z:axe.targetZ}:owner;
       const dx=target.x-axe.x,dz=target.z-axe.z,distance=Math.hypot(dx,dz),step=Math.min(distance,14*dt),end={x:axe.x+(distance?dx/distance*step:0),z:axe.z+(distance?dz/distance*step:0)};
-      for(const enemy of world.players)if(enemy.alive&&enemy.team!==axe.team&&!axe.hitIds.includes(enemy.id)&&segmentCircle(axe,end,enemy,ARENA.playerRadius+.25)!==null&&lineOfSight(axe,enemy)){axe.hitIds.push(enemy.id);hits.push([enemy,axe.phase==='out'?this.params.throwDamage:this.params.returnDamage,owner.id]);}
+      for(const enemy of world.players)if(enemy.alive&&enemy.team!==axe.team&&!axe.hitIds.includes(enemy.id)&&segmentCircle(axe,end,enemy,mapFor(owner).arena.playerRadius+.25)!==null&&lineOfSight(axe,enemy)){axe.hitIds.push(enemy.id);hits.push([enemy,axe.phase==='out'?this.params.throwDamage:this.params.returnDamage,owner.id]);}
       Object.assign(axe,end);
       if(distance<=step+.001){if(axe.phase==='out'){axe.phase='pause';axe.pauseUntil=now+250;addEffect(world,'axe-impact',axe,this.params.impactRadius,now);radial(world,{...axe,id:owner.id},this.params.impactRadius,this.params.impactDamage,hits);}else{owner.axeAway=false;this.animate(owner,'CatchAxe',now);addEffect(world,'axe-catch',owner,.6,now,350);continue;}}
       keep.push(axe);

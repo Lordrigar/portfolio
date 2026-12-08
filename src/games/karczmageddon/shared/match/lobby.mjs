@@ -1,5 +1,5 @@
 export const MODES={'1v1':1,'2v2':2};
-export const teamSize=room=>MODES[room.mode]??1;
+export const teamSize=room=>room.modeInfo?.teamSize??MODES[room.mode]??1;
 export const capacity=room=>teamSize(room)*2;
 export function startProblem(room,{rematch=false}={}) {
   if(room.players.length<2)return 'At least two players are needed, one on each team.';

@@ -20,3 +20,7 @@ export const BUSHES = [-1, 1].flatMap(side => [
   { id: `flank-${side}`, x: side * 10, z: side * 1.5, w: 4, d: 6 },
   { id: `outer-${side}`, x: side * 15.7, z: -side * 5, w: 3.8, d: 5 },
 ]);
+
+export const DEFAULT_MAP = { id:'tavern-courtyard',name:'Tavern Courtyard',arena:ARENA,spawns:SPAWNS,cover:COVER,bushes:BUSHES };
+export const MAPS = { [DEFAULT_MAP.id]:DEFAULT_MAP };
+export const mapFor = (...sources) => sources.find(source=>source?.map)?.map ?? DEFAULT_MAP;

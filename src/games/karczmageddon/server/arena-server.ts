@@ -1,11 +1,12 @@
+import { GameCatalogService } from './catalog/GameCatalog.ts';
 import { characterFor } from '../shared/characters/catalog.ts';
-import { MODES, capacity, teamSize, startProblem, resetReadiness } from '../shared/match/lobby.mjs';
+import { capacity, teamSize, startProblem, resetReadiness } from '../shared/match/lobby.mjs';
 import { createTelemetry } from './telemetry.ts';
 import { validClientSummary } from '../shared/network/telemetry.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
 import { DT, neutralInput } from '../shared/index.ts';
-import { DEFAULT_SETTINGS, validMatchSettings, activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/match/rounds.mjs';
+import { activeMatch, beginMatch, finishMatch, resetCombatant, updateRounds } from '../shared/match/rounds.mjs';
 import { canSee, concealed } from '../shared/world/visibility.mjs';
 import { stepCombat } from '../shared/combat/combat.mjs';
 import { movePlayer, separatePlayers } from '../shared/physics/movement.mjs';
@@ -15,17 +16,8 @@ import type { ArenaHttpServer, ArenaOptions, ArenaSocket, CharacterId, ClientEve
 const validCharacter = (value: unknown): value is CharacterId => checkCharacter(value);
 const validMode = (value: unknown): value is Mode => value === '1v1' || value === '2v2';
 const validVisibility = (value: unknown): value is Visibility => value === 'public' || value === 'private';
-function matchSettings(value: unknown, previous: MatchSettings = DEFAULT_SETTINGS): MatchSettings | null {
-  if (value === undefined) return { ...previous };
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const patch = value as Record<string, unknown>;
-  const roundMinutes = patch.roundMinutes === undefined ? previous.roundMinutes : patch.roundMinutes;
-  const wins = patch.wins === undefined ? previous.wins : patch.wins;
-  if (typeof roundMinutes !== 'number' || typeof wins !== 'number' || !validMatchSettings({ roundMinutes, wins })) return null;
-  return { roundMinutes, wins };
-}
-
 export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOptions = {}) {
+  const catalogService=new GameCatalogService(options.catalog);
   const io = new Server<ClientEvents, ServerEvents, Record<string, never>, SocketData>(httpServer, { path: SOCKET_PATH, transports: ['websocket'], maxHttpBufferSize: 16_384, serveClient: false });
   const rooms = new Map<string, Room>();
   const telemetry=options.telemetry===false||(options.manual&&!options.telemetry)?null:createTelemetry(options.telemetry??{});
@@ -38,16 +30,16 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
   const visiblePlayer = (room: Room, viewer: Player, p: Player, now: number) => canSee(room, viewer, p, now)
     ? { ...publicPlayer(p), visible: true, concealed: viewer.team===p.team && concealed(room, p, now) }
     : { id: p.id, nickname: p.nickname, character: p.character, team: p.team, ready: p.ready, connected: p.connected, visible: false };
-  const state = (room: Room, viewer: Player) => ({ code: room.code, hostId:room.hostId, mode:room.mode, visibility:room.visibility, settings:room.settings, startProblem:startProblem(room,{rematch:room.phase==='results'}), snapshotSeq:room.snapshotSeq??0, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
+  const state = (room: Room, viewer: Player,includeCatalog=true) => ({ mapId:room.mapId,modeInfo:room.modeInfo,testing:room.testing,...(includeCatalog?{catalog:room.catalog,map:room.map}:{}),code: room.code, hostId:room.hostId, mode:room.mode, visibility:room.visibility, settings:room.settings, startProblem:startProblem(room,{rematch:room.phase==='results'}), snapshotSeq:room.snapshotSeq??0, practice: Boolean(room.practice), phase: room.phase, now: clock(), players: room.players.map(p => visiblePlayer(room, viewer, p, clock())), scores: room.scores ?? [0, 0], round: room.round ?? 0, winner: room.winner ?? null, roundWinner: room.roundWinner ?? null, reason: room.reason ?? '', phaseEndsAt: room.phaseEndsAt ?? 0, roundEndsAt: room.roundEndsAt ?? 0, matchEndsAt: room.matchEndsAt ?? 0, rematchVotes: room.rematchVotes ?? [] });
   const broadcast = (room: Room) => {
     transition(room);
     for (const viewer of room.players) if (viewer.connected) io.sockets.sockets.get(viewer.socketId)?.emit('room:state', state(room, viewer));
   };
   const metrics = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((sum, room) => sum + room.players.length, 0), capacity: MAX_PLAYERS });
   const resetPlayer = (p: Player, team: Team | null) => { p.team = team; resetCombatant(p); };
-  function createPlayer(character: CharacterId, nickname: unknown, team: Team | null): Player {
+  function createPlayer(character: CharacterId, nickname: unknown, team: Team | null,map:Room['map']): Player {
     const player = {
-      id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(nickname), character, team,
+      id: randomUUID(), token: randomBytes(24).toString('hex'), nickname: cleanNickname(nickname), character, team,map,
       ready: false, connected: false, socketId: '', sessionId: '', disconnectedAt: 0,
       ultCharge: 0, ack: 0, lastSeq: 0, lastSkillSeq: 0, lastUltSeq: 0, lastFireSeq: 0,
       activeInput: neutralInput(),
@@ -95,6 +87,9 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     return { ok: true, playerId: player.id, token: player.token, room: state(room, player) };
   }
   io.on('connection', socket => {
+    const clientCatalog=catalogService.view(socket.handshake.auth);
+    const canEnter=(room:Room)=> (!room.testing||clientCatalog.testing)&&clientCatalog.modes.some(m=>m.id===room.mode)&&clientCatalog.maps.some(m=>m.id===room.mapId)&&room.catalog.characters.every(c=>clientCatalog.characters.some(available=>available.id===c.id));
+    const availableCharacter=(id:unknown,room?:Room):id is CharacterId=>validCharacter(id)&&clientCatalog.characters.some(c=>c.id===id)&&(!room||room.catalog.characters.some(c=>c.id===id));
     let inputCount = 0, commandCount = 0, windowAt = clock(), telemetryAt=-Infinity, telemetryCount=0, telemetryWindow=clock();
     function allowed(kind: 'input' | 'command') {
       const now = clock();
@@ -111,46 +106,56 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
     }
     function createRoom(payload: CommandPayload, practice = false) {
       if (playerFor(socket)) return fail('Leave the current room first.');
-      if (!validCharacter(payload.character)) return fail('Choose a valid character.');
+      if (!availableCharacter(payload.character)) return fail('Choose a valid character.');
       if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
       let code;
       do { code = randomBytes(4).toString('hex').slice(0, 6).toUpperCase(); } while (rooms.has(code));
       if(!practice&&payload.mode!==undefined&&!validMode(payload.mode))return fail('Choose 1v1 or 2v2.');
       if(!practice&&payload.visibility!==undefined&&!validVisibility(payload.visibility))return fail('Choose a public or private room.');
-      const settings = matchSettings(payload.settings);
+      const modeId=payload.mode??clientCatalog.settings.defaultMode;
+      const modeInfo=clientCatalog.modes.find(m=>m.id===modeId);
+      const map=clientCatalog.maps.find(m=>m.id===(payload.mapId??clientCatalog.settings.defaultMap));
+      if(!modeInfo||!map||!modeInfo.mapIds.includes(map.id))return fail('Choose an available map and game mode.');
+      const settings = catalogService.settings(payload.settings,clientCatalog);
       if (!settings) return fail('Round length and win target must be whole numbers from 1 to 10.');
-      const room: Room = { code, settings, mode:validMode(payload.mode)?payload.mode:'1v1',visibility:practice?'private':validVisibility(payload.visibility)?payload.visibility:'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
+      const room: Room = {code,catalog:clientCatalog,map,mapId:map.id,modeInfo,testing:clientCatalog.testing, settings, mode:modeInfo.id,visibility:practice?'private':validVisibility(payload.visibility)?payload.visibility:'private',hostId:null,id:randomUUID(), matchId:practice?randomUUID():null, practice, phase: practice ? 'playing' : 'lobby', players: [], createdAt: clock() };
       rooms.set(code, room);
-      const player = createPlayer(payload.character, payload.nickname, practice ? 0 : null);
+      const player = createPlayer(payload.character, payload.nickname, practice ? 0 : null,room.map);
       room.hostId=player.id; room.players.push(player);
       return adopt(socket, room, player);
     }
-    command('room:list',()=>({ok:true,rooms:[...rooms.values()].filter(r=>!r.practice&&r.visibility==='public'&&r.phase==='lobby'&&r.players.length<capacity(r)).map(r=>({code:r.code,mode:r.mode,settings:r.settings,players:r.players.length,capacity:capacity(r),host:r.players.find(p=>p.id===r.hostId)?.nickname??'Guest',taken:r.players.map(p=>p.character)}))}));
+    command('game:catalog',payload=>payload.gameId!==undefined&&payload.gameId!==clientCatalog.game.id?fail('Unknown game.'):({ok:true,catalog:clientCatalog}));
+    command('room:list',()=>({ok:true,rooms:[...rooms.values()].filter(r=>canEnter(r)&&!r.practice&&r.visibility==='public'&&r.phase==='lobby'&&r.players.length<capacity(r)).map(r=>({code:r.code,mapId:r.mapId,mapName:r.map.name,characters:r.catalog.characters.map(c=>c.id),mode:r.mode,settings:r.settings,players:r.players.length,capacity:capacity(r),host:r.players.find(p=>p.id===r.hostId)?.nickname??'Guest',taken:r.players.map(p=>p.character)}))}));
+    command('room:info',payload=>{
+      const room=typeof payload.code==='string'?rooms.get(payload.code.trim().toUpperCase()):undefined;
+      if(!room||!canEnter(room)||room.phase!=='lobby')return fail('Room not found or unavailable for this client.');
+      return {ok:true,details:{code:room.code,mode:room.mode,mapId:room.mapId,settings:room.settings,characters:room.catalog.characters.map(c=>c.id),taken:room.players.map(p=>p.character)}};
+    });
     command('room:create', payload => createRoom(payload));
     command('room:practice', payload => createRoom(payload, true));
     command('room:join', payload => {
       if (playerFor(socket)) return fail('Leave the current room first.');
       const room = typeof payload.code === 'string' ? rooms.get(payload.code.trim().toUpperCase()) : undefined;
-      if (!room) return fail('Room not found. Check the code.');
+      if (!room||!canEnter(room)) return fail('Room not found or unavailable for this client.');
       if (room.players.length >= capacity(room) || room.phase !== 'lobby') return fail('This room is full or already playing.');
-      if (!validCharacter(payload.character)) return fail('Choose a valid character.');
+      if (!availableCharacter(payload.character,room)) return fail('Choose an available character.');
       if (room.players.some(p => p.character === payload.character)) return fail('That character is taken. Choose another.');
       if (metrics().players >= MAX_PLAYERS) return fail('The server is full. Try again later.');
-      const player = createPlayer(payload.character, payload.nickname, null);
+      const player = createPlayer(payload.character, payload.nickname, null,room.map);
       room.players.push(player);
       return adopt(socket, room, player);
     });
     command('room:resume', payload => {
       const room = typeof payload.code === 'string' ? rooms.get(payload.code) : undefined;
       const player = room?.players.find(p => typeof payload.token === 'string' && p.token === payload.token);
-      if (!room || !player || (!player.connected && clock() - player.disconnectedAt > RECONNECT_MS)) return fail('The previous session has expired.');
+      if (!room || !player || !canEnter(room) || (!player.connected && clock() - player.disconnectedAt > RECONNECT_MS)) return fail('The previous session has expired.');
       if (playerFor(socket) && playerFor(socket) !== player) return fail('Leave the current room first.');
       return adopt(socket, room, player);
     });
     command('room:select', payload => {
       const room = roomFor(socket), player = playerFor(socket);
       if (!room || !player || (room.phase !== 'lobby' && !room.practice)) return fail('Character selection is only available in the lobby or practice.');
-      if (!validCharacter(payload.character) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
+      if (!availableCharacter(payload.character,room) || room.players.some(p => p !== player && p.character === payload.character)) return fail('That character is unavailable.');
       if (room.practice) { room.projectiles = []; room.zones = []; room.reveals = []; room.effects=[]; room.axeThrows=[]; player.ultCharge=0; }
       player.character = payload.character;resetReadiness(room); resetPlayer(player, player.team); broadcast(room); return { ok: true };
     });
@@ -172,10 +177,12 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       const room=roomFor(socket),p=playerFor(socket);
       if(!room||!p||room.phase!=='lobby'||room.hostId!==p.id)return fail('Only the lobby host can change room settings.');
       if(!validMode(payload.mode)||!validVisibility(payload.visibility))return fail('Invalid room settings.');
-      const settings = matchSettings(payload.settings, room.settings);
+      const modeInfo=room.catalog.modes.find(m=>m.id===payload.mode),map=room.catalog.maps.find(m=>m.id===(payload.mapId??room.mapId));
+      if(!modeInfo||!map||!modeInfo.mapIds.includes(map.id))return fail('Choose an available map and game mode.');
+      const settings = catalogService.settings(payload.settings,room.catalog, room.settings);
       if (!settings) return fail('Round length and win target must be whole numbers from 1 to 10.');
-      if(room.players.length>MODES[payload.mode]*2)return fail('Too many players for 1v1.');
-      const changed=room.mode!==payload.mode;room.mode=payload.mode;room.visibility=payload.visibility;room.settings=settings;
+      if(room.players.length>modeInfo.capacity)return fail('Too many players for 1v1.');
+      const changed=room.mode!==payload.mode||room.mapId!==map.id;room.map=map;room.mapId=map.id;room.modeInfo=modeInfo;room.players.forEach(p=>{p.map=map;});room.mode=payload.mode;room.visibility=payload.visibility;room.settings=settings;
       if(changed)room.players.forEach(q=>{q.team=null;resetCombatant(q);});
       resetReadiness(room);broadcast(room);return {ok:true};
     });
@@ -269,7 +276,7 @@ export function attachArenaServer(httpServer: ArenaHttpServer, options: ArenaOpt
       if (!viewer.connected) continue;
       // Projectiles/zones/reveal rings are public world effects, not hidden actor tracking.
       const snapshot={
-        ...state(room, viewer), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [], reveals: room.reveals ?? [], effects:room.effects ?? [], axeThrows:(room.axeThrows ?? []).map(({hitIds,...axe})=>axe),
+        ...state(room, viewer,false), now, projectiles: room.projectiles ?? [], zones: room.zones ?? [], reveals: room.reveals ?? [], effects:room.effects ?? [], axeThrows:(room.axeThrows ?? []).map(({hitIds,...axe})=>axe),
       };
       telemetry?.peer(viewer,room).inc('snapshotCount');telemetry?.peer(viewer,room).inc('snapshotBytes',Buffer.byteLength(JSON.stringify(snapshot)));
       io.sockets.sockets.get(viewer.socketId)?.volatile.emit('world:snapshot',snapshot);

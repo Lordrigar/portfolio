@@ -1,3 +1,4 @@
+import type { MapDefinition } from './catalog.ts';
 import type { ActorState as Player, Input, Projectile, Zone, Reveal, Effect, AxeThrow } from './state.ts';
 export type { ActorState as Player, Input } from './state.ts';
 export type SnapshotValue=string|number|boolean|null|SnapshotValue[]|{[key:string]:SnapshotValue};
@@ -9,6 +10,7 @@ export interface Area extends Point { radius:number; arc?:number }
 export interface Preview { yaw:number; color:string; range?:Area; area?:Area; cone?:Area; lane?:{from:Point;to:Point;width:number} }
 export type Hits = [Player, number, string, boolean?][];
 export interface CombatWorld {
+  map?:MapDefinition;
   players:Player[]; projectiles:Projectile[]; zones:Zone[]; counter:number;
   reveals?:Reveal[]; effects?:Effect[]; axeThrows:AxeThrow[];
 }

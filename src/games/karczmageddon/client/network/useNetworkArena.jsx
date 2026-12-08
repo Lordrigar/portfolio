@@ -1,3 +1,4 @@
+import { catalogAuth,fetchGameCatalog } from './catalog-client.mjs';
 import { createClientTelemetry } from '../telemetry/telemetry.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
@@ -10,6 +11,7 @@ const saveSession = session => { try { if (session) sessionStorage.setItem(SESSI
 
 export function useNetworkArena(controls) {
   const [publicRooms,setPublicRooms]=useState([]),[discovering,setDiscovering]=useState(false),[discoveryError,setDiscoveryError]=useState('');
+  const [catalog,setCatalog]=useState(null),[catalogError,setCatalogError]=useState('');
   const [room, setRoom] = useState(null), [status, setStatus] = useState('offline');
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const roomRef = useRef(null), idRef = useRef(null), socketRef = useRef(null);
@@ -20,7 +22,7 @@ export function useNetworkArena(controls) {
   if(!telemetryRef.current)telemetryRef.current=createClientTelemetry();
   const telemetry=telemetryRef.current;
   useEffect(() => {
-    const socket = io({ path: SOCKET_PATH, transports: ['websocket'], autoConnect: false, forceNew: true });
+    const socket = io({ path: SOCKET_PATH, transports: ['websocket'], autoConnect: false, forceNew: true,auth:catalogAuth() });
     socketRef.current = socket;
     function flushTelemetry(reason='periodic',partial=false){
       const data={...telemetry.take(reason,partial),reportedPhase:roomRef.current?.phase??'menu'};
@@ -32,7 +34,13 @@ export function useNetworkArena(controls) {
     const telemetryTimer=setInterval(()=>flushTelemetry(),5000);
     let probing=false;
     const probeTimer=setInterval(async()=>{if(!socket.connected||!idRef.current||probing)return;probing=true;const at=performance.now();try{await socket.timeout(3000).emitWithAck('telemetry:ping',{});telemetry.rtt(performance.now()-at);}catch{telemetry.stats.inc('probeTimeouts');}finally{probing=false;}},2000);
+    function hydrate(data){
+      const previous=roomRef.current?.code===data.code?roomRef.current:{};
+      const merged={...previous,...data};
+      return {...merged,players:data.players.map(p=>({...p,map:merged.map}))};
+    }
     function updateRoster(data) {
+      data=hydrate(data);
       const phaseChanged = roomRef.current?.phase !== data.phase;
       if (phaseChanged) {
         flushTelemetry('phase',true);telemetry.resetStream();
@@ -49,6 +57,7 @@ export function useNetworkArena(controls) {
       roomRef.current = data; setRoom(data);
     }
     function accept(response) {
+      response.room=hydrate(response.room);
       const resumedWindow=telemetry.take('resume',true);telemetry.resetStream();
       idRef.current = response.playerId;
       localMovement.current.clear(); sequence.current = 0; buffers.current.clear();
@@ -65,6 +74,7 @@ export function useNetworkArena(controls) {
     acceptRef.current = accept;
     socket.on('connect', async () => {
       telemetry.stats.inc('connects');setStatus('connected');
+      try{setCatalog(await fetchGameCatalog(socket));setCatalogError('');}catch(reason){setCatalogError(reason.message);}
       if (!session.current) return;
       try {
         const response = await socket.timeout(5000).emitWithAck('room:resume', session.current);
@@ -78,6 +88,7 @@ export function useNetworkArena(controls) {
       updateRoster(data);
     });
     socket.on('world:snapshot', data => {
+      data=hydrate(data);
       telemetry.snapshot(data.snapshotSeq);
       latest.current = { snapshot: data, at: performance.now() };
       if (roomRef.current?.phase !== data.phase) { localMovement.current.clear(); buffers.current.clear(); controls.reset(); }
@@ -146,6 +157,8 @@ export function useNetworkArena(controls) {
     });
     return socket;
   }
+  async function inspectRoom(code){try{const socket=await connect();const result=await socket.timeout(5000).emitWithAck('room:info',{code});if(!result.ok)throw Error(result.error);return result.details;}catch(reason){setError(reason.message);return null;}}
+  async function refreshCatalog(){try{const socket=await connect();setCatalog(await fetchGameCatalog(socket));setCatalogError('');}catch(reason){setCatalogError(reason.message);}}
   async function discover(){
     setDiscovering(true);setDiscoveryError('');
     try{const socket=await connect();const result=await socket.timeout(5000).emitWithAck('room:list',{});if(!result.ok)throw Error(result.error);setPublicRooms(result.rooms);}
@@ -169,5 +182,5 @@ export function useNetworkArena(controls) {
     } catch (reason) { setError(reason.message || 'The request timed out. Please try again.'); return false; }
     finally { setBusy(false); }
   }
-  return { publicRooms, discovering, discoveryError, discover, telemetry, room, status, error, busy, playerId: idRef.current, entities: entities.current, latest, request, clearError: () => setError('') };
+  return { catalog,catalogError,refreshCatalog,inspectRoom,publicRooms, discovering, discoveryError, discover, telemetry, room, status, error, busy, playerId: idRef.current, entities: entities.current, latest, request, clearError: () => setError('') };
 }

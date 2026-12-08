@@ -1,5 +1,5 @@
 import type {CombatWorld, Hits, Player, Point} from '../types/contracts.ts';
-import {ARENA} from '../world/map.mjs';
+import {mapFor} from '../world/map.mjs';
 import {lineOfSight} from '../physics/queries.mjs';
 export function animate(p:Player,name:string,now:number){p.actionName=name;p.actionAt=now;p.actionSeq=(p.actionSeq??0)+1;}
 export function addEffect(world:CombatWorld,kind:string,p:Point & {aimX?:number;aimZ?:number},radius:number,now:number,duration=500){
@@ -7,7 +7,7 @@ export function addEffect(world:CombatWorld,kind:string,p:Point & {aimX?:number;
   if(world.effects.length>64)world.effects.shift();
 }
 export function radial(world:CombatWorld,p:Point & {id:string;team:Player['team']},radius:number,damage:number,hits:Hits,ultimate=false){
-  for(const enemy of world.players)if(enemy.alive&&enemy.team!==p.team&&Math.hypot(enemy.x-p.x,enemy.z-p.z)<=radius+ARENA.playerRadius&&lineOfSight(p,enemy))hits.push([enemy,damage,p.id,ultimate]);
+  for(const enemy of world.players)if(enemy.alive&&enemy.team!==p.team&&Math.hypot(enemy.x-p.x,enemy.z-p.z)<=radius+mapFor(world).arena.playerRadius&&lineOfSight(p,enemy))hits.push([enemy,damage,p.id,ultimate]);
 }
 export interface Healing { heal:number; healRadius:number }
 export function healArea(world:CombatWorld,target:Point,owner:Pick<Player,'team'>,now:number,params:Healing){
